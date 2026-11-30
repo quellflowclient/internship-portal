@@ -15,7 +15,14 @@ type StudentRow = {
   id: string;
   code: string;
   full_name: string;
-  enrollments: { id: string; type: string; status: EnrollmentStatus; start_date: string; batch: { code: string } | null }[];
+  enrollments: {
+    id: string;
+    type: string;
+    status: EnrollmentStatus;
+    start_date: string;
+    batch: { code: string } | null;
+    program: { name: string; entitlements: { experience_letter?: boolean } | null } | null;
+  }[];
   project_members: { role: string; project: { id: string; name: string; kind: string } | null }[];
 };
 
@@ -34,7 +41,7 @@ type DraftRow = {
 };
 
 const STUDENT_FIELDS =
-  "id, code, full_name, enrollments(id, type, status, start_date, batch:batches(code)), project_members(role, project:projects(id, name, kind))";
+  "id, code, full_name, enrollments(id, type, status, start_date, batch:batches(code), program:programs(name, entitlements)), project_members(role, project:projects(id, name, kind))";
 const FORM_ID = "f-doc";
 
 /** Documents → ?new=1 (prefill: type, student, enrollment) or ?new=1&draft=<id> (edit a draft / a new version). */
@@ -86,6 +93,8 @@ export async function IssuePanel({ params, profile, closeHref }: { params: Searc
           attendance: st?.attendance_pct ?? null,
           tasks: st?.tasks_pct ?? null,
           eligible: !!st?.eligible,
+          program: e.program?.name ?? null,
+          experienceOk: e.type === "stipend" || !!e.program?.entitlements?.experience_letter,
         };
       }),
     projects: (s.project_members ?? []).flatMap((m) => (m.project ? [{ ...m.project, role: m.role }] : [])),

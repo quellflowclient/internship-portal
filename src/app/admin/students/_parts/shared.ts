@@ -7,7 +7,6 @@ export const studentHref = (code: string) => `${STUDENTS_PATH}/${encodeURICompon
 export interface PlanRef {
   id?: string;
   duration_days: number;
-  fee_inr: number;
   course: { code: string; name: string } | null;
 }
 

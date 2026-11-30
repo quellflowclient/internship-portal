@@ -86,6 +86,7 @@ const NewStudent = z.object({
   year: optionalYear,
   planned_type: z.enum(TYPES).nullish(),
   planned_course_plan_id: optionalId,
+  planned_program_id: optionalId,
   lead: optionalId,
 });
 
@@ -111,6 +112,9 @@ export async function createStudent(_prev: ActionResult, fd: FormData): Promise<
   }
   if (error || !id) return fromDb(error);
 
+  if (v.planned_program_id) {
+    await supabase.from("students").update({ planned_program_id: v.planned_program_id }).eq("id", id as string);
+  }
   const { data: row } = await supabase.from("students").select("code").eq("id", id as string).maybeSingle();
   const code = (row as { code: string } | null)?.code;
   refresh(code);
@@ -239,6 +243,7 @@ const AssignForm = z
     code: z.string().trim().min(1),
     batch_id: z.string().trim().min(1, "Pick a batch").pipe(uuid),
     type: z.enum(TYPES, "Pick the student type"),
+    program_id: optionalId,
     fee: optionalRupees("Fee"),
     free_reason: optionalText(300),
     stipend_monthly: optionalRupees("Monthly stipend"),
@@ -248,6 +253,9 @@ const AssignForm = z
   .superRefine((v, ctx) => {
     if (v.type === "paid" && v.fee === 0) {
       ctx.addIssue({ code: "custom", path: ["fee"], message: "A Paid fee must be more than ₹0. Use Free instead." });
+    }
+    if (v.type === "paid" && !v.program_id) {
+      ctx.addIssue({ code: "custom", path: ["program_id"], message: "Pick a program for a Paid student" });
     }
     if (v.type === "free" && !v.free_reason) {
       ctx.addIssue({ code: "custom", path: ["free_reason"], message: "Say why this student is free" });
@@ -272,9 +280,14 @@ export async function assignStudent(_prev: ActionResult, fd: FormData): Promise<
     p_stipend_monthly: v.type === "stipend" ? (v.stipend_monthly ?? null) : null,
     p_stipend_note: v.type === "stipend" ? (v.stipend_note ?? null) : null,
     p_capacity_reason: v.capacity_reason ?? null,
+    p_program: v.program_id ?? null,
   });
   if (error) {
     if (error.code === "23505") return fail("This student is already in that batch.");
+    if (/program/i.test(error.message ?? "")) {
+      const msg = error.message.replace(/^ERROR:\s*/i, "");
+      return fail(msg, { program_id: msg });
+    }
     if (/batch is full/i.test(error.message ?? "")) {
       const msg = error.message.replace(/^ERROR:\s*/i, "");
       return fail(msg, { capacity_reason: msg });
@@ -292,14 +305,18 @@ const ChangeForm = z
     enrollment_id: uuid,
     code: z.string().trim().min(1),
     type: z.enum(TYPES, "Pick the student type"),
+    program_id: optionalId,
     fee: optionalRupees("Fee"),
     stipend_monthly: optionalRupees("Monthly stipend"),
     stipend_note: optionalText(200),
     reason: requiredText(300, "Reason"),
   })
   .superRefine((v, ctx) => {
-    if (v.type === "paid" && !v.fee) {
-      ctx.addIssue({ code: "custom", path: ["fee"], message: "Enter the agreed fee for a Paid student" });
+    if (v.type === "paid" && v.fee === 0) {
+      ctx.addIssue({ code: "custom", path: ["fee"], message: "A Paid fee must be more than ₹0. Use Free instead." });
+    }
+    if (v.type === "paid" && !v.program_id) {
+      ctx.addIssue({ code: "custom", path: ["program_id"], message: "Pick a program for a Paid student" });
     }
     if (v.type === "stipend" && v.stipend_monthly === 0) {
       ctx.addIssue({ code: "custom", path: ["stipend_monthly"], message: "The monthly stipend must be more than ₹0" });
@@ -313,6 +330,7 @@ interface EnrollmentRow {
   status: EnrollmentStatus;
   start_date: string;
   fee_inr: number | null;
+  program_id: string | null;
   free_reason: string | null;
 }
 
@@ -324,16 +342,29 @@ export async function changeEnrollment(_prev: ActionResult, fd: FormData): Promi
 
   const { data } = await supabase
     .from("enrollments")
-    .select("id, student_id, type, status, start_date, fee_inr, free_reason")
+    .select("id, student_id, type, status, start_date, fee_inr, program_id, free_reason")
     .eq("id", v.enrollment_id)
     .maybeSingle();
   const e = data as EnrollmentRow | null;
   if (!e) return fail("This enrolment no longer exists.");
   if (!OPEN.includes(e.status)) return fail("Only an assigned or active enrolment can be changed.");
 
-  const newFee = v.type === "paid" ? (v.fee ?? null) : null;
+  const newProgram = v.program_id ?? null;
+  type ProgramPick = { name: string; price_inr: number; active: boolean };
+  let program: ProgramPick | null = null;
+  if (newProgram) {
+    const { data: pr } = await supabase.from("programs").select("name, price_inr, active").eq("id", newProgram).maybeSingle();
+    program = pr as ProgramPick | null;
+    if (!program) return fail("Please fix the highlighted fields.", { program_id: "This program no longer exists" });
+    if (!program.active && newProgram !== e.program_id) {
+      return fail("Please fix the highlighted fields.", { program_id: "This program is not offered any more" });
+    }
+  }
+  // Empty fee on a Paid student = the program price (single source of truth, docs/22 §11.1).
+  const newFee = v.type === "paid" ? (v.fee ?? program?.price_inr ?? null) : null;
   const update: Record<string, unknown> = {};
   if (v.type !== e.type) update.type = v.type;
+  if (newProgram !== e.program_id) update.program_id = newProgram;
   if (newFee !== e.fee_inr) update.fee_inr = newFee;
   if (v.type === "free" && !e.free_reason) {
     update.free_reason = v.reason;
@@ -369,7 +400,7 @@ export async function changeEnrollment(_prev: ActionResult, fd: FormData): Promi
   }
 
   if (Object.keys(update).length === 0) {
-    if (!stipendChanged) return fail("Nothing changed. Pick a different type or fee.");
+    if (!stipendChanged) return fail("Nothing changed. Pick a different type, program or fee.");
     refresh(v.code);
     return done("Stipend agreement saved");
   }
@@ -381,6 +412,14 @@ export async function changeEnrollment(_prev: ActionResult, fd: FormData): Promi
     await supabase
       .from("activities")
       .insert({ student_id: e.student_id, enrollment_id: e.id, kind: "system", summary: `Type changed to ${v.type}: ${v.reason}` });
+  }
+  if ("program_id" in update) {
+    await supabase.from("activities").insert({
+      student_id: e.student_id,
+      enrollment_id: e.id,
+      kind: "system",
+      summary: `Program changed to ${program?.name ?? "none"}: ${v.reason}`,
+    });
   }
   refresh(v.code);
   return done("Enrolment changed");
@@ -489,11 +528,11 @@ export async function transferEnrollment(_prev: ActionResult, fd: FormData): Pro
 
   const { data } = await supabase
     .from("enrollments")
-    .select("id, student_id, batch_id, type, status, fee_inr, free_reason, batch:batches(code)")
+    .select("id, student_id, batch_id, type, status, fee_inr, program_id, free_reason, batch:batches(code)")
     .eq("id", v.enrollment_id)
     .maybeSingle();
   const e = data as
-    | (Pick<EnrollmentRow, "id" | "student_id" | "type" | "status" | "fee_inr" | "free_reason"> & {
+    | (Pick<EnrollmentRow, "id" | "student_id" | "type" | "status" | "fee_inr" | "program_id" | "free_reason"> & {
         batch_id: string;
         batch: { code: string } | null;
       })
@@ -529,9 +568,13 @@ export async function transferEnrollment(_prev: ActionResult, fd: FormData): Pro
     p_stipend_monthly: stipend?.monthly_inr ?? null,
     p_stipend_note: stipend?.agreed_note ?? null,
     p_capacity_reason: v.capacity_reason ?? null,
+    p_program: e.program_id,
   });
   if (error || !newId) {
     if (error?.code === "23505") return fail("This student is already in that batch.");
+    if (/program/i.test(error?.message ?? "")) {
+      return fail(`${error!.message.replace(/^ERROR:\s*/i, "")} Set it with Change first.`);
+    }
     if (/batch is full/i.test(error?.message ?? "")) {
       const msg = error!.message.replace(/^ERROR:\s*/i, "");
       return fail(msg, { capacity_reason: msg });

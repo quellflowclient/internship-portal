@@ -163,3 +163,25 @@ Read this first when starting a new session. It holds the context of the build c
   - Settings toggle for `digest_enabled` is not built (set it in the DB or add the toggle).
   - Tablet-width squeeze in the batch Students list; `aria-describedby` for field errors.
   - docs/06 and docs/07 are not updated for v2.5.
+
+---
+
+## 9. Update 30 Nov (later): programs, individual starts, working report (docs/22 §11)
+
+- **Programs (pricing tiers):** Basic ₹499, Complete ₹1,499, Mentorship ₹2,999.
+  - Table `programs`; `enrollments.program_id` is required for paid students; the fee snapshot comes from the program price.
+  - Settings → Programs and pricing.
+  - Students see the program and its benefits, never the price (`v_my_programs`).
+  - New doc type `course_certificate` (QF-CRS).
+  - Experience letter only for Mentorship or stipend students (an owner can override with a reason).
+  - The plan Active toggle now lives in the Plans panel.
+- **Individual starts:** `batches.kind` = group | individual (1–5 seats, codes like `AA30-2611-S1`).
+  - Student 360 → Start individually (`start_individual`).
+- **Working report:** admin page `/admin/students/<code>/report` and student page `/student/reports/print`.
+  - The student version only appears when EOD % ≥ the minimum.
+  - The admin can fill missing days from the plan, with a reason. Those days are labelled "From plan (no daily log)" and the footer states the counts; the generation is logged in activities.
+- **Migrations:** `20261130000001` (enum), `…0002` (programs), `…0003` (individual + report). Push live only after the owner's OK.
+- **Owner to check:**
+  - the `best_for` wording of the 3 programs (written by the agent);
+  - whether the Google Form should also show the 3 programs.
+- Existing paid enrolments without a program stay editable until their type or program changes.

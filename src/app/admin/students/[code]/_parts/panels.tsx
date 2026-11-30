@@ -8,6 +8,7 @@ import { ENROLLMENT_STATUS, TYPE } from "@/lib/labels";
 import { formatPhone } from "@/lib/phone";
 import { formatDate, inr } from "@/lib/utils";
 import type { EnrollmentStatus, StudentType } from "@/lib/types";
+import { programOptionLabel, type ProgramOption } from "@/lib/programs";
 import {
   archiveStudent,
   assignStudent,
@@ -50,20 +51,44 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+/** Program picker (docs/22 §11.1): needed for Paid, optional for Free and Stipend. Price and badge are admin only. */
+function ProgramField({ idPrefix, programs, defaultValue }: { idPrefix: string; programs: ProgramOption[]; defaultValue: string }) {
+  const shown = programs.filter((p) => p.active || p.id === defaultValue);
+  return (
+    <SelectField
+      idPrefix={idPrefix}
+      name="program_id"
+      label="Program"
+      defaultValue={defaultValue}
+      hint="Needed for Paid: its price is the default fee. Optional for Free and Stipend; it decides what the student gets."
+    >
+      <option value="">No program</option>
+      {shown.map((p) => (
+        <option key={p.id} value={p.id}>
+          {programOptionLabel(p)}
+          {p.active ? "" : " (inactive)"}
+        </option>
+      ))}
+    </SelectField>
+  );
+}
+
 /* ---------- Assign to batch ---------- */
 export function AssignPanel({
   s,
   batches,
   seats,
+  programs,
   closeHref,
 }: {
   s: StudentRow;
   batches: BatchOption[];
   seats: Record<string, number>;
+  programs: ProgramOption[];
   closeHref: string;
 }) {
   const planned = batches.find((b) => b.course_plan_id === s.planned_course_plan_id);
-  const plannedPlan = planned?.course_plan ?? null;
+  const plannedProgram = programs.find((p) => p.id === s.planned_program_id && p.active);
   return (
     <Drawer
       closeHref={closeHref}
@@ -106,18 +131,15 @@ export function AssignPanel({
             ))}
           </SelectField>
           <RadioSegment name="type" label="Student type" options={TYPE_OPTIONS} defaultValue={s.planned_type ?? "paid"} />
+          <ProgramField idPrefix="as" programs={programs} defaultValue={plannedProgram?.id ?? ""} />
           <Group title="For Paid">
             <TextField
               idPrefix="as"
               name="fee"
               label="Agreed fee (₹)"
               inputMode="numeric"
-              placeholder={plannedPlan ? String(plannedPlan.fee_inr) : "Plan fee"}
-              hint={
-                plannedPlan
-                  ? `Leave empty to use the plan fee: ${inr(plannedPlan.fee_inr)} for ${planLabel(plannedPlan)}.`
-                  : "Leave empty to use the fee of the batch's course plan."
-              }
+              placeholder={plannedProgram ? String(plannedProgram.price_inr) : "Program price"}
+              hint="Leave empty to use the program price. A lower fee is kept with your name."
             />
           </Group>
           <Group title="For Free">
@@ -140,8 +162,10 @@ export function AssignPanel({
 const STATUS_WORD = (v: string | null) => (v && v in ENROLLMENT_STATUS ? ENROLLMENT_STATUS[v as EnrollmentStatus].label : v ?? "none");
 const TYPE_WORD = (v: string | null) => (v && v in TYPE ? TYPE[v as StudentType].label : v ?? "none");
 
-function changeText(c: ChangeRow): string {
+function changeText(c: ChangeRow, programName: (code: string | null) => string): string {
   switch (c.change) {
+    case "program":
+      return `Program changed from ${programName(c.from_value)} to ${programName(c.to_value)}`;
     case "type":
       return `Type changed from ${TYPE_WORD(c.from_value)} to ${TYPE_WORD(c.to_value)}`;
     case "fee":
@@ -160,6 +184,7 @@ export function ChangePanel({
   e,
   agreement,
   history,
+  programs,
   closeHref,
   removeHref,
 }: {
@@ -167,9 +192,11 @@ export function ChangePanel({
   e: EnrolmentRow;
   agreement: AgreementRow | null;
   history: ChangeRow[];
+  programs: ProgramOption[];
   closeHref: string;
   removeHref: string;
 }) {
+  const programName = (code: string | null) => (code ? (programs.find((p) => p.code === code)?.name ?? code) : "none");
   return (
     <Drawer
       closeHref={closeHref}
@@ -189,13 +216,14 @@ export function ChangePanel({
       <ActionForm action={changeEnrollment} closeHref={closeHref} id="f-change" className="flex flex-col gap-4">
         <Hidden values={{ enrollment_id: e.id, code: s.code }} />
         <RadioSegment name="type" label="Student type" options={TYPE_OPTIONS} defaultValue={e.type} />
+        <ProgramField idPrefix="ch" programs={programs} defaultValue={e.program_id ?? ""} />
         <TextField
           idPrefix="ch"
           name="fee"
           label="Agreed fee (₹)"
           inputMode="numeric"
-          defaultValue={e.fee_inr ?? (e.batch?.course_plan?.fee_inr ?? "")}
-          hint="Whole rupees. Needed for Paid. Cleared for Free and Stipend."
+          defaultValue={e.fee_inr ?? ""}
+          hint="Whole rupees, for Paid. Leave empty to use the program price. Cleared for Free and Stipend."
         />
         <FormGrid>
           <TextField
@@ -216,7 +244,7 @@ export function ChangePanel({
           <ul className="flex flex-col gap-3">
             {history.map((c) => (
               <li key={c.id} className="text-sm">
-                <b className="block font-semibold">{changeText(c)}</b>
+                <b className="block font-semibold">{changeText(c, programName)}</b>
                 {c.reason ? <p className="text-fg-2 break-words">{c.reason}</p> : null}
                 <small className="text-xs text-fg-3">{formatDate(c.changed_at)}</small>
               </li>
@@ -370,14 +398,15 @@ export function TransferPanel({
   closeHref: string;
 }) {
   const options = batches.filter((b) => b.id !== e.batch_id);
+  const keepsProgram = e.program ? ` Program ${e.program.name} is kept.` : "";
   const keeps =
-    e.type === "paid"
+    (e.type === "paid"
       ? `Agreed fee ${inr(e.fee_inr)} is kept.`
       : e.type === "free"
         ? `Why free is kept: ${e.free_reason ?? "none"}.`
         : agreement
           ? `Stipend ${inr(agreement.monthly_inr)} a month is kept.`
-          : "No stipend agreement yet. Add it later with Change.";
+          : "No stipend agreement yet. Add it later with Change.") + keepsProgram;
   return (
     <Drawer
       closeHref={closeHref}

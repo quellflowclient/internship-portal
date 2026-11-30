@@ -53,10 +53,10 @@ beforeAll(async () => {
   u.sB = await createUser(db, "sb@qf.test", "Aman Patel");
   u.sX = await createUser(db, "sx@qf.test", "Zara Khan");
 
-  id.eA = await val<string>(u.owner, "select public.assign_student($1, $2, 'paid')", [id.sA, id.pastBatch]);
+  id.eA = await val<string>(u.owner, "select public.assign_student($1, $2, 'paid', null, null, null, null, null, (select id from public.programs where code = 'basic'))", [id.sA, id.pastBatch]);
   id.eB = await val<string>(u.owner, "select public.assign_student($1, $2, 'free', null, 'Friend of the team')", [id.sB, id.pastBatch]);
   id.eC = await val<string>(u.owner, "select public.assign_student($1, $2, 'stipend', null, null, 5000, 'email 12 Nov')", [id.sC, id.pastBatch]);
-  id.eX = await val<string>(u.owner, "select public.assign_student($1, $2, 'paid')", [id.sX, id.futureBatch]);
+  id.eX = await val<string>(u.owner, "select public.assign_student($1, $2, 'paid', null, null, null, null, null, (select id from public.programs where code = 'basic'))", [id.sX, id.futureBatch]);
 });
 
 describe("codes and settings", () => {
@@ -165,20 +165,20 @@ describe("batches and plans", () => {
 });
 
 describe("enrolments", () => {
-  it("snapshots the plan fee and blocks duplicate open enrolments", async () => {
-    expect(await val(u.owner, "select fee_inr from public.enrollments where id = $1", [id.eA])).toBe(4999);
-    await fails(u.owner, "select public.assign_student($1, $2, 'paid')", [id.sA, id.pastBatch], /enrollments_open_uq|duplicate key/);
+  it("snapshots the program price and blocks duplicate open enrolments", async () => {
+    expect(await val(u.owner, "select fee_inr from public.enrollments where id = $1", [id.eA])).toBe(499);
+    await fails(u.owner, "select public.assign_student($1, $2, 'paid', null, null, null, null, null, (select id from public.programs where code = 'basic'))", [id.sA, id.pastBatch], /enrollments_open_uq|duplicate key/);
   });
 
   it("enforces capacity unless a reason is given, and never assigns archived students", async () => {
     const small = await val<string>(u.owner, "select public.create_batch($1, '2027-01-04', 1)", [id.aa30]);
     const s1 = await val<string>(u.owner, "select public.create_student('Neel Joshi', 'neel@qf.test', '1', 'CHARUSAT')");
     const s2 = await val<string>(u.owner, "select public.create_student('Kavya Iyer', 'kavya@qf.test', '1', 'PDEU')");
-    await as(u.owner, "select public.assign_student($1, $2, 'paid')", [s1, small]);
-    await fails(u.owner, "select public.assign_student($1, $2, 'paid')", [s2, small], /full/);
-    await as(u.owner, "select public.assign_student($1, $2, 'paid', null, null, null, null, 'Owner approved one extra seat')", [s2, small]);
+    await as(u.owner, "select public.assign_student($1, $2, 'paid', null, null, null, null, null, (select id from public.programs where code = 'basic'))", [s1, small]);
+    await fails(u.owner, "select public.assign_student($1, $2, 'paid', null, null, null, null, null, (select id from public.programs where code = 'basic'))", [s2, small], /full/);
+    await as(u.owner, "select public.assign_student($1, $2, 'paid', null, null, null, null, 'Owner approved one extra seat', (select id from public.programs where code = 'basic'))", [s2, small]);
     await as(u.owner, "update public.students set state = 'archived', archived_reason = 'Left' where id = $1", [s1]);
-    await fails(u.owner, "select public.assign_student($1, $2, 'paid')", [s1, id.futureBatch], /Archived/);
+    await fails(u.owner, "select public.assign_student($1, $2, 'paid', null, null, null, null, null, (select id from public.programs where code = 'basic'))", [s1, id.futureBatch], /Archived/);
   });
 
   it("requires a free reason and a stipend agreement before a stipend goes active", async () => {
@@ -190,11 +190,16 @@ describe("enrolments", () => {
   });
 
   it("needs a reason to change type or fee and logs it", async () => {
-    await fails(u.owner, "update public.enrollments set type = 'paid', fee_inr = 4999 where id = $1", [id.eB], /reason is required/);
-    await as(u.owner, "update public.enrollments set type = 'paid', fee_inr = 4999, change_reason = 'Chose the paid plan' where id = $1", [id.eB]);
+    const basic = "(select id from public.programs where code = 'basic')";
+    await fails(u.owner, `update public.enrollments set type = 'paid', fee_inr = 4999, program_id = ${basic} where id = $1`, [id.eB], /reason is required/);
+    await as(u.owner, `update public.enrollments set type = 'paid', fee_inr = 4999, program_id = ${basic}, change_reason = 'Chose the paid plan' where id = $1`, [id.eB]);
     const changes = await as<{ change: string; reason: string }>(u.owner,
       "select change, reason from public.enrollment_changes where enrollment_id = $1 order by change", [id.eB]);
-    expect(changes).toEqual([{ change: "fee", reason: "Chose the paid plan" }, { change: "type", reason: "Chose the paid plan" }]);
+    expect(changes).toEqual([
+      { change: "fee", reason: "Chose the paid plan" },
+      { change: "program", reason: "Chose the paid plan" },
+      { change: "type", reason: "Chose the paid plan" },
+    ]);
     expect(await val(u.owner, "select change_reason from public.enrollments where id = $1", [id.eB])).toBeNull();
   });
 });
@@ -212,12 +217,12 @@ describe("money", () => {
 
   it("works out the pending fee from part payments and refunds", async () => {
     const pending = () => val<number>(u.owner, "select pending from public.v_fee_balance where student_id = $1", [id.sA]);
-    expect(await pending()).toBe(4999);
-    const [fee] = await insert("", [id.sA, id.eA, "fee", "in", 2000]) as { id: string }[];
+    expect(await pending()).toBe(499);
+    const [fee] = await insert("", [id.sA, id.eA, "fee", "in", 200]) as { id: string }[];
     id.fee = fee.id;
-    expect(await pending()).toBe(2999);
-    await insert("related_entry_id=$6", [id.sA, id.eA, "refund", "out", 2000, id.fee]);
-    expect(await pending()).toBe(4999);
+    expect(await pending()).toBe(299);
+    await insert("related_entry_id=$6", [id.sA, id.eA, "refund", "out", 200, id.fee]);
+    expect(await pending()).toBe(499);
   });
 
   it("voids with a reason and restores cleanly", async () => {

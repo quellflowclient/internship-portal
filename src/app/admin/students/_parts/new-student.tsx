@@ -4,6 +4,7 @@ import { ActionForm, SubmitButton } from "@/components/toast";
 import { ButtonLink, FormGrid, Notice, RadioSegment } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import { formatPhone } from "@/lib/phone";
+import { PROGRAM_OPTION_SELECT, programOptionLabel, sortPrograms, type ProgramOption } from "@/lib/programs";
 import { createStudent } from "@/server/actions/students";
 import { SelectField, TextField } from "./fields";
 import { planLabel, TYPE_OPTIONS, type PlanRef } from "./shared";
@@ -22,10 +23,10 @@ interface LeadPrefill {
 /** Students → ?new=1 (+ &lead=<id> from "Convert to student"). Creates the student; batch comes next in Student 360. */
 export async function NewStudentPanel({ leadId, closeHref }: { leadId?: string; closeHref: string }) {
   const supabase = await createClient();
-  const [plansRes, leadRes] = await Promise.all([
+  const [plansRes, leadRes, programRes] = await Promise.all([
     supabase
       .from("course_plans")
-      .select("id, duration_days, fee_inr, course:courses(code, name, active)")
+      .select("id, duration_days, course:courses(code, name, active)")
       .eq("active", true)
       .order("duration_days"),
     leadId && /^[0-9a-f-]{36}$/i.test(leadId)
@@ -35,7 +36,9 @@ export async function NewStudentPanel({ leadId, closeHref }: { leadId?: string; 
           .eq("id", leadId)
           .maybeSingle()
       : Promise.resolve({ data: null }),
+    supabase.from("programs").select(PROGRAM_OPTION_SELECT).eq("active", true),
   ]);
+  const programs = sortPrograms((programRes.data ?? []) as ProgramOption[]);
   const plans = ((plansRes.data ?? []) as unknown as (PlanRef & { id: string; course: { code: string; name: string; active: boolean } | null })[])
     .filter((p) => p.course?.active !== false)
     .sort((a, b) => (a.course?.name ?? "").localeCompare(b.course?.name ?? "") || a.duration_days - b.duration_days);
@@ -114,6 +117,21 @@ export async function NewStudentPanel({ leadId, closeHref }: { leadId?: string; 
             {plans.map((p) => (
               <option key={p.id} value={p.id}>
                 {planLabel(p)}
+              </option>
+            ))}
+          </SelectField>
+          <SelectField
+            idPrefix="ns"
+            name="planned_program_id"
+            label="Planned program"
+            hint="For Paid students. Only pre-fills the Assign form."
+            defaultValue=""
+            className="md:col-span-2"
+          >
+            <option value="">Not decided</option>
+            {programs.map((p) => (
+              <option key={p.id} value={p.id}>
+                {programOptionLabel(p)}
               </option>
             ))}
           </SelectField>

@@ -82,8 +82,8 @@ beforeAll(async () => {
   u.sB = await createUser(db, "sb@qf.test", "Aman Patel");
   u.sC = await createUser(db, "sc@qf.test", "Isha Desai");
 
-  id.eA = await val<string>(u.owner, "select public.assign_student($1, $2, 'paid')", [id.sA, id.past]);
-  id.eB = await val<string>(u.owner, "select public.assign_student($1, $2, 'paid')", [id.sB, id.future]);
+  id.eA = await val<string>(u.owner, "select public.assign_student($1, $2, 'paid', null, null, null, null, null, (select id from public.programs where code = 'basic'))", [id.sA, id.past]);
+  id.eB = await val<string>(u.owner, "select public.assign_student($1, $2, 'paid', null, null, null, null, null, (select id from public.programs where code = 'basic'))", [id.sB, id.future]);
   id.eC = await val<string>(u.owner, "select public.assign_student($1, $2, 'stipend', null, null, 5000, 'email 12 Nov')", [id.sC, id.past]);
 
   // clean-up candidates: one expired invitation, one scan IP hash older than a year

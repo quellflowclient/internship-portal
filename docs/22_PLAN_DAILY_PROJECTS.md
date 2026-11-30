@@ -232,3 +232,64 @@ Batch = picks stack + duration → gets that plan's current version copied (Day 
   - a **Save as PDF** button (print stylesheet, A4).
 - The admin copies the link or PDF and sends it outside the portal (WhatsApp, email) to students who ask "what is covered".
 - The batch share link (`/plan/<token>`, with real dates) stays for enrolled students.
+
+---
+
+## 11. Programs (pricing tiers), individual starts, working report (owner, 30 Nov)
+
+### 11.1 Programs = what the student buys (replaces the per-plan fee)
+
+| Code | Program | Price (one-time) | Badge | Gets |
+|---|---|---|---|---|
+| `basic` | Basic Internship: self-paced learning and basic documentation | ₹499 | Budget friendly | Self-paced recorded content, internship learning modules, offer letter (on selection), course completion certificate, internship certificate (if requirements are met) |
+| `complete` | Complete Internship: learning + project for college submission | ₹1,499 | Most popular | Everything in Basic + domain-specific project, source code/files, SRS and project report, project PPT, activity log / timesheet template, college submission guide |
+| `mentorship` | Mentorship Internship: learn, build and grow with guidance | ₹2,999 | Guided support | Everything in Complete + mentor support (text and virtual), weekly progress meeting, task tracking and review, live project opportunity (if available), verified timesheet and experience letter |
+
+**Database:**
+- Table `programs`: code, name, tagline, price_inr, badge, best_for, benefits text[], entitlements jsonb, sort, active.
+- Entitlement keys: `course_certificate`, `internship_certificate`, `project` (none | ready_made | live), `mentor`, `weekly_meeting`, `task_tracking`, `verified_timesheet`, `experience_letter`.
+
+**Single source of truth for price:**
+- `enrollments.program_id`, required for **paid** students.
+- The fee snapshot = program price at assignment (the admin can lower it with a reason, as today).
+- `course_plans.fee_inr` is no longer used anywhere in the UI.
+
+**Entitlements drive the rest:**
+
+| Entitlement | Effect |
+|---|---|
+| `project = ready_made` | The student is added to a ready-made project as **user** (Complete) |
+| `project = live` | The student joins an internship/client project as **builder** (Mentorship) |
+| `experience_letter` | Only Mentorship or stipend students |
+| Certificates | **Course completion certificate** (new doc type `course_certificate`, all programs) when the enrolment is completed; **internship certificate** (`certificate`) only when eligible (existing rules) |
+
+**Visibility:**
+- Prices are never shown to students or on public pages; the student app shows the program name and benefits only.
+- Free and stipend students may also carry a program, which decides what they get.
+
+### 11.2 Individual / small starts (1–5 students)
+
+- `batches.kind` = `group` | `individual`.
+- An individual batch is a normal batch (same plan copy, Daily, EOD, close, documents) with capacity 1–5 and its own start date.
+- **Student 360 → "Start individually":** pick the plan (stack × days), program and start date. The portal creates the batch (kind individual) and assigns the student in one step. Up to 4 more students can be added later.
+- Batches list: filter Group / Individual. There is no separate "student plan" concept, so nothing is duplicated.
+
+### 11.3 Internship working report (from activity)
+
+A printable page with "Save as PDF", per enrolment. It shows:
+- header (student, program, plan, batch, dates);
+- KPIs (EOD %, hours, ahead/late/extra);
+- a day-by-day table (date, what was done, items, hours, links);
+- admin feedback summary;
+- a footer: "Generated from the Quellflow portal on <date>".
+
+| Who | When | Content |
+|---|---|---|
+| **Student** (student app → Reports) | Only when `eod_pct ≥ min_eod_pct` | Only their own daily reports |
+| **Admin** (Student 360 / batch) | Any time | Option "Fill days without a daily report from the plan", which needs a reason |
+
+**Transparency rule:**
+- Days filled from the plan are labelled **"From plan (no daily log)"**.
+- The footer states "X of Y days from the student's daily log, Z days from the plan (confirmed by <admin>)".
+- An activity row records who generated it and the reason.
+- The report never presents plan days as the student's own log.

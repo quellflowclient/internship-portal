@@ -10,9 +10,11 @@ import { hrefWith, paging, sp, type SearchParams } from "@/lib/url";
 import type { EnrollmentStats, StudentListRow } from "@/lib/types";
 import { restoreStudent } from "@/server/actions/students";
 import { studentFolder, yearFolder } from "@/lib/files";
+import { PROGRAM_OPTION_SELECT, sortPrograms, type ProgramOption } from "@/lib/programs";
 import { STUDENTS_PATH, studentHref, type FeeBalance } from "../_parts/shared";
 import { DocumentsCard, EnrolmentCard, FilesCard, PaymentsCard, ProfileCard, TimelineCard } from "./_parts/cards";
 import { EodCard, type EodRow } from "./_parts/eod-card";
+import { IndividualStart } from "./_parts/individual-panel";
 import { ArchivePanel, AssignPanel, ChangePanel, EditPanel, RemovePanel, TransferPanel } from "./_parts/panels";
 import {
   OPEN_STATUSES,
@@ -26,7 +28,7 @@ import {
   type StudentRow,
 } from "./_parts/data";
 
-const PLAN_SELECT = "id, duration_days, fee_inr, course:courses(code, name)";
+const PLAN_SELECT = "id, duration_days, course:courses(code, name)";
 
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
@@ -69,8 +71,8 @@ export default async function Student360({
     supabase
       .from("enrollments")
       .select(
-        `id, batch_id, type, status, assigned_on, start_date, end_date, fee_inr, free_reason, exit_reason, capacity_override_reason, created_by,
-         batch:batches(id, code, course_plan:course_plans(${PLAN_SELECT}))`,
+        `id, batch_id, type, status, assigned_on, start_date, end_date, fee_inr, program_id, free_reason, exit_reason, capacity_override_reason, created_by,
+         batch:batches(id, code, course_plan:course_plans(${PLAN_SELECT})), program:programs(id, code, name, price_inr, badge)`,
       )
       .eq("student_id", s.id)
       .order("start_date", { ascending: false })
@@ -120,8 +122,9 @@ export default async function Student360({
   const targetOpen = target && OPEN_STATUSES.includes(target.status) ? target : null;
   const needsAgreement = (panel === "change" || panel === "transfer") && targetOpen;
   const needsBatches = panel === "assign" || (panel === "transfer" && targetOpen);
+  const needsPrograms = panel === "assign" || (panel === "change" && targetOpen);
 
-  const [agreementRes, creatorRes, historyRes, batchRes] = await Promise.all([
+  const [agreementRes, creatorRes, historyRes, batchRes, programRes] = await Promise.all([
     current?.type === "stipend" || needsAgreement
       ? supabase
           .from("stipend_agreements")
@@ -149,11 +152,13 @@ export default async function Student360({
           .in("status", ["planned", "running"])
           .order("start_date")
       : Promise.resolve({ data: [] }),
+    needsPrograms ? supabase.from("programs").select(PROGRAM_OPTION_SELECT) : Promise.resolve({ data: [] }),
   ]);
   const agreement = agreementRes.data as AgreementRow | null;
   const creator = creatorRes.data as { full_name: string | null; email: string } | null;
   const history = (historyRes.data ?? []) as ChangeRow[];
   const batches = (batchRes.data ?? []) as unknown as BatchOption[];
+  const programs = sortPrograms((programRes.data ?? []) as ProgramOption[]);
 
   let seats: Record<string, number> = {};
   if (needsBatches && batches.length) {
@@ -235,6 +240,14 @@ export default async function Student360({
             archived={archived}
             href={href}
           />
+          <IndividualStart
+            s={s}
+            open={panel === "individual"}
+            canStart={!current && !archived}
+            reportEnrolment={(current ?? past[0])?.id ?? null}
+            openHref={href({ panel: "individual", e: null })}
+            closeHref={closeHref}
+          />
           {current ? (
             <EodCard
               stats={stats}
@@ -258,13 +271,14 @@ export default async function Student360({
         </div>
       </div>
 
-      {panel === "assign" && !archived ? <AssignPanel s={s} batches={batches} seats={seats} closeHref={closeHref} /> : null}
+      {panel === "assign" && !archived ? <AssignPanel s={s} batches={batches} seats={seats} programs={programs} closeHref={closeHref} /> : null}
       {panel === "change" && targetOpen ? (
         <ChangePanel
           s={s}
           e={targetOpen}
           agreement={agreement}
           history={history}
+          programs={programs}
           closeHref={closeHref}
           removeHref={href({ panel: "remove", e: targetOpen.id })}
         />

@@ -24,6 +24,7 @@ const planSchema = z.object({
   batch_use: useSchema,
   summary: optionalText(600),
   share_enabled: z.string().optional(),
+  active: z.string().optional(),
 });
 
 export async function updateLibraryPlan(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
@@ -33,7 +34,7 @@ export async function updateLibraryPlan(_prev: ActionResult, fd: FormData): Prom
   const { id, batch_use, summary } = parsed.data;
   const { data, error } = await supabase
     .from("course_plans")
-    .update({ batch_use, summary: summary ?? null, share_enabled: parsed.data.share_enabled === "on" })
+    .update({ batch_use, summary: summary ?? null, share_enabled: parsed.data.share_enabled === "on", active: parsed.data.active === "on" })
     .eq("id", id)
     .select("id");
   if (error) return fromDb(error);

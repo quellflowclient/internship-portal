@@ -12,6 +12,7 @@ on conflict (id) do nothing;
 insert into public.numbering_schemes (kind, pattern) values
   ('lead',                    'QF-{AY}-{SEQ:4}'),
   ('batch',                   '{TRACK}{DUR}-{YYMM}-{SEQ:1}'),
+  ('batch:individual',        '{TRACK}{DUR}-{YYMM}-S{SEQ:1}'),
   ('doc:offer',               'QF-OFR-{AY}-{TRACK}-{SEQ:4}'),
   ('doc:tnc',                 'QF-TNC-{AY}-{TRACK}-{SEQ:4}'),
   ('doc:consent',             'QF-CNS-{AY}-{TRACK}-{SEQ:4}'),

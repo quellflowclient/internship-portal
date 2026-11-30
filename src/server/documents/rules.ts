@@ -11,6 +11,7 @@ export const DOC_TYPES: DocType[] = [
   "consent",
   "joining",
   "certificate",
+  "course_certificate",
   "project_certificate",
   "participation",
   "appreciation",
@@ -26,13 +27,13 @@ export const DOC_GROUPS: { key: DocGroup; label: string; types: DocType[] }[] = 
   {
     key: "certificates",
     label: "Certificates",
-    types: ["certificate", "project_certificate", "participation", "appreciation", "custom_certificate"],
+    types: ["certificate", "course_certificate", "project_certificate", "participation", "appreciation", "custom_certificate"],
   },
   { key: "letters", label: "Letters", types: ["joining", "experience", "lor"] },
 ];
 
 /** Types that must be tied to an enrolment. */
-export const ENROLMENT_REQUIRED: DocType[] = ["offer", "tnc", "consent", "joining", "certificate", "experience"];
+export const ENROLMENT_REQUIRED: DocType[] = ["offer", "tnc", "consent", "joining", "certificate", "course_certificate", "experience"];
 /** Types that may be tied to an enrolment. */
 export const ENROLMENT_OPTIONAL: DocType[] = ["lor"];
 /** Types with free text typed by the admin. */
@@ -43,6 +44,7 @@ export const PROJECT_OPTIONAL: DocType[] = ["experience"];
 /** Printed landscape (certificate layout); everything else is a portrait letter. */
 export const CERTIFICATE_TYPES: DocType[] = [
   "certificate",
+  "course_certificate",
   "project_certificate",
   "participation",
   "appreciation",

@@ -46,12 +46,12 @@ beforeAll(async () => {
   id.sC = await mk("Isha Desai", "sc@qf.test");
   u.sA = await createUser(db, "sa@qf.test", "Riya Shah");
 
-  id.eA = await val<string>(u.owner, "select public.assign_student($1, $2, 'paid')", [id.sA, id.batch]);
+  id.eA = await val<string>(u.owner, "select public.assign_student($1, $2, 'paid', null, null, null, null, null, (select id from public.programs where code = 'basic'))", [id.sA, id.batch]);
   id.eB = await val<string>(u.owner, "select public.assign_student($1, $2, 'free', null, 'Friend of the team')", [id.sB, id.batch]);
-  id.eC = await val<string>(u.owner, "select public.assign_student($1, $2, 'paid')", [id.sC, id.batch]);
+  id.eC = await val<string>(u.owner, "select public.assign_student($1, $2, 'paid', null, null, null, null, null, (select id from public.programs where code = 'basic'))", [id.sC, id.batch]);
   await as(u.owner, "update public.enrollments set status = 'active' where id = any($1)", [[id.eA, id.eB]]);
   // Aman is also in the next batch, so he stays an active student after this one closes.
-  await as(u.owner, "select public.assign_student($1, $2, 'paid')", [id.sB, id.next]);
+  await as(u.owner, "select public.assign_student($1, $2, 'paid', null, null, null, null, null, (select id from public.programs where code = 'basic'))", [id.sB, id.next]);
 });
 
 describe("close_batch", () => {
@@ -99,7 +99,7 @@ describe("close_batch", () => {
 
   it("blocks new enrolments in a closed batch", async () => {
     const s = await val<string>(u.owner, "select public.create_student('Dev Malhotra', 'dev@qf.test', '1', 'SVNIT')");
-    await fails(u.owner, "select public.assign_student($1, $2, 'paid')", [s, id.batch], /This batch is completed/);
+    await fails(u.owner, "select public.assign_student($1, $2, 'paid', null, null, null, null, null, (select id from public.programs where code = 'basic'))", [s, id.batch], /This batch is completed/);
   });
 });
 

@@ -5,11 +5,17 @@ import type { DocType } from "@/lib/types";
 
 type Scheme = { kind: string; pattern: string };
 
-const PROJECT_LABEL: Record<string, string> = { client: "Client project", college: "College project", internal: "Internal project" };
+const PROJECT_LABEL: Record<string, string> = {
+  client: "Client project",
+  ready_made: "Ready-made project",
+  internship: "Internship project",
+  internal: "Internal project",
+};
 
 function kindLabel(kind: string): string {
   if (kind === "lead") return "Lead code";
   if (kind === "batch") return "Batch code";
+  if (kind === "batch:individual") return "Individual batch code";
   const [group, sub] = kind.split(":");
   if (group === "doc" && sub) return DOC_TYPE_LABEL[sub as DocType] ?? sub;
   if (group === "project" && sub) return PROJECT_LABEL[sub] ?? sub;
@@ -18,12 +24,12 @@ function kindLabel(kind: string): string {
 
 /** Sample values used for the preview (docs/19 DB-2). */
 function sampleTokens(kind: string): Record<string, string> {
-  if (kind === "batch") return { TRACK: "AA", DUR: "30", YYMM: "2612" };
+  if (kind === "batch" || kind === "batch:individual") return { TRACK: "AA", DUR: "30", YYMM: "2612" };
   if (kind.startsWith("doc:")) return { TRACK: "AA" };
   return {};
 }
 
-const ORDER = (k: string) => (k === "lead" ? 0 : k === "batch" ? 1 : k.startsWith("doc:") ? 2 : 3);
+const ORDER = (k: string) => (k === "lead" ? 0 : k.startsWith("batch") ? 1 : k.startsWith("doc:") ? 2 : 3);
 
 export async function NumbersSection() {
   const supabase = await createClient();

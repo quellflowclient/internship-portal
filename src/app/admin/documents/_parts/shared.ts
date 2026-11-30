@@ -54,6 +54,9 @@ export interface StudentChoice {
     attendance: number | null;
     tasks: number | null;
     eligible: boolean;
+    /** Program name (admin only) and whether it includes an experience letter (or the enrolment is stipend). */
+    program: string | null;
+    experienceOk: boolean;
   }[];
   projects: { id: string; name: string; kind: string; role: string }[];
 }

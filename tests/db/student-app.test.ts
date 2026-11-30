@@ -46,9 +46,9 @@ beforeAll(async () => {
   u.sA = await createUser(db, "sa@qf.test", "Riya Shah");
   u.sB = await createUser(db, "sb@qf.test", "Aman Patel");
 
-  id.eA = await val<string>(u.owner, "select public.assign_student($1, $2, 'paid')", [id.sA, id.running]);
+  id.eA = await val<string>(u.owner, "select public.assign_student($1, $2, 'paid', null, null, null, null, null, (select id from public.programs where code = 'basic'))", [id.sA, id.running]);
   id.eB = await val<string>(u.owner, "select public.assign_student($1, $2, 'free', null, 'Friend of the team')", [id.sB, id.running]);
-  id.eAfuture = await val<string>(u.owner, "select public.assign_student($1, $2, 'paid')", [id.sA, id.future]);
+  id.eAfuture = await val<string>(u.owner, "select public.assign_student($1, $2, 'paid', null, null, null, null, null, (select id from public.programs where code = 'basic'))", [id.sA, id.future]);
 
   // Publish, then mark item 1 delivered (A present, B absent), skip item 2.
   const items = await as<{ id: string; planned_date: string }>(u.owner,

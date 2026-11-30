@@ -33,6 +33,7 @@ export default async function BatchLayout({ children, params }: { children: Reac
         }
         actions={
           <>
+            {b.kind === "individual" ? <Pill tone="vio">Individual</Pill> : null}
             <Pill tone={st.tone} dot>
               {st.label}
             </Pill>

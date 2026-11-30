@@ -52,15 +52,30 @@ export async function checkRules(ctx: IssueCtx, f: DraftFields): Promise<{ ok: f
     if (!f.issueNote) return no("Give the reason for this document", "issue_note");
   }
 
-  if ((f.type === "certificate" || f.type === "experience") && f.enrollmentId) {
+  if ((f.type === "certificate" || f.type === "course_certificate" || f.type === "experience") && f.enrollmentId) {
     const [enrolRes, statRes] = await Promise.all([
-      ctx.supabase.from("enrollments").select("status, type").eq("id", f.enrollmentId).maybeSingle(),
+      ctx.supabase.from("enrollments").select("status, type, program:programs(name, entitlements)").eq("id", f.enrollmentId).maybeSingle(),
       ctx.supabase.from("v_enrollment_stats").select("eligible").eq("enrollment_id", f.enrollmentId).maybeSingle(),
     ]);
-    const en = enrolRes.data as { status: string; type: string } | null;
+    const en = enrolRes.data as unknown as
+      | { status: string; type: string; program: { name: string; entitlements: { experience_letter?: boolean } | null } | null }
+      | null;
     if (!en) return no("This enrolment no longer exists.", "enrollment_id");
-    if (f.type === "experience" && en.type === "paid") {
-      return no("Experience letters are for internships only (free or stipend), not for paid training.", "enrollment_id");
+    // docs/22 §11.1: experience letter = program with the experience letter (Mentorship) or a stipend enrolment.
+    if (f.type === "experience" && !experienceAllowed(en)) {
+      if (!ctx.isOwner) {
+        return no(
+          `${en.program ? en.program.name : "This enrolment has no program and"} does not include an experience letter. It needs the Mentorship program or a stipend enrolment. An owner can issue it with a reason.`,
+          "enrollment_id",
+        );
+      }
+      if (!f.issueNote) return no("Give the reason for issuing an experience letter outside the program", "issue_note");
+    }
+    if (f.type === "course_certificate" && en.status !== "completed") {
+      if (!ctx.isOwner) {
+        return no("The enrolment is not completed yet. Mark it completed first, or ask an owner to issue it early with a reason.");
+      }
+      if (!f.issueNote) return no("Give the reason for issuing early", "issue_note");
     }
     if (f.type === "certificate") {
       const eligible = !!(statRes.data as { eligible: boolean } | null)?.eligible;
@@ -77,6 +92,11 @@ export async function checkRules(ctx: IssueCtx, f: DraftFields): Promise<{ ok: f
     }
   }
   return null;
+}
+
+/** Experience letter rule (guard_documents): the program's experience_letter entitlement, or a stipend enrolment. */
+export function experienceAllowed(en: { type: string; program: { entitlements: { experience_letter?: boolean } | null } | null }) {
+  return en.type === "stipend" || !!en.program?.entitlements?.experience_letter;
 }
 
 /** Inserts a new draft, or updates draft `draftId`, with a fresh snapshot. */

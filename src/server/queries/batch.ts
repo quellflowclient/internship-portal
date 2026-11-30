@@ -11,7 +11,7 @@ export const getBatch = cache(async (code: string) => {
   const supabase = await createClient();
   const { data } = await supabase
     .from("batches")
-    .select("*, course_plans(id, duration_days, fee_inr, courses(code, name))")
+    .select("*, course_plans(id, duration_days, courses(code, name))")
     .eq("code", code)
     .maybeSingle();
   if (!data) return null;

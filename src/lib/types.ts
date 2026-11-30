@@ -23,7 +23,8 @@ export type DocType =
   | "project_certificate"
   | "participation"
   | "appreciation"
-  | "custom_certificate";
+  | "custom_certificate"
+  | "course_certificate";
 export type DocStatus = "draft" | "issued" | "accepted" | "revoked" | "superseded";
 export type Tone = "ok" | "warn" | "bad" | "info" | "vio" | "acc" | "mute";
 export type PlanKind = "session" | "task" | "test" | "milestone" | "buffer";
@@ -97,6 +98,7 @@ export interface Student {
   linkedin_url: string | null;
   planned_type: StudentType | null;
   planned_course_plan_id: string | null;
+  planned_program_id?: string | null;
   state: StudentState;
   archived_reason: string | null;
   kyc_saved: Record<string, boolean>;
@@ -126,7 +128,6 @@ export interface StudentListRow {
 export interface CoursePlanOption {
   id: string;
   duration_days: number;
-  fee_inr: number;
   course: { code: string; name: string };
 }
 
@@ -140,6 +141,8 @@ export interface Batch {
   session_time: string | null;
   capacity: number;
   status: BatchStatus;
+  /** docs/22 §11.2: individual = 1–5 students with their own start date. */
+  kind?: "group" | "individual";
   coordinator_id: string | null;
   whatsapp_url: string | null;
   classroom_url: string | null;
@@ -159,6 +162,7 @@ export interface Enrollment {
   start_date: string;
   end_date: string;
   fee_inr: number | null;
+  program_id?: string | null;
   free_reason: string | null;
   exit_reason: string | null;
   result_note: string | null;
@@ -379,5 +383,5 @@ export interface PlanTemplateItem {
 /** Batch with its course plan and course (as loaded by getBatch) */
 export type BatchFull = Batch & {
   created_at: string;
-  course_plans: { id: string; duration_days: number; fee_inr: number; courses: { code: string; name: string } };
+  course_plans: { id: string; duration_days: number; courses: { code: string; name: string } };
 };

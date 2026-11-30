@@ -47,7 +47,7 @@ export function AddStackPanel({ closeHref }: { closeHref: string }) {
         </RadioSegment>
       </ActionForm>
       <Notice tone="info" icon={<Info aria-hidden />}>
-        The plans start with no items and a fee of 0. Add items here and set fees in Settings, Course plans.
+        The plans start with no items. Add items here. Prices come from the programs in Settings.
       </Notice>
     </Drawer>
   );

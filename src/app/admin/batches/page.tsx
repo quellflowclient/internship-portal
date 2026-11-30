@@ -20,9 +20,18 @@ const TABS: { key: Tab; label: string; statuses: BatchStatus[] }[] = [
   { key: "closed", label: "Closed", statuses: ["completed", "cancelled"] },
 ];
 
+// Group / Individual filter (docs/22 §11.2). An individual batch has 1–5 students and its own start date.
+type Kind = "group" | "individual";
+const KINDS: { key: Kind | null; label: string }[] = [
+  { key: null, label: "All" },
+  { key: "group", label: "Group" },
+  { key: "individual", label: "Individual" },
+];
+
 type BatchListRow = {
   id: string;
   code: string;
+  kind: Kind;
   status: BatchStatus;
   start_date: string;
   end_date: string;
@@ -34,7 +43,7 @@ type BatchListRow = {
 
 type PlanState = Pick<BatchPlan, "batch_id" | "published_version" | "has_unpublished_changes">;
 
-const SELECT = "id, code, status, start_date, end_date, schedule_days, session_time, capacity, course_plans(duration_days, courses(name))";
+const SELECT = "id, code, kind, status, start_date, end_date, schedule_days, session_time, capacity, course_plans(duration_days, courses(name))";
 const titleOf = (b: BatchListRow) => `${b.course_plans?.courses?.name ?? "Course"}, ${b.course_plans?.duration_days ?? "?"} days`;
 
 const EMPTY: Record<Tab, { title: string; body: string }> = {
@@ -50,9 +59,14 @@ export default async function BatchesPage({ searchParams }: { searchParams: Prom
   const isNew = sp(params, "new") === "1";
   const pg = paging(params);
   const closed = tab.key === "closed";
+  const kind = KINDS.find((k) => k.key !== null && k.key === sp(params, "kind"))?.key ?? null;
 
-  const countOf = (statuses: BatchStatus[]) => supabase.from("batches").select("id", { count: "exact", head: true }).in("status", statuses);
-  const base = supabase.from("batches").select(SELECT, { count: "exact" }).in("status", tab.statuses);
+  const countOf = (statuses: BatchStatus[]) => {
+    const q = supabase.from("batches").select("id", { count: "exact", head: true }).in("status", statuses);
+    return kind ? q.eq("kind", kind) : q;
+  };
+  const baseQ = supabase.from("batches").select(SELECT, { count: "exact" }).in("status", tab.statuses);
+  const base = kind ? baseQ.eq("kind", kind) : baseQ;
   const list = closed ? base.order("end_date", { ascending: false }).order("code").range(pg.from, pg.to) : base.order("start_date").order("code");
 
   const [listRes, ...countRes] = await Promise.all([list, ...TABS.map((t) => countOf(t.statuses))]);
@@ -116,6 +130,14 @@ export default async function BatchesPage({ searchParams }: { searchParams: Prom
             active: t.key === tab.key,
           }))}
         />
+        <Segmented
+          label="Batch kind"
+          items={KINDS.map((k) => ({
+            href: filterHref(BATCHES_PATH, params, { kind: k.key }),
+            label: k.label,
+            active: k.key === kind,
+          }))}
+        />
       </Toolbar>
 
       {closed ? (
@@ -139,6 +161,7 @@ export default async function BatchesPage({ searchParams }: { searchParams: Prom
                         {f ? `${f.completed} of ${f.total}` : "—"}
                       </Wide>
                       <End>
+                        {b.kind === "individual" ? <Pill tone="vio">Individual</Pill> : null}
                         <Pill tone={st.tone} dot>
                           {st.label}
                         </Pill>

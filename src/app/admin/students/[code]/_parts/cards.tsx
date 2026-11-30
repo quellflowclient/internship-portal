@@ -78,6 +78,7 @@ export function EnrolmentCard({
               items={[
                 ["Batch", current.batch ? `${current.batch.code}, ${planLabel(current.batch.course_plan)}` : null],
                 ["Student type", TYPE[current.type].label],
+                ["Program", current.program ? current.program.name : current.type === "paid" ? "Not set. Pick one with Change." : "None"],
                 [
                   "Status",
                   <Pill key="s" tone={ENROLLMENT_STATUS[current.status].tone} dot>

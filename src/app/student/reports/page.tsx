@@ -76,6 +76,11 @@ export default async function StudentReportsPage({ searchParams }: { searchParam
         title="My reports"
         info="Your end-of-day reports and what they add up to. Only you and the Quellflow team see them."
         description={`${current.course_name}, batch ${current.batch_code}`}
+        actions={
+          <ButtonLink size="sm" href={`${PATH}/print?e=${current.enrollment_id}`}>
+            Working report
+          </ButtonLink>
+        }
       />
 
       {rows.length > 1 ? (

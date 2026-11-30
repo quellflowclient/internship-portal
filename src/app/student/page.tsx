@@ -3,6 +3,7 @@
  * course, batch, dates, timing, today's or next plan item, attendance and the batch links.
  * "Today" card per active enrolment (docs/22 §2, §3): published instructions, own project tasks and the EOD form;
  * ?day=<yesterday> edits yesterday's report until 12:00. Links to /student/reports (the nav is not changed).
+ * Program name and benefits from v_my_programs (docs/22 §11.1, no price).
  * Never shows fees, stipend amounts or the student type (D-04).
  */
 import type { Metadata } from "next";
@@ -19,6 +20,7 @@ import type { SearchParams } from "@/lib/url";
 import { getMyEnrollments, getMyPlan, getMyToday, nextItem, type MyEnrollment, type MyPlan } from "./_parts/data";
 import { TodayCard } from "./_parts/today-card";
 import { BatchLinks } from "./_parts/batch-links";
+import { getMyPrograms, ProgramBlock } from "./_parts/program-card";
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -75,10 +77,11 @@ export default async function StudentHome({ searchParams }: { searchParams: Prom
   const query = await searchParams;
   const yesterday = addDays(today, -1);
   const day = query.day === yesterday ? yesterday : today;
-  const [rows, docsRes] = await Promise.all([
+  const [rows, docsRes, programs] = await Promise.all([
     getMyEnrollments(),
     // RLS: only the student's own non-draft documents.
     supabase.from("documents").select("id, type, version, issued_at").eq("status", "issued").in("type", ACCEPT_DOC_TYPES).order("issued_at"),
+    getMyPrograms(),
   ]);
   const plans = await Promise.all(rows.map((r) => getMyPlan(r.enrollment_id)));
   const active = rows.filter((r) => r.status === "active");
@@ -178,6 +181,7 @@ export default async function StudentHome({ searchParams }: { searchParams: Prom
                 <NextUp e={r} plan={plan} today={today} planHref={planHref} />
                 <DL
                   items={[
+                    ...(programs.get(r.enrollment_id) ? ([["Program", programs.get(r.enrollment_id)!.name]] as [string, string][]) : []),
                     ["Batch", r.batch_code],
                     ["Dates", `${formatDate(r.start_date)} to ${formatDate(r.end_date)}`],
                     ["Timing", r.session_time ? `${r.session_time} IST` : "Shared in the WhatsApp group"],
@@ -192,6 +196,7 @@ export default async function StudentHome({ searchParams }: { searchParams: Prom
                   <Kpi label="Tasks" value={r.tasks_pct != null ? `${r.tasks_pct}%` : "—"} sub={r.tasks_pct != null ? "submitted" : "None given yet"} />
                   {plan?.version ? <Kpi label="Plan" value={`${doneCount} of ${items.length}`} sub="items done" href={planHref} /> : null}
                 </div>
+                <ProgramBlock p={programs.get(r.enrollment_id)} />
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center gap-1">
                     <h3 className="text-xs font-semibold text-fg-2">Batch links</h3>

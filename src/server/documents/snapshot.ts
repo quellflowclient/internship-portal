@@ -197,7 +197,7 @@ export async function buildSnapshot(
     if (enrol.batch?.code) data.batch = enrol.batch.code;
     data.start_date = enrol.start_date;
     data.end_date = enrol.end_date;
-    if (type === "certificate" || type === "experience") {
+    if (type === "certificate" || type === "course_certificate" || type === "experience") {
       const completedRow = ((completedRes.data ?? []) as { changed_at: string }[])[0];
       const completedOn = enrol.status === "completed" && completedRow ? IST_DAY(completedRow.changed_at) : null;
       const actualEnd = completedOn ?? (enrol.status !== "completed" ? today : null);

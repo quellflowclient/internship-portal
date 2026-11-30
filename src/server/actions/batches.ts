@@ -140,12 +140,15 @@ export async function updateBatch(_prev: ActionResult, fd: FormData): Promise<Ac
   const v = parsed.data;
 
   const [batchRes, seatsRes] = await Promise.all([
-    supabase.from("batches").select("status").eq("id", v.id).maybeSingle(),
+    supabase.from("batches").select("status, kind").eq("id", v.id).maybeSingle(),
     supabase.from("enrollments").select("id", { count: "exact", head: true }).eq("batch_id", v.id).in("status", OPEN),
   ]);
   const status = (batchRes.data as { status: BatchStatus } | null)?.status;
   if (!status) return fail("This batch no longer exists.");
   if (status === "completed" || status === "cancelled") return fail(`A ${status} batch can’t be edited.`);
+  if ((batchRes.data as { kind?: string }).kind === "individual" && v.capacity > 5) {
+    return fail("Please fix the highlighted fields.", { capacity: "An individual batch has 1 to 5 seats." });
+  }
   const taken = seatsRes.count ?? 0;
   if (v.capacity < taken) {
     const msg = `${taken} students are already in this batch. Seats can’t be lower than that.`;

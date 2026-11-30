@@ -72,14 +72,10 @@ export function PlanPanel({
         </div>
         {!live ? (
           <Notice tone="warn" icon={<Lock aria-hidden />}>
-            {!plan.active || plan.courses?.active === false ? (
-              <>
-                This plan is inactive, so the link shows “not active”. Turn it on in{" "}
-                <Link href={`/admin/settings?sec=plans&open=${plan.id}`} className="font-semibold text-accent-ink">
-                  Settings
-                </Link>
-                .
-              </>
+            {!plan.active ? (
+              "This plan is inactive, so the link shows “not active”. Turn it on below."
+            ) : plan.courses?.active === false ? (
+              "This tech stack is inactive, so the link shows “not active”."
             ) : (
               "The share link is off. The page shows “not active”."
             )}
@@ -87,7 +83,7 @@ export function PlanPanel({
         ) : null}
       </div>
 
-      <ActionForm key={`${plan.id}-${plan.batch_use}-${plan.share_enabled}`} id="lib-plan-form" action={updateLibraryPlan} closeHref={closeHref} className="flex flex-col gap-4">
+      <ActionForm key={`${plan.id}-${plan.batch_use}-${plan.share_enabled}-${plan.active}`} id="lib-plan-form" action={updateLibraryPlan} closeHref={closeHref} className="flex flex-col gap-4">
         <input type="hidden" name="id" value={plan.id} />
         <RadioSegment name="batch_use" label="Use" options={USE_OPTIONS} defaultValue={plan.batch_use}>
           <p className="text-xs text-fg-3">Reference only plans can be shared and printed, but New batch does not list them.</p>
@@ -98,14 +94,15 @@ export function PlanPanel({
           <FieldError name="summary" />
         </Field>
         <Checkbox name="share_enabled" defaultChecked={plan.share_enabled} label="Share link is on" />
+        <Checkbox name="active" defaultChecked={plan.active} label="Active. Off hides the plan from New batch and turns off the public page." />
       </ActionForm>
 
       <Notice tone="info" icon={<Info aria-hidden />}>
-        The fee is set in{" "}
-        <Link href={`/admin/settings?sec=plans&open=${plan.id}`} className="font-semibold text-accent-ink">
-          Settings, Course plans
+        Plans have no price. What a student pays comes from their program in{" "}
+        <Link href="/admin/settings?sec=programs" className="font-semibold text-accent-ink">
+          Settings, Programs and pricing
         </Link>
-        . It is never shown on the public page.
+        .
       </Notice>
     </Drawer>
   );

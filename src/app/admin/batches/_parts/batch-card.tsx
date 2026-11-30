@@ -17,6 +17,8 @@ export interface CardBatch {
   session_time: string | null;
   capacity: number;
   title: string;
+  /** docs/22 §11.2: an individual batch (1–5 students) shows a small "Individual" pill. */
+  kind?: "group" | "individual";
 }
 
 const MIX: { t: StudentType; fill: string }[] = [
@@ -65,9 +67,12 @@ export function BatchCard({
     >
       <span className="flex items-center justify-between gap-2">
         <span className="min-w-0 truncate text-xs text-fg-3">{b.code}</span>
-        <Pill tone={st.tone} dot>
-          {st.label}
-        </Pill>
+        <span className="flex shrink-0 items-center gap-1.5">
+          {b.kind === "individual" ? <Pill tone="vio">Individual</Pill> : null}
+          <Pill tone={st.tone} dot>
+            {st.label}
+          </Pill>
+        </span>
       </span>
       <span className="min-w-0">
         <h3 className="text-md font-semibold break-words">{b.title}</h3>

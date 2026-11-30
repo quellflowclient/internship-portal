@@ -26,6 +26,7 @@ interface StudentRow {
     status: EnrollmentStatus;
     start_date: string;
     batch: { code: string } | null;
+    program: { name: string } | null;
   }[];
 }
 
@@ -47,7 +48,7 @@ export async function PendingTab({ params }: { params: SearchParams }) {
     ? await supabase
         .from("students")
         .select(
-          "id, code, full_name, phone, enrollments(type, status, start_date, batch:batches(code))",
+          "id, code, full_name, phone, enrollments(type, status, start_date, batch:batches(code), program:programs(name))",
         )
         .in("id", ids)
     : { data: [] };
@@ -84,6 +85,7 @@ export async function PendingTab({ params }: { params: SearchParams }) {
               paidEnrolments.find((e) => OPEN.includes(e.status)) ??
               paidEnrolments[0];
             const batch = enrol?.batch?.code ?? "—";
+            const program = enrol?.program?.name ?? null;
             const first = s.full_name.trim().split(/\s+/)[0] ?? s.full_name;
             const wa = waLink(
               s.phone,
@@ -116,11 +118,17 @@ export async function PendingTab({ params }: { params: SearchParams }) {
                     </b>
                     <small className="block truncate text-xs text-fg-3">
                       {s.code}
-                      <span className="qf-narrow-only">, {batch}</span>
+                      <span className="qf-narrow-only">
+                        , {batch}
+                        {program ? `, ${program}` : ""}
+                      </span>
                     </small>
                   </span>
                 </Link>
-                <Wide className="text-fg-2">{batch}</Wide>
+                <Wide className="text-fg-2">
+                  <span className="block truncate">{batch}</span>
+                  {program ? <small className="block truncate text-xs text-fg-3">{program}</small> : null}
+                </Wide>
                 <Wide right className="tabular-nums">
                   {inr(b.agreed)}
                 </Wide>

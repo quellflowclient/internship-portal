@@ -74,9 +74,9 @@ beforeAll(async () => {
   u.sA = await createUser(db, "sa@qf.test", "Riya Shah");
   u.sB = await createUser(db, "sb@qf.test", "Aman Patel");
   u.sC = await createUser(db, "sc@qf.test", "Kiran Rao");
-  id.eA = await val<string>(u.owner, "select public.assign_student($1, $2, 'paid')", [id.sA, id.batch]);
-  id.eB = await val<string>(u.owner, "select public.assign_student($1, $2, 'paid')", [id.sB, id.batch]);
-  id.eC = await val<string>(u.owner, "select public.assign_student($1, $2, 'paid')", [id.sC, id.batch]);
+  id.eA = await val<string>(u.owner, "select public.assign_student($1, $2, 'paid', null, null, null, null, null, (select id from public.programs where code = 'basic'))", [id.sA, id.batch]);
+  id.eB = await val<string>(u.owner, "select public.assign_student($1, $2, 'paid', null, null, null, null, null, (select id from public.programs where code = 'basic'))", [id.sB, id.batch]);
+  id.eC = await val<string>(u.owner, "select public.assign_student($1, $2, 'paid', null, null, null, null, null, (select id from public.programs where code = 'basic'))", [id.sC, id.batch]);
   await db.query("update public.enrollments set status = 'active' where id = any($1)", [[id.eA, id.eB]]);
 
   for (const r of (

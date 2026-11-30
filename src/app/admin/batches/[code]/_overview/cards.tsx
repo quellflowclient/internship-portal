@@ -5,7 +5,7 @@ import { WhatsAppIcon } from "@/components/icons";
 import { ActionButton } from "@/components/toast";
 import { ButtonLink, Card, CardHeader, DL, IconAnchor, IconLink, Meta, Pill } from "@/components/ui";
 import { BATCH_STATUS, PLAN_KIND, scheduleLabel } from "@/lib/labels";
-import { cn, formatDate, formatDay, inr } from "@/lib/utils";
+import { cn, formatDate, formatDay } from "@/lib/utils";
 import type { BatchFull, BatchPlan, PlanItemStatusRow } from "@/lib/types";
 import { startBatch } from "@/server/actions/batches";
 
@@ -139,7 +139,6 @@ export function DetailsCard({
         <DL
           items={[
             ["Course plan", `${b.course_plans.courses.name}, ${b.course_plans.duration_days} days`],
-            ["Fee", inr(b.course_plans.fee_inr)],
             ["Dates", `${formatDate(b.start_date)} to ${formatDate(b.end_date)}`],
             ["Schedule", `${scheduleLabel(b.schedule_days)}${b.session_time ? `, ${b.session_time}` : ""}`],
             ["Seats", `${seatsTaken} of ${b.capacity} taken`],

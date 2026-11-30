@@ -20,8 +20,9 @@ import type { IssueInitial, SignatoryChoice, StudentChoice, TemplateChoice } fro
 
 /** Which enrolments make sense for a type. */
 function enrolmentFits(type: DocType, e: StudentChoice["enrolments"][number]) {
-  if (type === "certificate") return ["active", "completed", "not_completed"].includes(e.status);
-  if (type === "experience") return e.type !== "paid" && ["active", "completed", "not_completed"].includes(e.status);
+  if (type === "certificate" || type === "course_certificate" || type === "experience") {
+    return ["active", "completed", "not_completed"].includes(e.status);
+  }
   return !["withdrawn", "dropped"].includes(e.status);
 }
 
@@ -63,7 +64,11 @@ export function IssueForm({
   const projects = (student?.projects ?? []).filter((p) => (PROJECT_REQUIRED.includes(type) ? p.kind !== "ready_made" && p.role === "builder" : true));
   const standalone = STANDALONE_DOC_TYPES.includes(type);
   const template = templates.find((t) => t.type === type);
-  const certOverride = type === "certificate" && !!enrol && !(enrol.status === "completed" && enrol.eligible);
+  const certOverride =
+    (type === "certificate" && !!enrol && !(enrol.status === "completed" && enrol.eligible)) ||
+    (type === "course_certificate" && !!enrol && enrol.status !== "completed");
+  // docs/22 §11.1: experience letter only with the Mentorship program (experience_letter) or a stipend enrolment.
+  const expOverride = type === "experience" && !!enrol && !enrol.experienceOk;
 
   const f = filter.trim().toLowerCase();
   const shown = f ? students.filter((s) => s.id === studentId || s.label.toLowerCase().includes(f)) : students;
@@ -125,7 +130,7 @@ export function IssueForm({
           label="Enrolment"
           htmlFor="df-enrol"
           required={needsEnrolment(type)}
-          hint={type === "experience" ? "Internships only (free or stipend). Paid training never gets an experience letter." : undefined}
+          hint={type === "experience" ? "Needs a program with the experience letter (Mentorship) or a stipend enrolment." : undefined}
         >
           <Select id="df-enrol" name="enrollment_id" value={enrolValue} onChange={(e) => setEnrollmentId(e.target.value)} disabled={!student}>
             {needsEnrolment(type) && enrolOptions.length ? null : <option value="">{needsEnrolment(type) ? "No enrolment fits" : "None"}</option>}
@@ -162,6 +167,48 @@ export function IssueForm({
             ]}
           />
         </div>
+      ) : null}
+
+      {type === "course_certificate" && enrol ? (
+        <div className="flex flex-col gap-2 rounded-[10px] border border-line bg-surface-2 p-3">
+          <DL
+            items={[
+              ["Enrolment", ENROLLMENT_STATUS[enrol.status as EnrollmentStatus]?.label ?? enrol.status],
+              ["Program", enrol.program ?? "None"],
+              [
+                "Certificate",
+                enrol.status === "completed" ? (
+                  <Pill key="e" tone="ok" dot>
+                    Ready
+                  </Pill>
+                ) : (
+                  <Pill key="e" tone="warn" dot>
+                    Not completed yet
+                  </Pill>
+                ),
+              ],
+            ]}
+          />
+        </div>
+      ) : null}
+
+      {expOverride ? (
+        isOwner ? (
+          <Field
+            label="Issue outside the program: reason"
+            htmlFor="df-note"
+            required
+            hint={`${enrol?.program ?? "This enrolment has no program and"} does not include an experience letter. Kept with the document and in the log.`}
+          >
+            <Textarea id="df-note" name="issue_note" defaultValue={initial.issueNote} maxLength={300} placeholder="e.g. Worked on a client project for 3 months" />
+            <FieldError name="issue_note" />
+          </Field>
+        ) : (
+          <Notice tone="warn" icon={<Lock aria-hidden />}>
+            {enrol?.program ?? "This enrolment has no program and"} does not include an experience letter. It needs the Mentorship program or a stipend
+            enrolment. Change the program in Student 360, or ask an owner to issue it with a reason.
+          </Notice>
+        )
       ) : null}
 
       {certOverride ? (

@@ -1,5 +1,6 @@
 /** Row shapes read by Student 360 (untyped Supabase client → cast here). */
 import type { ActivityKind, DocType, EnrollmentStatus, MoneyCategory, MoneyStatus, Student, StudentType } from "@/lib/types";
+import type { ProgramOption } from "@/lib/programs";
 import type { PlanRef } from "../../_parts/shared";
 
 export type StudentRow = Student;
@@ -13,11 +14,13 @@ export interface EnrolmentRow {
   start_date: string;
   end_date: string;
   fee_inr: number | null;
+  program_id: string | null;
   free_reason: string | null;
   exit_reason: string | null;
   capacity_override_reason: string | null;
   created_by: string | null;
   batch: { id: string; code: string; course_plan: PlanRef | null } | null;
+  program: Pick<ProgramOption, "id" | "code" | "name" | "price_inr" | "badge"> | null;
 }
 
 export interface AgreementRow {
@@ -31,7 +34,7 @@ export interface AgreementRow {
 
 export interface ChangeRow {
   id: number;
-  change: "type" | "fee" | "batch" | "dates" | "status";
+  change: "type" | "fee" | "batch" | "dates" | "status" | "program";
   from_value: string | null;
   to_value: string | null;
   reason: string | null;

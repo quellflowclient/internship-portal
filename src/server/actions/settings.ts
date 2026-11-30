@@ -2,7 +2,7 @@
 
 /**
  * Settings (docs/19 §7 "Settings"). Organisation, rules and users are owner-only (RLS: org_settings and
- * role changes are owner-write); course plan fees can be changed by any admin (RLS: course_plans admin update).
+ * role changes are owner-write); programs and prices can be changed by any admin (RLS: programs admin update).
  */
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -119,23 +119,70 @@ export async function updateRules(_prev: ActionResult, fd: FormData): Promise<Ac
   return done("Files and rules saved");
 }
 
-/* ---------- Course plans ---------- */
-const planSchema = z.object({
+/* ---------- Programs and pricing (docs/22 §11.1). Any admin (RLS: programs admin write). ---------- */
+const checked = z.string().optional().transform((v) => v === "on");
+
+const programSchema = z.object({
   id: uuid,
-  fee_inr: z.string().trim().min(1, "Enter the fee in rupees").transform(Number).pipe(z.number({ message: "Enter the fee in rupees" }).int("Whole rupees only").min(0, "Fee cannot be negative").max(10_000_000, "Fee is too high")),
-  active: z.string().optional().transform((v) => v === "on"),
+  name: requiredText(80, "Name"),
+  tagline: optionalText(200),
+  price_inr: z
+    .string()
+    .trim()
+    .min(1, "Enter the price in rupees")
+    .transform((v) => Number(v.replace(/[₹,\s]/g, "")))
+    .pipe(z.number({ message: "Enter the price in rupees" }).int("Whole rupees only").min(0, "Price cannot be negative").max(10_000_000, "Price is too high")),
+  badge: optionalText(40),
+  best_for: optionalText(300),
+  benefits: z
+    .string()
+    .optional()
+    .transform((v) => (v ?? "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean))
+    .pipe(z.array(z.string().max(200, "Keep each benefit under 200 characters")).max(30, "Up to 30 benefits")),
+  project: z.enum(["none", "ready_made", "live"], { message: "Pick the project option" }),
+  course_certificate: checked,
+  internship_certificate: checked,
+  mentor: checked,
+  weekly_meeting: checked,
+  task_tracking: checked,
+  verified_timesheet: checked,
+  experience_letter: checked,
+  active: checked,
 });
 
-export async function updateCoursePlan(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
+export async function updateProgram(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
   const { supabase } = await assertAdmin();
-  const parsed = planSchema.safeParse(formToObject(fd));
+  const parsed = programSchema.safeParse(formToObject(fd));
   if (!parsed.success) return fromZod(parsed.error);
-  const { id, fee_inr, active } = parsed.data;
-  const { data, error } = await supabase.from("course_plans").update({ fee_inr, active }).eq("id", id).select("id");
+  const v = parsed.data;
+  const { data, error } = await supabase
+    .from("programs")
+    .update({
+      name: v.name,
+      tagline: v.tagline ?? null,
+      price_inr: v.price_inr,
+      badge: v.badge ?? null,
+      best_for: v.best_for ?? null,
+      benefits: v.benefits,
+      entitlements: {
+        course_certificate: v.course_certificate,
+        internship_certificate: v.internship_certificate,
+        project: v.project,
+        mentor: v.mentor,
+        weekly_meeting: v.weekly_meeting,
+        task_tracking: v.task_tracking,
+        verified_timesheet: v.verified_timesheet,
+        experience_letter: v.experience_letter,
+      },
+      active: v.active,
+    })
+    .eq("id", v.id)
+    .select("id");
   if (error) return fromDb(error);
-  if (!data?.length) return fail("This course plan was not found.");
+  if (!data?.length) return fail("This program was not found. Reload the page.");
   revalidatePath(PATH);
-  return done("Course plan saved");
+  revalidatePath("/admin/students", "layout");
+  return done("Program saved");
 }
 
 /* ---------- Users ---------- */
