@@ -1,17 +1,18 @@
 /**
- * Student → Home → Today (docs/22 §2, §3): today's published instructions and links, own open project tasks,
- * and the EOD report form. The form stays editable until 12:00 IST the next day (the database enforces it).
- * Never shows money or other students.
+ * Student → Home → Today (docs/22 §2, §3, §12): the attendance punch (inside the batch window), today's published
+ * instructions and links, own open project tasks, and the timesheet form. The timesheet is always editable,
+ * unless the batch sets a last date (the database enforces it). Never shows money or other students.
  */
 import Link from "next/link";
-import { ExternalLink, History } from "lucide-react";
+import { CircleCheck, Clock, ExternalLink, Fingerprint, History } from "lucide-react";
 import { KindDot } from "@/components/plan";
-import { ActionForm, FieldError, SubmitButton } from "@/components/toast";
+import { ActionButton, ActionForm, FieldError, SubmitButton } from "@/components/toast";
 import { ButtonLink, Card, CardHeader, Field, FormGrid, Input, Notice, Pill, Select, Textarea } from "@/components/ui";
 import { safeHref } from "@/lib/plan";
-import { formatDateTime, formatDay, formatDayShort } from "@/lib/utils";
+import { formatDate, formatDateTime, formatDay, formatDayShort } from "@/lib/utils";
 import { saveReport } from "@/server/actions/eod";
-import type { MyToday, MyTodayEntry, MyTodayItem } from "./data";
+import { punchAttendance } from "@/server/actions/attendance";
+import type { MyPunch, MyToday, MyTodayEntry, MyTodayItem } from "./data";
 
 const TASK_STATUS: Record<string, string> = { todo: "To do", doing: "Doing", review: "In review", done: "Done" };
 
@@ -60,7 +61,40 @@ function TickGroup({ title, children }: { title: string; children: React.ReactNo
   );
 }
 
-const itemSub = (i: MyTodayItem) => `Plan: ${formatDayShort(i.date)}`;
+const itemSub = (i: MyTodayItem) => `Roadmap: ${formatDayShort(i.date)}`;
+
+/** "09:42" in IST */
+const timeIST = (iso: string) =>
+  new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Asia/Kolkata" }).format(new Date(iso));
+
+/** Attendance punch (docs/22 §12.2): a big button inside the window, the time once punched, else when it opens. */
+function PunchBlock({ p, enrollmentId }: { p: MyPunch; enrollmentId: string }) {
+  if (p.mode !== "punch") return null;
+  const slot = `${p.window.start}–${p.window.end}`;
+  if (p.punched_at) {
+    return (
+      <div className="flex items-center gap-3 rounded-[10px] bg-ok-soft px-3.5 py-3 text-sm">
+        <CircleCheck className="size-5 shrink-0 text-ok" aria-hidden />
+        <b className="font-semibold">Punched at {timeIST(p.punched_at)}</b>
+      </div>
+    );
+  }
+  if (p.can_punch) {
+    return (
+      <ActionButton action={punchAttendance.bind(null, enrollmentId)} variant="primary" className="h-14 w-full text-md md:h-12">
+        <Fingerprint aria-hidden />
+        Punch attendance
+      </ActionButton>
+    );
+  }
+  if (!p.class_day) return null;
+  return (
+    <div className="flex items-center gap-3 rounded-[10px] border border-line bg-surface-2 px-3.5 py-3 text-sm text-fg-2">
+      <Clock className="size-5 shrink-0 text-fg-3" aria-hidden />
+      <span>Opens {slot} IST</span>
+    </div>
+  );
+}
 
 export function TodayCard({
   t,
@@ -71,7 +105,7 @@ export function TodayCard({
   t: MyToday;
   enrollmentId: string;
   title: string;
-  /** Set when yesterday's report is missing and still open (before 12:00). */
+  /** Set when yesterday's timesheet is missing on a class day. */
   yesterdayHref?: string | null;
 }) {
   const isToday = t.date === t.today;
@@ -90,19 +124,20 @@ export function TodayCard({
   return (
     <Card aria-label={`${isToday ? "Today" : formatDay(t.date)}, ${title}`}>
       <CardHeader
-        title={isToday ? "Today" : `Report for ${formatDay(t.date)}`}
-        info="What your trainer asked you to do, and your end-of-day report. Send the report every class day by 11:59 pm. You can edit it until 12:00 the next day."
+        title={isToday ? "Today" : `Timesheet for ${formatDay(t.date)}`}
+        info="Punch your attendance in the morning window. Read what your trainer asked you to do, and fill your timesheet every class day. You can edit it any time."
         actions={
           <ButtonLink size="sm" variant="ghost" href="/student/reports">
             <History aria-hidden />
-            My reports
+            Timesheet
           </ButtonLink>
         }
       />
       <div className="flex flex-col gap-4 p-4">
+        {isToday && t.punch ? <PunchBlock p={t.punch} enrollmentId={enrollmentId} /> : null}
         {yesterdayHref ? (
           <Notice tone="warn">
-            Yesterday&apos;s report is missing. You can still send it until 12:00.{" "}
+            Yesterday&apos;s timesheet is missing.{" "}
             <Link href={yesterdayHref} className="font-semibold text-accent-ink">
               Send it now
             </Link>
@@ -110,7 +145,7 @@ export function TodayCard({
         ) : null}
         {!isToday ? (
           <Notice>
-            You are editing an earlier report.{" "}
+            You are editing an earlier day.{" "}
             <Link href="/student" className="font-semibold text-accent-ink">
               Back to today
             </Link>
@@ -142,7 +177,7 @@ export function TodayCard({
               </div>
             ))
           ) : (
-            <p className="text-sm text-fg-3">No instructions {isToday ? "yet today" : "for this day"}. Check the WhatsApp group or your plan.</p>
+            <p className="text-sm text-fg-3">No instructions {isToday ? "yet today" : "for this day"}. Check the WhatsApp group or your roadmap.</p>
           )}
         </section>
 
@@ -166,9 +201,9 @@ export function TodayCard({
           </section>
         ) : null}
 
-        <section className="flex flex-col gap-3 border-t border-line pt-4" aria-label="End-of-day report">
+        <section className="flex flex-col gap-3 border-t border-line pt-4" aria-label="Timesheet">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-sm font-semibold">End-of-day report</h3>
+            <h3 className="text-sm font-semibold">Timesheet</h3>
             {r ? <Pill tone="ok">Sent {formatDateTime(r.updated_at)}</Pill> : <Pill tone="warn">Not sent yet</Pill>}
             {r?.reviewed_at ? <Pill tone="acc">Reviewed</Pill> : null}
           </div>
@@ -186,7 +221,7 @@ export function TodayCard({
                 label={isToday ? "What did you learn and do today?" : "What did you learn and do that day?"}
                 htmlFor={`${formId}-summary`}
                 required
-                hint="At least 20 characters. Add anything beyond the plan here too, marked extra."
+                hint="At least 20 characters. Add anything beyond the roadmap here too, marked extra."
               >
                 <Textarea id={`${formId}-summary`} name="summary" rows={5} minLength={20} maxLength={2000} defaultValue={r?.summary ?? ""} aria-required />
                 <FieldError name="summary" />
@@ -202,7 +237,7 @@ export function TodayCard({
                     </TickGroup>
                   ) : null}
                   {t.overdue.length ? (
-                    <TickGroup title="Overdue plan items (counts as late)">
+                    <TickGroup title="Overdue roadmap items (counts as late)">
                       {t.overdue.map((i) => (
                         <TickRow key={i.id} name={`tick_p_${i.id}`} label={i.title} sub={itemSub(i)} value={val(`p_${i.id}`)} />
                       ))}
@@ -253,18 +288,24 @@ export function TodayCard({
 
               <div className="flex flex-wrap items-center gap-3">
                 <SubmitButton pendingText="Sending…" className="max-md:w-full">
-                  {r ? "Save changes" : "Send report"}
+                  {r ? "Save changes" : "Save timesheet"}
                 </SubmitButton>
-                <span className="text-xs text-fg-3">Editable until {formatDateTime(t.deadline)}</span>
+                {t.timesheet_open_until ? <span className="text-xs text-fg-3">Editable until {formatDate(t.timesheet_open_until)}</span> : null}
               </div>
             </ActionForm>
           ) : r ? (
             <div className="flex flex-col gap-2 text-sm">
               <p className="break-words whitespace-pre-line">{r.summary}</p>
-              <p className="text-xs text-fg-3">This report is closed. Reports can be edited until 12:00 the next day.</p>
+              <p className="text-xs text-fg-3">
+                {t.timesheet_open_until ? `The timesheet closed on ${formatDate(t.timesheet_open_until)}.` : "The timesheet is read-only now."}
+              </p>
             </div>
           ) : (
-            <p className="text-sm text-fg-3">Reports open while your enrolment is active.</p>
+            <p className="text-sm text-fg-3">
+              {t.timesheet_open_until && t.today > t.timesheet_open_until
+                ? `The timesheet closed on ${formatDate(t.timesheet_open_until)}.`
+                : "The timesheet opens while your enrolment is active."}
+            </p>
           )}
         </section>
       </div>

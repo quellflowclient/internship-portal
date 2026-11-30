@@ -1,6 +1,6 @@
 /**
  * Daily → Reports (docs/22 §3 "Admin side"): one row per student for the picked day –
- * submitted (by 11:59 pm IST), late (after midnight, before the 12:00 lock) or missing. 10 rows per page.
+ * submitted (by 11:59 pm IST), late (sent after that day; the timesheet stays editable, docs/22 §12.1) or missing. 10 rows per page.
  * A row with a report opens the report panel (?report=<id>); a missing one opens the Student 360.
  */
 import { Chevron, End, List, ListRow, MainCell, Pager, Wide } from "@/components/list";

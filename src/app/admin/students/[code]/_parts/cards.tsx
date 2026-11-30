@@ -92,7 +92,14 @@ export function EnrolmentCard({
                 ...(current.type === "stipend"
                   ? ([["Stipend", agreement ? `${inr(agreement.monthly_inr)} a month` : "No agreement yet"]] as [string, string][])
                   : []),
-                ["Attendance", stats?.attendance_pct != null ? `${stats.attendance_pct}% (${stats.present} of ${stats.marked} sessions)` : "No sessions marked yet"],
+                [
+                  "Attendance",
+                  stats?.attendance_mode === "off"
+                    ? "Off for this batch"
+                    : stats?.attendance_pct != null
+                      ? `${stats.attendance_pct}% (${stats.present} of ${stats.marked} ${stats.attendance_mode === "punch" ? "class days punched" : "sessions"})`
+                      : "Nothing marked yet",
+                ],
                 ["Tasks", stats?.tasks_pct != null ? `${stats.tasks_pct}% (${stats.done} of ${stats.given} done)` : "No tasks given yet"],
                 ...(current.capacity_override_reason ? ([["Over capacity", current.capacity_override_reason]] as [string, string][]) : []),
               ]}

@@ -1,15 +1,17 @@
 import Link from "next/link";
-import { Info, Plus, Trash2 } from "lucide-react";
+import { Braces, Info, Plus, Trash2 } from "lucide-react";
 import { Drawer } from "@/components/drawer";
 import { GroupHeader } from "@/components/list";
 import { ActionForm, FieldError, SubmitButton } from "@/components/toast";
-import { ButtonLink, EmptyState, Field, Input, Notice } from "@/components/ui";
+import { ButtonLink, EmptyState, Field, IconLink, Input, Notice } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import { uuid } from "@/lib/validators";
 import type { PlanTemplateItem } from "@/lib/types";
 import { addTemplateItem, deleteTemplateItem, updateTemplateItem } from "@/server/actions/plan-templates";
 import { ItemFields } from "@/components/plan-item-fields";
 import { PlanTitle } from "@/components/plan";
+import { RoadmapJsonEditor } from "@/components/roadmap-json-editor";
+import { getLibraryRoadmap } from "@/server/queries/roadmap";
 
 type CoursePlan = { id: string; duration_days: number; name: string };
 
@@ -32,7 +34,8 @@ function WeekDayFields({ week, day, maxDay }: { week: number; day: number; maxDa
 const withParam = (href: string, key: string, value: string) => `${href}${href.includes("?") ? "&" : "?"}${key}=${encodeURIComponent(value)}`;
 
 /**
- * Plans → ?tpl=<course plan id>[&ti=<item id>|new] – the course plan's active template (the library plan's items).
+ * Plans → ?tpl=<course plan id>[&ti=<item id>|new|json] – the course plan's active template (the library plan's items).
+ * ti=json: export the roadmap as JSON or replace it from JSON (docs/22 §12.3).
  * `closeHref` is the list with its filters; the footer goes back to the plan panel (?open=<id>).
  */
 export async function TemplateDrawer({ coursePlan, ti, closeHref }: { coursePlan: CoursePlan; ti?: string; closeHref: string }) {
@@ -79,6 +82,26 @@ export async function TemplateDrawer({ coursePlan, ti, closeHref }: { coursePlan
             />
           </ItemFields>
         </ActionForm>
+      </Drawer>
+    );
+  }
+
+  /* ---------- roadmap JSON: export / replace (docs/22 §12.3) ---------- */
+  if (ti === "json") {
+    const current = await getLibraryRoadmap(supabase, coursePlan.id);
+    return (
+      <Drawer closeHref={listHref} title="Roadmap JSON" sub={sub}>
+        {current ? (
+          <RoadmapJsonEditor
+            target="library"
+            targetId={coursePlan.id}
+            fileName={`${current.course_code}-${current.duration_days}.json`}
+            current={current}
+            closeHref={listHref}
+          />
+        ) : (
+          <EmptyState title="This plan was not found">Reload the page.</EmptyState>
+        )}
       </Drawer>
     );
   }
@@ -140,6 +163,9 @@ export async function TemplateDrawer({ coursePlan, ti, closeHref }: { coursePlan
             Plan settings
           </ButtonLink>
           <span className="flex-1 max-md:hidden" />
+          <IconLink href={withParam(listHref, "ti", "json")} scroll={false} label="Roadmap JSON: export or replace" outline>
+            <Braces aria-hidden />
+          </IconLink>
           <ButtonLink href={withParam(listHref, "ti", "new")} scroll={false} variant="primary">
             <Plus aria-hidden />
             Add item

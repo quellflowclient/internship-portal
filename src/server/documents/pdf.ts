@@ -15,6 +15,8 @@ import { DOC_TYPE_LABEL } from "@/lib/labels";
 import type { DocType } from "@/lib/types";
 import { isCertificateLayout } from "./rules";
 import { printDate, type DocData } from "./snapshot";
+import type { TimesheetData } from "./timesheet";
+import { renderTimesheetPdf } from "./timesheet-pdf";
 
 export type Alignment = "left" | "center" | "right" | "justify";
 
@@ -227,6 +229,16 @@ export async function renderPdf(
   verifyUrl: string,
   opts: RenderOptions = {},
 ): Promise<Uint8Array> {
+  // Timesheet (docs/22 §12.4): its own multi-page layout; the template background is used as a letterhead.
+  if (doc.type === "timesheet") {
+    const background = template?.background_path ? await loadBackground(template.background_path, opts.origin) : null;
+    const data: TimesheetData = {
+      ...(doc.data as TimesheetData),
+      ...(signatory?.name ? { signatory: signatory.name, signatory_title: signatory.title ?? "" } : {}),
+      ...(signatory?.signature ? { signature: signatory.signature } : {}),
+    };
+    return renderTimesheetPdf({ number: doc.number, data }, verifyUrl, { watermark: opts.watermark, background });
+  }
   const certificate = isCertificateLayout(doc.type);
   const values = fieldValues(doc, signatory, verifyUrl, certificate);
   const layout = template?.layout && typeof template.layout === "object" ? template.layout : {};

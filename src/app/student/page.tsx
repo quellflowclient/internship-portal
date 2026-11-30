@@ -2,7 +2,8 @@
  * Student → Home (docs/18 §6, docs/19 §10). Greeting, "To do" (documents to sign) and one card per enrolment:
  * course, batch, dates, timing, today's or next plan item, attendance and the batch links.
  * "Today" card per active enrolment (docs/22 §2, §3): published instructions, own project tasks and the EOD form;
- * ?day=<yesterday> edits yesterday's report until 12:00. Links to /student/reports (the nav is not changed).
+ * ?day=<past date> edits that day's timesheet (always editable unless the batch sets a last date, docs/22 §12.1);
+ * the attendance punch sits at the top of Today. Links to /student/reports (the nav is not changed).
  * Program name and benefits from v_my_programs (docs/22 §11.1, no price).
  * Never shows fees, stipend amounts or the student type (D-04).
  */
@@ -68,7 +69,6 @@ function NextUp({ e, plan, today, planHref }: { e: MyEnrollment; plan: MyPlan | 
 }
 
 const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
-const istHour = () => Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
 
 export default async function StudentHome({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { profile } = await requireRole(["student"]);
@@ -76,7 +76,8 @@ export default async function StudentHome({ searchParams }: { searchParams: Prom
   const today = todayIST();
   const query = await searchParams;
   const yesterday = addDays(today, -1);
-  const day = query.day === yesterday ? yesterday : today;
+  const dayParam = typeof query.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(query.day) ? query.day : null;
+  const day = dayParam && dayParam < today ? dayParam : today;
   const [rows, docsRes, programs] = await Promise.all([
     getMyEnrollments(),
     // RLS: only the student's own non-draft documents.
@@ -84,10 +85,11 @@ export default async function StudentHome({ searchParams }: { searchParams: Prom
     getMyPrograms(),
   ]);
   const plans = await Promise.all(rows.map((r) => getMyPlan(r.enrollment_id)));
-  const active = rows.filter((r) => r.status === "active");
+  // Timesheet cards: active enrolments; a completed one too when an earlier day is opened from the timesheet list.
+  const active = rows.filter((r) => r.status === "active" || (r.status === "completed" && day !== today));
   const todays = await Promise.all(active.map((r) => getMyToday(r.enrollment_id, day)));
-  // Yesterday's report still open (before 12:00 IST) and missing on a class day → prompt.
-  const morning = day === today && istHour() < 12;
+  // Yesterday's timesheet missing on a class day → prompt (it stays editable, no 12:00 rule any more).
+  const morning = day === today;
   const { data: yRows } =
     morning && active.length
       ? await supabase.from("daily_reports").select("enrollment_id").eq("report_date", yesterday).in("enrollment_id", active.map((r) => r.enrollment_id))
@@ -97,7 +99,7 @@ export default async function StudentHome({ searchParams }: { searchParams: Prom
   const yesterdayOpen = (r: MyEnrollment) => {
     const plan = plans[rows.indexOf(r)] as (MyPlan & { schedule_days?: number[] }) | null;
     const days = Array.isArray(plan?.schedule_days) ? plan.schedule_days : [1, 2, 3, 4, 5];
-    return morning && r.start_date <= yesterday && days.includes(yDow) && !sentYesterday.has(r.enrollment_id);
+    return morning && r.status === "active" && r.start_date <= yesterday && days.includes(yDow) && !sentYesterday.has(r.enrollment_id);
   };
   const toSign = (docsRes.data ?? []) as ToSign[];
   const first = rows.find((r) => r.status === "active" || r.status === "assigned") ?? rows[0];
@@ -191,7 +193,7 @@ export default async function StudentHome({ searchParams }: { searchParams: Prom
                   <Kpi
                     label="Attendance"
                     value={r.attendance_pct != null ? `${r.attendance_pct}%` : "—"}
-                    sub={r.attendance_pct != null ? "of marked sessions" : "Not marked yet"}
+                    sub={r.attendance_pct != null ? "so far" : "Not counted yet"}
                   />
                   <Kpi label="Tasks" value={r.tasks_pct != null ? `${r.tasks_pct}%` : "—"} sub={r.tasks_pct != null ? "submitted" : "None given yet"} />
                   {plan?.version ? <Kpi label="Plan" value={`${doneCount} of ${items.length}`} sub="items done" href={planHref} /> : null}

@@ -42,6 +42,8 @@ beforeAll(async () => {
   )).id;
   id.futureBatch = await val<string>(u.owner, "select public.create_batch($1, '2026-12-01', 20, '6–7 pm')", [id.aa30]);
   id.pastBatch = await val<string>(u.owner, "select public.create_batch($1, public.today_ist() - 21, 20)", [id.aa30]);
+  // Attendance is marked per live session in this batch (new batches default to the punch, docs/22 §12.2).
+  await db.query("update public.batches set attendance_mode = 'session' where id = $1", [id.pastBatch]);
 
   const mk = (name: string, email: string) =>
     val<string>(u.owner, "select public.create_student($1, $2, '+919876500000', 'LD College of Engineering')", [name, email]);

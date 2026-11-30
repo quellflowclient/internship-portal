@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { Eye, PenLine, Plus, Printer } from "lucide-react";
+import { Braces, Eye, PenLine, Plus, Printer } from "lucide-react";
 import { ActionForm, CopyButton, FieldError, SubmitButton } from "@/components/toast";
 import { Bar, Button, Card, CardHeader, EmptyState, Field, IconAnchor, IconLink, Input, Notice, Pill } from "@/components/ui";
 import { WhatsAppIcon } from "@/components/icons";
@@ -19,6 +19,7 @@ import { DoneMark, KindLegend, PLAN_ROW, PlanDate, PlanTitle, WeekCard } from "@
 import { ItemPanel } from "./_parts/item-panel";
 import { ShareToggle } from "./_parts/share-toggle";
 import { LibrarySource } from "./_parts/library-source";
+import { RoadmapPanel } from "./_parts/roadmap-panel";
 import { openProjectHref } from "@/app/admin/projects/_parts/shared";
 
 export const metadata: Metadata = { title: "Batch plan" };
@@ -150,9 +151,14 @@ export default async function BatchPlanPage({ params, searchParams }: { params: 
           <LibrarySource batchId={batch.id} planId={plan.id} coursePlan={batch.course_plans} />
           <div className="flex items-center justify-between gap-3">
             <KindLegend className="min-w-0" />
-            <IconLink href={`${planHref}?item=new`} scroll={false} label="Add plan item" outline>
-              <Plus aria-hidden />
-            </IconLink>
+            <span className="flex shrink-0 items-center gap-1.5">
+              <IconLink href={`${planHref}?roadmap=json`} scroll={false} label="Roadmap JSON: export or replace" outline>
+                <Braces aria-hidden />
+              </IconLink>
+              <IconLink href={`${planHref}?item=new`} scroll={false} label="Add plan item" outline>
+                <Plus aria-hidden />
+              </IconLink>
+            </span>
           </div>
           {weeks.length ? (
             weeks.map((w) => (
@@ -296,6 +302,7 @@ export default async function BatchPlanPage({ params, searchParams }: { params: 
         </div>
       </div>
 
+      {sp(query, "roadmap") === "json" ? <RoadmapPanel batchId={batch.id} batchCode={batch.code} planHref={planHref} /> : null}
       {itemParam ? <ItemPanel batch={batch} plan={plan} itemId={itemParam} skip={sp(query, "skip") === "1"} planHref={planHref} /> : null}
     </>
   );

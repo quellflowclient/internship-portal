@@ -1,32 +1,30 @@
 /**
- * Student → My reports (docs/22 §3, §4, §9 D5): the student's own EOD history (10 per page) and KPIs –
+ * Student → Timesheet (docs/22 §3, §4, §9 D5, §12.1): the student's own timesheet history (10 per page) and KPIs –
  * reports sent (% of class days), streak, plan items ahead / on plan / late / extra, average hours.
+ * Always editable while the enrolment is active or completed, unless the batch sets timesheet_open_until.
  * Read as the student: v_enrollment_stats and daily_reports are filtered to their own rows. Never shows money.
  */
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { Pager } from "@/components/list";
-import { ButtonLink, Card, CardHeader, EmptyState, Kpi, PageHeader, Pill, Segmented } from "@/components/ui";
+import { ButtonLink, Card, CardHeader, EmptyState, Kpi, Notice, PageHeader, Segmented } from "@/components/ui";
 import { requireRole } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { paging, sp, type SearchParams } from "@/lib/url";
-import { formatDay, todayIST } from "@/lib/utils";
+import { formatDate, formatDay, todayIST } from "@/lib/utils";
 import type { EnrollmentStats } from "@/lib/types";
 import { getMyEnrollments } from "../_parts/data";
 
-export const metadata: Metadata = { title: "My reports" };
+export const metadata: Metadata = { title: "Timesheet" };
 
 const PATH = "/student/reports";
-const DAY_MS = 86_400_000;
 
 type Row = { id: string; report_date: string; summary: string; hours: number | null; submitted_at: string; reviewed_at: string | null; feedback: string | null };
 type Stats = Pick<
   EnrollmentStats,
-  "eod_due" | "eod_submitted" | "eod_pct" | "eod_streak" | "items_ahead" | "items_on_plan" | "items_late" | "items_extra" | "items_behind" | "avg_hours"
+  "eod_due" | "eod_submitted" | "eod_pct" | "eod_streak" | "items_ahead" | "items_on_plan" | "items_late" | "items_extra" | "items_behind" | "avg_hours" | "eod_min_pct"
 >;
-
-const dayStart = (d: string) => Date.parse(`${d}T00:00:00+05:30`);
 
 export default async function StudentReportsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   await requireRole(["student"]);
@@ -36,9 +34,9 @@ export default async function StudentReportsPage({ searchParams }: { searchParam
   if (!rows.length) {
     return (
       <>
-        <PageHeader title="My reports" />
+        <PageHeader title="Timesheet" />
         <Card>
-          <EmptyState title="You are not in a batch yet">Your daily reports appear here after the team adds you to a batch.</EmptyState>
+          <EmptyState title="You are not in a batch yet">Your timesheet appears here after the team adds you to a batch.</EmptyState>
         </Card>
       </>
     );
@@ -48,10 +46,10 @@ export default async function StudentReportsPage({ searchParams }: { searchParam
   const current = rows.find((r) => r.enrollment_id === wanted) ?? rows.find((r) => r.status === "active" || r.status === "assigned") ?? rows[0];
   const supabase = await createClient();
   const pg = paging(params);
-  const [statsRes, listRes, settingsRes] = await Promise.all([
+  const [statsRes, listRes, settingsRes, batchRes] = await Promise.all([
     supabase
       .from("v_enrollment_stats")
-      .select("eod_due, eod_submitted, eod_pct, eod_streak, items_ahead, items_on_plan, items_late, items_extra, items_behind, avg_hours")
+      .select("eod_due, eod_submitted, eod_pct, eod_streak, items_ahead, items_on_plan, items_late, items_extra, items_behind, avg_hours, eod_min_pct")
       .eq("enrollment_id", current.enrollment_id)
       .maybeSingle(),
     supabase
@@ -61,20 +59,22 @@ export default async function StudentReportsPage({ searchParams }: { searchParam
       .order("report_date", { ascending: false })
       .range(pg.from, pg.to),
     supabase.from("org_settings").select("min_eod_pct").eq("id", 1).maybeSingle(),
+    supabase.from("batches").select("timesheet_open_until").eq("id", current.batch_id).maybeSingle(),
   ]);
   const st = statsRes.data as Stats | null;
   const list = (listRes.data ?? []) as Row[];
   const total = listRes.count ?? 0;
-  const minEod = (settingsRes.data as { min_eod_pct: number } | null)?.min_eod_pct ?? 70;
+  const minEod = st?.eod_min_pct ?? (settingsRes.data as { min_eod_pct: number } | null)?.min_eod_pct ?? 70;
   const today = todayIST();
-  const now = Date.now();
+  const openUntil = (batchRes.data as { timesheet_open_until: string | null } | null)?.timesheet_open_until ?? null;
+  const editable = (current.status === "active" || current.status === "completed") && (!openUntil || today <= openUntil);
   const pagerParams = rows.length > 1 ? { ...params, e: current.enrollment_id } : params;
 
   return (
     <>
       <PageHeader
-        title="My reports"
-        info="Your end-of-day reports and what they add up to. Only you and the Quellflow team see them."
+        title="Timesheet"
+        info="Your daily work log and what it adds up to. Only you and the Quellflow team see it."
         description={`${current.course_name}, batch ${current.batch_code}`}
         actions={
           <ButtonLink size="sm" href={`${PATH}/print?e=${current.enrollment_id}`}>
@@ -92,7 +92,7 @@ export default async function StudentReportsPage({ searchParams }: { searchParam
 
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         <Kpi
-          label="Reports sent"
+          label="Days filled"
           value={st?.eod_pct != null ? `${st.eod_pct}%` : "—"}
           sub={st?.eod_due ? `${st.eod_submitted} of ${st.eod_due} class days, needs ${minEod}%` : "None due yet"}
           tone={st?.eod_pct != null ? (st.eod_pct >= minEod ? "ok" : "warn") : undefined}
@@ -102,10 +102,16 @@ export default async function StudentReportsPage({ searchParams }: { searchParam
         <Kpi label="Extra" value={st?.items_extra ?? 0} sub={st?.avg_hours != null ? `Avg ${st.avg_hours} h a day` : "beyond the plan"} />
       </div>
 
+      {openUntil ? (
+        <Notice tone={today > openUntil ? "warn" : "info"}>
+          {today > openUntil ? `The timesheet closed on ${formatDate(openUntil)}.` : `Your timesheet is editable until ${formatDate(openUntil)}.`}
+        </Notice>
+      ) : null}
+
       <Card>
         <CardHeader
           title="History"
-          info="A report sent after 11:59 pm counts as late. You can edit a report until 12:00 the next day."
+          info="Tap a day to add to it or change it. Your timesheet stays editable unless the team sets a last date."
           actions={
             <ButtonLink size="sm" variant="ghost" href="/student">
               Today
@@ -116,8 +122,6 @@ export default async function StudentReportsPage({ searchParams }: { searchParam
           <>
             <ul>
               {list.map((r) => {
-                const late = Date.parse(r.submitted_at) >= dayStart(r.report_date) + DAY_MS;
-                const editable = current.status === "active" && now < dayStart(r.report_date) + DAY_MS + 12 * 3_600_000;
                 const editHref = r.report_date === today ? "/student" : `/student?day=${r.report_date}`;
                 const body = (
                   <>
@@ -127,7 +131,6 @@ export default async function StudentReportsPage({ searchParams }: { searchParam
                       {r.feedback ? <span className="text-xs break-words text-accent-ink">Feedback: {r.feedback}</span> : null}
                     </span>
                     <span className="flex shrink-0 flex-col items-end gap-1">
-                      {late ? <Pill tone="warn">Late</Pill> : <Pill tone="ok">On time</Pill>}
                       {r.hours != null ? <span className="text-xs text-fg-3">{r.hours} h</span> : null}
                       {editable ? <span className="text-xs font-semibold text-accent-ink">Edit</span> : null}
                     </span>
@@ -150,7 +153,7 @@ export default async function StudentReportsPage({ searchParams }: { searchParam
             <Pager path={PATH} params={pagerParams} total={total} page={pg.page} show={pg.show} />
           </>
         ) : (
-          <EmptyState title="No reports yet">Send your first report from Home → Today at the end of a class day.</EmptyState>
+          <EmptyState title="Nothing filled yet">Fill your first day from Home → Today at the end of a class day.</EmptyState>
         )}
       </Card>
     </>

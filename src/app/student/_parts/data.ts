@@ -90,11 +90,24 @@ export type MyTodayEntry = {
 export type MyTodayItem = { id: string; date: string; kind: PlanKind; title: string };
 export type MyTodayTask = { id: string; title: string; status: string; due_on: string | null; link: string | null; project: string; project_code: string };
 export type MyReportItem = { plan_item_id: string | null; track_entry_id: string | null; project_task_id: string | null; progress: ReportProgress };
+/** docs/22 §12.2: the attendance punch for today (get_my_today → punch). */
+export type MyPunch = {
+  mode: "punch" | "session" | "off";
+  can_punch: boolean;
+  window: { start: string; end: string };
+  punched_at: string | null;
+  class_day: boolean;
+  /** Why the punch is not open now (null when it is). */
+  note: string | null;
+};
 export type MyToday = {
   date: string;
   today: string;
+  /** Timesheet: always editable unless the batch sets a last date (timesheet_open_until). */
   editable: boolean;
-  deadline: string;
+  deadline: string | null;
+  timesheet_open_until: string | null;
+  punch: MyPunch | null;
   entries: MyTodayEntry[];
   overdue: MyTodayItem[];
   next: MyTodayItem[];

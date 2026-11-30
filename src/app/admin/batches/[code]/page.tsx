@@ -8,6 +8,7 @@ import { batchPath, getBatch } from "@/server/queries/batch";
 import { emptyMix, plural } from "../_parts/shared";
 import { DetailsCard, LinksCard, NextUpCard } from "./_overview/cards";
 import { CancelPanel, EditPanel, LinksPanel } from "./_overview/panels";
+import { RulesCard, RulesPanel } from "./_overview/rules";
 
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
@@ -30,7 +31,7 @@ export default async function BatchOverview({ params, searchParams }: { params: 
   const [enrolRes, statsRes, settingsRes, trackRes, nextRes, coordRes, adminsRes] = await Promise.all([
     supabase.from("enrollments").select("id, type").eq("batch_id", b.id).in("status", ["assigned", "active"]),
     supabase.from("v_enrollment_stats").select("enrollment_id, attendance_pct").eq("batch_id", b.id),
-    supabase.from("org_settings").select("min_attendance_pct").eq("id", 1).maybeSingle(),
+    supabase.from("org_settings").select("min_attendance_pct, min_eod_pct").eq("id", 1).maybeSingle(),
     supabase.from("track_entries").select("id", { count: "exact", head: true }).eq("batch_id", b.id).is("deleted_at", null),
     progress?.next_item_id
       ? supabase.from("v_plan_item_status").select("*").eq("id", progress.next_item_id).maybeSingle()
@@ -48,7 +49,9 @@ export default async function BatchOverview({ params, searchParams }: { params: 
   for (const e of open) mix[e.type] += 1;
 
   /* Attendance: average over open enrolments that have marked sessions */
-  const minAtt = (settingsRes.data as { min_attendance_pct: number } | null)?.min_attendance_pct ?? 75;
+  const org = (settingsRes.data as { min_attendance_pct: number; min_eod_pct: number } | null) ?? { min_attendance_pct: 75, min_eod_pct: 70 };
+  const minAtt = b.min_attendance_pct ?? org.min_attendance_pct;
+  const rulesEditable = b.status !== "cancelled";
   const pcts = ((statsRes.data ?? []) as Pick<EnrollmentStats, "enrollment_id" | "attendance_pct">[])
     .filter((s) => openIds.has(s.enrollment_id) && s.attendance_pct !== null)
     .map((s) => s.attendance_pct as number);
@@ -80,7 +83,7 @@ export default async function BatchOverview({ params, searchParams }: { params: 
         <Kpi
           label="Average attendance"
           value={avgAtt === null ? "—" : `${avgAtt}%`}
-          sub={avgAtt === null ? "No sessions marked yet" : `${below} below ${minAtt}%`}
+          sub={avgAtt === null ? (b.attendance_mode === "off" ? "Attendance is off" : "Nothing marked yet") : `${below} below ${minAtt}%`}
           tone={below > 0 ? "warn" : undefined}
         />
         <Kpi
@@ -117,12 +120,14 @@ export default async function BatchOverview({ params, searchParams }: { params: 
         </div>
         <div className="flex min-w-0 flex-col gap-4">
           <LinksCard b={b} editHref={editable ? hrefWith(base, query, { panel: "links" }) : null} />
+          <RulesCard b={b} org={org} editHref={rulesEditable ? hrefWith(base, query, { panel: "rules" }) : null} />
         </div>
       </div>
 
       {panel === "links" && editable ? <LinksPanel b={b} closeHref={closeHref} /> : null}
       {panel === "edit" && editable ? <EditPanel b={b} seatsTaken={seatsTaken} admins={admins} closeHref={closeHref} /> : null}
       {panel === "cancel" && canCancel ? <CancelPanel b={b} closeHref={closeHref} /> : null}
+      {panel === "rules" && rulesEditable ? <RulesPanel b={b} org={org} closeHref={closeHref} /> : null}
     </div>
   );
 }

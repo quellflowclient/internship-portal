@@ -2,6 +2,7 @@
  * Batch → Daily (docs/22 §2, §3; renamed from "Live track", same route).
  *   ?view=today (default): what students should do on ?day= (default today) – publish, edit, soft delete with Undo.
  *   ?view=reports: EOD reports of ?day= per student (submitted / late / missing) with a report panel (?report=).
+ *   ?view=attendance: punches of ?day= per student (present / missing) and "Add or correct punch" (?punch=, docs/22 §12.2).
  *   ?view=log: every entry, newest first (the old Live track list). Attendance and results stay optional per entry.
  */
 import { notFound } from "next/navigation";
@@ -19,6 +20,8 @@ import { SessionPanel } from "./_parts/session-panel";
 import { TodayView } from "./_parts/today-view";
 import { ReportsView } from "./_parts/reports-view";
 import { ReportPanel } from "./_parts/report-panel";
+import { PunchesView } from "./_parts/punches-view";
+import { PunchPanel } from "./_parts/punch-panel";
 
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
@@ -28,6 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ code: str
 const VIEWS = [
   { view: "today", label: "Today" },
   { view: "reports", label: "Reports" },
+  { view: "attendance", label: "Attendance" },
   { view: "log", label: "All entries" },
 ] as const;
 type View = (typeof VIEWS)[number]["view"];
@@ -48,6 +52,7 @@ export default async function DailyPage({ params, searchParams }: { params: Prom
 
   const open = sp(query, "open");
   const report = sp(query, "report");
+  const punch = sp(query, "punch");
   const isNew = sp(query, "new") === "1";
   const logHref = hrefWith(path, query, { ...PANEL_PARAMS, new: 1 });
   const closeHref = hrefWith(path, query, PANEL_PARAMS);
@@ -72,7 +77,7 @@ export default async function DailyPage({ params, searchParams }: { params: Prom
               active: v.view === view,
             }))}
           />
-          <InfoTip text="What students were asked to do each day, and their end-of-day reports. Students see only published entries. The plan text never changes." />
+          <InfoTip text="What students were asked to do each day, their timesheets and attendance punches. Students see only published entries. The roadmap text never changes." />
         </div>
         <span className="flex-1" />
         <ButtonLink variant="secondary" href={logHref} scroll={false} className="max-md:w-full">
@@ -83,6 +88,7 @@ export default async function DailyPage({ params, searchParams }: { params: Prom
 
       {view === "today" ? <TodayView batchId={b.id} path={path} query={query} day={day} today={today} statuses={statuses} /> : null}
       {view === "reports" ? <ReportsView batchId={b.id} path={path} query={query} day={day} today={today} /> : null}
+      {view === "attendance" ? <PunchesView b={b} path={path} query={query} day={day} today={today} /> : null}
       {view === "log" ? <LogView batchId={b.id} path={path} query={query} statuses={statuses} logHref={logHref} open={open} /> : null}
 
       {isNew || open ? (
@@ -95,6 +101,9 @@ export default async function DailyPage({ params, searchParams }: { params: Prom
         />
       ) : null}
       {report && !isNew && !open ? <ReportPanel reportId={report} batchId={b.id} closeHref={closeHref} /> : null}
+      {punch && view === "attendance" && !isNew && !open ? (
+        <PunchPanel batchId={b.id} enrollmentId={punch} day={day} today={today} closeHref={closeHref} />
+      ) : null}
     </div>
   );
 }

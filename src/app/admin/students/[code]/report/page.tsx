@@ -2,7 +2,8 @@
  * Admin → Student 360 → Working report (docs/22 §11.3): /admin/students/<code>/report?e=<enrollment>.
  * Any enrolment of this student. "Fill missing days from the plan" needs a reason (?fill=1&reason=…);
  * get_work_report() then labels those days "From plan (no daily log)" and logs an activity (who + reason).
- * "Save as PDF" prints the report alone on A4. Not indexed.
+ * "Save as PDF" prints the report alone on A4 (a preview). The official file is "Issue timesheet (PDF)"
+ * (docs/22 §12.4, document type `timesheet`) with an Excel copy. Not indexed.
  */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -13,6 +14,7 @@ import { createClient } from "@/lib/supabase/server";
 import { sp, type SearchParams } from "@/lib/url";
 import { SavePdfButton } from "@/app/p/[token]/save-pdf-button";
 import { STUDENTS_PATH, studentHref } from "../../_parts/shared";
+import { TimesheetCard } from "./timesheet-card";
 
 export const dynamic = "force-dynamic";
 
@@ -120,6 +122,8 @@ export default async function AdminWorkReportPage({
             </div>
           </form>
         </Card>
+
+        <TimesheetCard enrollmentId={target.id} fill={wantFill} reason={reason} />
 
         {wantFill && !reason ? (
           <Notice tone="warn" icon={<TriangleAlert aria-hidden />}>

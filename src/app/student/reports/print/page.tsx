@@ -2,11 +2,15 @@
  * Student → My reports → Working report (docs/22 §11.3): /student/reports/print?e=<enrollment>.
  * Only the student's own daily reports, and only once eod_pct >= org_settings.min_eod_pct
  * (get_work_report() enforces the same rule). Never filled from the plan, never shows money.
- * "Save as PDF" prints the report alone on A4. Not indexed.
+ * "Save as PDF" prints the report alone on A4 (a preview). "Download timesheet (PDF)" issues or reuses the
+ * numbered timesheet (issue_my_timesheet, docs/22 §12.4); the Excel copy is not verifiable. Not indexed.
  */
 import type { Metadata } from "next";
-import { ArrowLeft, Info, TriangleAlert } from "lucide-react";
-import { ButtonLink, Card, EmptyState, Notice, PageHeader, Segmented } from "@/components/ui";
+import { ArrowLeft, FileSpreadsheet, Info, TriangleAlert } from "lucide-react";
+import { ButtonLink, Card, CardHeader, EmptyState, Notice, PageHeader, Segmented } from "@/components/ui";
+import { ActionForm, SubmitButton } from "@/components/toast";
+import { TIMESHEET_DOC_SELECT, TimesheetList, type TimesheetDocRow } from "@/components/timesheet-list";
+import { downloadMyTimesheet } from "@/server/actions/timesheet";
 import { WORK_REPORT_PRINT_CSS, WorkReportView, type WorkReport } from "@/components/work-report";
 import { requireRole } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -52,8 +56,19 @@ export default async function StudentWorkReportPage({ searchParams }: { searchPa
   const minEod = (settingsRes.data as { min_eod_pct: number } | null)?.min_eod_pct ?? 70;
   const eligible = st?.eod_pct != null && st.eod_pct >= minEod;
 
-  const res = eligible ? await supabase.rpc("get_work_report", { p_enrollment: current.enrollment_id }) : null;
+  const [res, tsRes] = await Promise.all([
+    eligible ? supabase.rpc("get_work_report", { p_enrollment: current.enrollment_id }) : Promise.resolve(null),
+    supabase
+      .from("documents")
+      .select(TIMESHEET_DOC_SELECT)
+      .eq("enrollment_id", current.enrollment_id)
+      .eq("type", "timesheet")
+      .neq("status", "draft")
+      .order("issued_at", { ascending: false })
+      .limit(10),
+  ]);
   const report = (res?.data ?? null) as WorkReport | null;
+  const timesheets = (tsRes.data ?? []) as unknown as TimesheetDocRow[];
 
   return (
     <>
@@ -80,6 +95,41 @@ export default async function StudentWorkReportPage({ searchParams }: { searchPa
               : "No class days are due yet."}{" "}
             Keep sending your report at the end of each class day.
           </Notice>
+        ) : null}
+        {report || timesheets.length ? (
+          <Card>
+            <CardHeader
+              title="Timesheet for college"
+              info="A numbered PDF with the Quellflow signature and a QR code your college can check. It is made from your daily reports."
+              actions={
+                report ? (
+                  <a
+                    href={`/api/timesheets/${current.enrollment_id}/xlsx`}
+                    download
+                    aria-label="Download the Excel copy (not verifiable)"
+                    data-tip="Excel copy, not verifiable"
+                    className="inline-grid size-11 shrink-0 place-items-center rounded-lg border border-line-strong bg-surface text-fg-2 hover:bg-hover hover:text-fg md:size-9 [&_svg]:size-[18px]"
+                  >
+                    <FileSpreadsheet aria-hidden />
+                  </a>
+                ) : undefined
+              }
+            />
+            <div className="flex flex-col gap-3 p-4">
+              {report ? (
+                <ActionForm action={downloadMyTimesheet} className="flex flex-col gap-2">
+                  <input type="hidden" name="enrollment_id" value={current.enrollment_id} />
+                  <div>
+                    <SubmitButton pendingText="Preparing…">Download timesheet (PDF)</SubmitButton>
+                  </div>
+                  <p className="text-xs text-fg-3">
+                    If your reports changed since the last one, you get a new number and the old one is marked replaced. The page below is a preview.
+                  </p>
+                </ActionForm>
+              ) : null}
+              <TimesheetList rows={timesheets} empty="No timesheet yet." />
+            </div>
+          </Card>
         ) : null}
         {res?.error ? (
           <Notice tone="error" icon={<TriangleAlert aria-hidden />}>

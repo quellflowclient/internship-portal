@@ -187,18 +187,18 @@ describe("EOD reports: writing", () => {
     await fails(u.sA, "update public.daily_reports set hours = 17 where id = $1", [id.rToday], /check constraint|out of range/);
   });
 
-  it("refuses future dates and reports past 12:00 the next day", async () => {
+  it("refuses future dates; earlier days stay editable (timesheet, docs/22 §12.1)", async () => {
     await fails(u.sA, "insert into public.daily_reports (enrollment_id, report_date, summary) values ($1, public.today_ist() + 1, $2)", [id.eA, SUMMARY], /future/);
-    await fails(u.sA, "insert into public.daily_reports (enrollment_id, report_date, summary) values ($1, public.today_ist() - 3, $2)", [id.eA, SUMMARY], /closed/);
-    await fails(u.sA, "update public.daily_reports set summary = $2 where id = $1", [id.rA2, `${SUMMARY} Late edit.`], /closed/);
-    await fails(u.sA, "insert into public.daily_report_items (report_id, plan_item_id) values ($1, $2)", [id.rA2, item[5]], /closed/);
+    await as(u.sA, "update public.daily_reports set blockers = 'None' where id = $1", [id.rA2]);
+    const tick = await val<string>(u.sA, "insert into public.daily_report_items (report_id, plan_item_id, progress) values ($1, $2, 'partial') returning id", [id.rA2, item[5]]);
+    await as(u.sA, "delete from public.daily_report_items where id = $1", [tick]);
   });
 
-  it("keeps yesterday's report editable only until 12:00 today", async () => {
-    const open = await val<boolean>(u.sA, "select now() < public.eod_deadline(public.today_ist() - 1)");
-    const sql = "update public.daily_reports set blockers = 'None' where id = $1";
-    if (open) await as(u.sA, sql, [id.rA1]);
-    else await fails(u.sA, sql, [id.rA1], /closed/);
+  it("closes the timesheet after the batch's timesheet_open_until", async () => {
+    await db.query("update public.batches set timesheet_open_until = public.today_ist() - 1 where id = $1", [id.batch]);
+    await fails(u.sA, "update public.daily_reports set blockers = 'Late' where id = $1", [id.rA1], /closed/);
+    await db.query("update public.batches set timesheet_open_until = null where id = $1", [id.batch]);
+    await as(u.sA, "update public.daily_reports set blockers = 'None' where id = $1", [id.rA1]);
   });
 
   it("refuses an enrolment that is not active", async () => {

@@ -24,7 +24,8 @@ export type DocType =
   | "participation"
   | "appreciation"
   | "custom_certificate"
-  | "course_certificate";
+  | "course_certificate"
+  | "timesheet";
 export type DocStatus = "draft" | "issued" | "accepted" | "revoked" | "superseded";
 export type Tone = "ok" | "warn" | "bad" | "info" | "vio" | "acc" | "mute";
 export type PlanKind = "session" | "task" | "test" | "milestone" | "buffer";
@@ -150,7 +151,18 @@ export interface Batch {
   playlist_url: string | null;
   drive_url: string | null;
   github_url: string | null;
+  /** docs/22 §12.2 per-batch rules (migration 20261201000001). */
+  attendance_mode?: AttendanceMode;
+  /** "09:00:00" (IST) */
+  punch_start?: string;
+  punch_end?: string;
+  timesheet_open_until?: string | null;
+  min_attendance_pct?: number | null;
+  min_eod_pct?: number | null;
 }
+
+/** punch = students punch daily; session = admin marks per live session; off = no attendance. */
+export type AttendanceMode = "punch" | "session" | "off";
 
 export interface Enrollment {
   id: string;
@@ -193,6 +205,10 @@ export interface EnrollmentStats {
   items_extra: number;
   items_behind: number;
   avg_hours: number | null;
+  // docs/22 §12.2: attendance follows the batch mode; minimums with the batch overrides
+  attendance_mode?: AttendanceMode;
+  att_min_pct?: number;
+  eod_min_pct?: number;
 }
 
 export interface MoneyEntry {

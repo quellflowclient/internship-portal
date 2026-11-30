@@ -122,6 +122,7 @@ export const DOC_TYPE_LABEL: Record<DocType, string> = {
   appreciation: "Certificate of appreciation",
   custom_certificate: "Certificate (custom)",
   course_certificate: "Course completion certificate",
+  timesheet: "Internship timesheet",
 };
 
 /** Types that need no enrolment (docs/20 §5). Owner only, with a reason. */

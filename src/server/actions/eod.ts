@@ -1,10 +1,10 @@
 "use server";
 
 /**
- * Student → Home → Today: the EOD report (docs/22 §3). One report per enrolment and day (upsert),
- * then its ticked items are replaced. The database re-checks everything: own active enrolment,
- * date not in the future, editable until 12:00 IST the next day, each tick from the student's own
- * batch or own project tasks (guard_daily_reports, guard_daily_report_items, RLS).
+ * Student → Home → Today: the timesheet (docs/22 §3, §12.1). One entry per enrolment and day (upsert),
+ * then its ticked items are replaced. The database re-checks everything: own active or completed enrolment,
+ * date not in the future, always editable unless the batch's timesheet_open_until has passed, each tick
+ * from the student's own batch or own project tasks (guard_daily_reports, guard_daily_report_items, RLS).
  */
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -121,5 +121,5 @@ export async function saveReport(_prev: ActionResult, fd: FormData): Promise<Act
 
   revalidatePath("/student", "layout");
   revalidatePath("/admin/batches/[code]", "layout");
-  return done(`Report saved. You can edit it until 12:00 ${v.report_date === todayIST() ? "tomorrow" : "today"}.`);
+  return done("Timesheet saved. You can edit it any time.");
 }

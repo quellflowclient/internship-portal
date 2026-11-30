@@ -262,3 +262,13 @@ Read this first when starting a new session. It holds the context of the build c
 - stipend on transfer
 
 **Not yet click-tested live:** Daily/EOD, Projects v2, programs, individual start, batch close end to end, documents issue → verify → ZIP.
+
+## 12. §12 complete (1 Dec, later)
+
+- **Roadmap JSON + timesheet export finished.** All checks green: 276 tests in 15 files, plus the build. Committed locally with the attendance work.
+- **Migrations waiting for the live push:** `20261201000001` (attendance + rules), `…0002` (timesheet enum), `…0003` (roadmap replace functions, `get_batch_roadmap`, QF-TMS numbering, template, `guard_documents`, `issue_timesheet`, `issue_my_timesheet`).
+- **Student self-issue (`issue_my_timesheet`):**
+  - uses the student's own log only;
+  - reuses the last timesheet if the log is unchanged;
+  - is signed by the batch coordinator's signatory, else the first active signatory. **Owner to confirm this signer rule.**
+- **Roadmap matching:** "seq N" is the N-th live item, sorted by date then seq. Removed items with Daily entries, timesheet ticks or a published version are soft-deleted. Library replace updates matched items in place, so batch links stay.

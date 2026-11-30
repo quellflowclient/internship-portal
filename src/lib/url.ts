@@ -51,6 +51,8 @@ export const PANEL_PARAMS = {
   agreement: null,
   // Batch → Daily → Reports: the report panel
   report: null,
+  // Batch → Daily → Attendance: add or correct punch (enrolment id or "new")
+  punch: null,
 } as const;
 
 /** Same as hrefWith but resets paging and closes any panel – use for every filter change. */
