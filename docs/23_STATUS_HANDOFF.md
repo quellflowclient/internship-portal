@@ -1,0 +1,165 @@
+# 23 · Status and hand-off (as of 30 Nov 2026)
+
+Read this first when starting a new session. It holds the context of the build conversation (Steps A–G + v2.5).
+
+---
+
+## 1. What this is
+
+**Quellflow Internship Portal v2:**
+- CRM (leads), students, batches, plans, Daily (instructions + EOD), payments, documents and certificates, projects (PMS), student app, daily cron.
+- **Not an LMS.** Teaching happens on other platforms; the portal is the record and control room (docs/22 §0).
+
+| Item | Value |
+|---|---|
+| Live | https://internship.quellflow.online (Vercel, Hobby, region `bom1`) |
+| Repo | github.com/quellflowclient/internship-portal (**PUBLIC**: never commit secrets or `project-docs/`) |
+| Local path | `C:\Users\15ind\OneDrive\Desktop\Quellflow\code\Internship portal` |
+| Database | Supabase project `oowsjohdhpujqhinhury` (Mumbai), publishable key prefix `sb_publishable_WVdxyw…` |
+| Email | Resend SMTP, sender `no-reply@internship.quellflow.online` (domain verified) |
+| Stack | Next.js 15 App Router, Supabase Postgres + RLS, Tailwind v4, pdfme (PDFs), fflate (ZIP), PGlite tests (vitest) |
+
+---
+
+## 2. Docs index (source of truth, in order)
+
+| Doc | What |
+|---|---|
+| `docs/18_PLAN_V2.md` | Product plan v2.4 (screens, roles) |
+| `docs/19_DB_FLOWS_PIPELINES.md` | DB spec, action map (one owner per button), pipelines P1–P8, daily jobs, build steps A–G |
+| `docs/20_DOCUMENTS_SPEC.md` | Documents and certificates (Step E), decisions E-1…E-6 |
+| `docs/21_CONTENT_HANDOFF.md` | Format the other developer must use for plans (JSON) and document templates (.md) |
+| `docs/22_PLAN_DAILY_PROJECTS.md` | **v2.5 model:** Plan vs Daily vs EOD vs KPIs, Projects v2, 90-day project phase, automation A1–A5, plan library §10 |
+| `docs/23_STATUS_HANDOFF.md` | This file |
+
+---
+
+## 3. Build status
+
+| Step | Scope | State |
+|---|---|---|
+| A | Schema, RLS, functions, seed, PGlite tests | Live |
+| B | App shell, Leads, Students, Student 360, convert/assign | Live |
+| C | Batches, plan editor/publish/share, live track, attendance | Live (track now "Daily") |
+| D | Payments (ledger, pending fees, stipend run, void/undo) | Live |
+| E | Documents: issue, PDF (pdfme), verify `/v/<token>` + `/verify`, student click-wrap acceptance, signatories per admin | Live; **not yet tested end to end** (no signatory linked) |
+| F | Student app (Home, Plan, Documents, Profile), Projects, Batch close (results, ZIP, archive with 2-min Undo) | Live |
+| v2.5 | Plan library + `/p/<token>` share/PDF; Daily instructions + EOD reports + KPIs; Projects v2 (ready_made / internship / client / internal, builder vs user, term, sprints, student Project tab); Step G cron + digest | **Migrations 0010–0013 pushed live 30 Nov; deploy of commit `18a024c` in progress; live click-test pending** |
+
+**Migrations live:** `20261128000001` … `20261128000013`.
+
+**Latest commits:**
+- `18a024c`: v2.5
+- `e0d9a6d`: desktop drawer fix (`.qf-enter` animation fill `backwards`)
+- `0b1dc09`: Step F
+- `be7c4b2`: Step E
+
+---
+
+## 4. Key design decisions (do not undo without the owner)
+
+- **Plan library** (docs/22 §10):
+  - A plan = tech stack × 30/60/90 days, and exists without a batch.
+  - `batch_use` = batches | reference.
+  - The public share `/p/<token>` shows no dates and no fee, and has "Save as PDF".
+  - A batch copies the plan and the admin overrides it inside the batch; the library is untouched.
+  - The batch plan shows "N changes from the library".
+- **Four layers:**
+  - Plan (reference, admin).
+  - Daily instructions (`track_entries` + `instructions`, `published_at`; admin).
+  - EOD report (`daily_reports`; student, editable until 12:00 IST next day).
+  - KPIs (views).
+- **Alignment is computed:** ahead / on plan / late / behind / extra (`v_plan_item_alignment`).
+- **Eligibility:** attendance ≥ min, tasks, and EOD ≥ `org_settings.min_eod_pct` (default 70).
+- **Projects:**
+  - `ready_made` = built by our team, students are `user` and get **no project certificate** (honest verify page).
+  - `internship` / `client` / `internal` builders can get one.
+  - College fields live on the member row (term, college, guide, submission, report status).
+  - Students move their own tasks todo → doing → review; an admin sets done.
+- **Certificates:**
+  - The issuing admin's signature is used (signatory linked to profile).
+  - Early, not-eligible and standalone certificates (participation, appreciation, custom) need an owner plus a reason.
+  - Issued documents are frozen; revoke is owner only.
+- **No money shown to students anywhere.** Fees and stipend are never printed on documents or shared plans.
+- **Digest email:** goes to all active admins. No recipient list in `org_settings`, because students can read that row.
+- **No hard deletes of history:** void, archive, revoke and soft delete with Undo.
+
+---
+
+## 5. Working rules (security and process)
+
+- **Never** put passwords, API keys or tokens into fields or config on the owner's behalf. The owner adds Vercel env values and Supabase/Resend secrets directly. **Never ask for the DB password in chat.**
+- The Resend key once pasted in chat must be **rotated** (still open).
+- **Mutating the live DB** (`npx supabase db push --remote --yes`) only after the owner's explicit OK for that step.
+- **Push** without switching the global gh account:
+  ```
+  GH_TOKEN="$(gh auth token --user quellflowclient)" git -c credential.helper= -c "credential.helper=!gh auth git-credential" push
+  ```
+- **Commit identity:** `-c user.name=avarmora -c user.email=286556778+avarmora@users.noreply.github.com`. Commits end with `Co-Authored-By: Claude …`.
+- **Checks before every deploy:**
+  - `npx tsc --noEmit`
+  - `npx eslint src --max-warnings=0`
+  - `npx vitest run` (186 tests, 9 files)
+  - `npx next build`
+- **Parallel agents:** give each its own files and its own migration number. Agents must not run `next build`, commit, or touch remote.
+- No files stored in the cloud. Canva PDFs go in `public/templates/`; batch ZIPs are saved on the office PC (`local_files_root`).
+- **UI rules:**
+  - English, short and plain.
+  - Icon buttons with aria-label; (i) tips.
+  - 10-row lists with a pager.
+  - Details in a Drawer via URL params (side panel on desktop, bottom sheet on phones).
+  - Single source of truth (links, not duplicate forms).
+  - Mobile first (375px).
+
+---
+
+## 6. Live test data
+
+| Data | Value |
+|---|---|
+| Lead/student | QF-2627-0001 "Test Lead QA" (walk-in) |
+| Form lead | QF-2627-0002 "Dhamo" (from the Google Form, import works) |
+| Batch | AA30-2611-1 "QA test batch" (23 Nov–22 Dec 2026), the test student assigned, one session logged |
+| Holidays | 2026-12-25, 2027-01-26 |
+| Verify domain | https://internship.quellflow.online |
+
+---
+
+## 7. Owner to-do
+
+1. **Vercel env:** add `CRON_SECRET` (16+ random chars) so the 09:00 IST cron runs. Optional: turn on the digest email in Settings (needs `RESEND_API_KEY`, already set).
+2. **Apps Script:** paste the new `processResponse_()` from `Quellflow/docs/##/hiring/create_internship_form.gs` into the form's Apps Script. The acknowledgement email then uses the portal code.
+3. **Signatories:** Settings → Signatories → add Ashish and Dharmik (signature PNG + title to print). Until then, documents cannot be issued.
+4. **Canva PDFs** (certificate A4 landscape, letterhead A4 portrait), with no variable text. Put them in `public/templates/`.
+5. **Document wording:** templates still say "[Wording pending owner approval]".
+6. **Plans and templates content** from the other developer, in the docs/21 format. Then import it.
+7. **Rotate the Resend API key** that was pasted in chat.
+8. **Decide:**
+   - keep project "reopen" (completed→active, cancelled→planned)?
+   - transfer: void or move expected stipend rows?
+
+---
+
+## 8. Next work (engineering)
+
+- **Live click-test of v2.5:**
+  - Plans screen and `/p/<token>`;
+  - Daily → Today publish → student Home Today + EOD submit → admin Reports + feedback;
+  - Projects (ready-made + internship with sprint tasks) → student Project tab;
+  - Dashboard digest card;
+  - cron route returns 401 without the secret.
+- **End-to-end batch close** on the test batch, after a signatory exists: mark completed → issue certificate → PDF/QR → verify page → ZIP → archive → Undo.
+- **Import content** from docs/21 hand-off files: plan JSON → plan library; documents .md → `document_templates`.
+- **Automation (designed, not built):**
+  - A1: auto-draft today's Daily entries from the plan;
+  - A2: missing-EOD reminders;
+  - A3: weekly KPI / at-risk;
+  - A4: AI summary of EOD reports;
+  - A5: sprint reminders.
+  - Hook point: `EXTRA_SOURCES` in `src/server/digest.ts`.
+- **Known small items:**
+  - Plan library: no "new share token" button, and no new version number when items are edited (edits change the active version in place).
+  - Project certificate numbers still use track code `CO`; Settings numbering labels still say "College project".
+  - Settings toggle for `digest_enabled` is not built (set it in the DB or add the toggle).
+  - Tablet-width squeeze in the batch Students list; `aria-describedby` for field errors.
+  - docs/06 and docs/07 are not updated for v2.5.
