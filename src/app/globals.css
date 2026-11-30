@@ -183,10 +183,10 @@ h3 {
   }
 }
 .qf-enter {
-  animation: qf-fade-up 0.26s var(--ease-out-expo) both;
+  animation: qf-fade-up 0.26s var(--ease-out-expo) backwards;
 }
 .qf-row {
-  animation: qf-fade-up 0.22s var(--ease-out-expo) both;
+  animation: qf-fade-up 0.22s var(--ease-out-expo) backwards;
   animation-delay: calc(var(--i, 0) * 22ms);
 }
 .qf-skeleton {
