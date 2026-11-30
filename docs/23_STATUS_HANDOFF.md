@@ -215,3 +215,50 @@ Read this first when starting a new session. It holds the context of the build c
 - Projects v2
 - batch close end to end
 - documents issue → verify → ZIP
+
+## 11. Status snapshot (1 Dec, end of session)
+
+**Live now:**
+- migrations up to `20261130000003`;
+- code `9924300`: programs ₹499 / ₹1,499 / ₹2,999, individual starts, working report, plus everything earlier.
+
+**Built locally, NOT committed, NOT live (§12 of docs/22):**
+1. **Attendance punch + batch Rules + timesheet always editable.** Done; tsc, eslint and vitest are green (235 tests).
+   - Migration `20261201000001_attendance_rules.sql`:
+     - batch rule columns; existing batches set to `session` mode;
+     - `attendance_punches` plus `correct_punch()` (admin, reason audited);
+     - timesheet guard: no 12:00 rule, only `timesheet_open_until`;
+     - `v_enrollment_stats`: attendance follows the batch mode, plus `attendance_mode`, `att_min_pct`, `eod_min_pct`;
+     - `get_my_today` adds `punch`.
+   - UI: Overview Rules card + drawer; Home punch button; Daily → Attendance view + "Add or correct punch"; Reports retitled **Timesheet**.
+   - Tests: `attendance-rules.test.ts`; daily-eod and v2 tests adjusted.
+2. **Roadmap JSON replace/export + Timesheet PDF/.xlsx export.** An agent was still working on this when the session ended.
+   - Files: `src/lib/roadmap-json.ts`, replace panels in `/admin/plans` and the batch Plan tab, `src/server/documents/timesheet-pdf.ts` (or pdf.ts), `src/app/api/timesheets/[enrollment]/xlsx/route.ts`.
+   - Migrations: `20261201000002_doc_timesheet.sql` (enum), `20261201000003_roadmap_timesheet.sql` (`replace_batch_roadmap`, `replace_library_roadmap`, `doc:timesheet` numbering, template, `guard_documents`).
+   - Tests: `roadmap-timesheet.test.ts`, plus unit tests for the JSON validator.
+   - **If it is incomplete:** run the checks, finish the missing parts against docs/22 §12.3–§12.4, keep the rules in §5 of this file.
+
+**To ship §12 (next session):**
+1. `cd "C:\Users\15ind\OneDrive\Desktop\Quellflow\code\Internship portal"`, then `git status`.
+2. Run `npx tsc --noEmit`, `npx eslint src --max-warnings=0`, `npx vitest run`, `npx next build`.
+3. Commit with the avarmora identity.
+4. With the owner's OK: `npx supabase db push --remote --yes`, then push via the GH_TOKEN command (§5).
+5. Live check:
+   - punch button in the window;
+   - Rules drawer;
+   - roadmap export → edit → replace preview;
+   - timesheet PDF (needs a signatory) and .xlsx.
+
+**Open owner items (unchanged):**
+- `CRON_SECRET` in Vercel
+- Apps Script `processResponse_()`
+- signatories (sign PNG + title)
+- Canva PDFs / HTML templates (rules in docs/22 §12.5)
+- document wording
+- rotate the Resend key
+- the programs' `best_for` text
+- programs on the Google Form?
+- project "reopen"
+- stipend on transfer
+
+**Not yet click-tested live:** Daily/EOD, Projects v2, programs, individual start, batch close end to end, documents issue → verify → ZIP.
