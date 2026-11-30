@@ -185,3 +185,33 @@ Read this first when starting a new session. It holds the context of the build c
   - the `best_for` wording of the 3 programs (written by the agent);
   - whether the Google Form should also show the 3 programs.
 - Existing paid enrolments without a program stay editable until their type or program changes.
+
+## 10. Pending (1 Dec)
+
+**Built, not live:** commit `f58d600` (programs, individual starts, working report) + migrations `20261130000001–3`. They wait for the owner's go-live OK.
+
+**To build (docs/22 §12):**
+1. Attendance punch (`attendance_punches`, per-batch `attendance_mode` and `punch_window`, admin correction with a reason).
+2. Timesheet always editable (drop the 12:00 rule; optional `timesheet_open_until` per batch).
+3. Per-batch Rules panel (attendance mode, punch window, timesheet window, minimum overrides).
+4. Roadmap JSON replace/export with diff preview (library + batch; history-safe).
+5. Timesheet export: PDF as document type `timesheet` (letterhead, QR, weekly pages) + .xlsx copy; replaces the working-report print page.
+6. HTML document templates (when the owner sends the files); headless Chromium for ZIP.
+
+**Owner inputs:**
+- `CRON_SECRET`
+- Apps Script `processResponse_()`
+- signatories
+- Canva PDFs / HTML templates
+- document wording
+- rotate the Resend key
+- the `best_for` wording
+- programs on the Google Form?
+- project "reopen"
+- the stipend-on-transfer decision
+
+**Not yet click-tested live:**
+- Daily / EOD
+- Projects v2
+- batch close end to end
+- documents issue → verify → ZIP

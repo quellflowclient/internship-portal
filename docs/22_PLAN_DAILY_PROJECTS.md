@@ -293,3 +293,80 @@ A printable page with "Save as PDF", per enrolment. It shows:
 - The footer states "X of Y days from the student's daily log, Z days from the plan (confirmed by <admin>)".
 - An activity row records who generated it and the reason.
 - The report never presents plan days as the student's own log.
+
+---
+
+## 12. Final separation: roadmap, batch status, timesheet, attendance (owner, 1 Dec)
+
+### 12.1 Names (use these everywhere in the UI)
+
+| Name | What it is | Who writes | Table | Edit window |
+|---|---|---|---|---|
+| **Roadmap** | The plan: what will be covered, Day 1…N. Library roadmap → copied when assigned to a batch (group or individual), then the admin may override it. | Admin | `plan_template_items` → `batch_plan_items` (+ published versions) | Any time (versioned) |
+| **Batch status** | Per class day: what was covered / done / pending, with instructions for students. | Admin | `track_entries` (Daily) | Any time |
+| **Attendance** | Student punches "present" for a class day, inside the batch's punch window. | Student (admin can correct with a reason) | `attendance_punches` (new) | Only inside the window; then locked |
+| **Timesheet** | The student's daily work log: what I did, hours, links. Used to make the college timesheet. | Student | `daily_reports` (+ items) | **Always editable** by the student (owner decision; replaces the 12:00 next-day rule) |
+| **Timesheet export** | The file the student submits in college. | Student (own log) or admin (from the roadmap) | Generated, not stored | – |
+
+Only "Attendance" and "Timesheet" are student inputs, and they are separate: attendance is time-boxed; the timesheet is not.
+
+### 12.2 Per-batch settings (admin, Batch → Overview → Rules)
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `attendance_mode` | `punch` | `punch` = students punch daily; `session` = admin marks per live session (current flow); `off` |
+| `punch_window` | 09:00–11:00 IST on class days | Outside it the button is hidden; the admin can mark late punches with a reason |
+| `timesheet_open_until` | `null` (always) | Optional last date the timesheet can be edited, e.g. 7 days after the end date |
+| `min_attendance_pct`, `min_eod_pct` | From Settings | Batch override for certificate eligibility |
+
+There is one attendance source per batch (`attendance_mode`), so % and eligibility never mix two methods.
+
+### 12.3 Roadmap bulk edit format
+
+**Canonical format: JSON**, the same shape as the content hand-off (docs/21 §2: `items[]` with seq, week, day, kind, title, description, duration_min, resources). The admin can paste JSON into a "Replace roadmap" box on a library roadmap or a batch roadmap.
+
+**Steps:** validate → preview the diff (added / changed / removed) → apply.
+
+**Batch roadmap rules:**
+- Items that already have batch-status entries or timesheet ticks are never hard-deleted; they are marked removed and keep their history.
+- The change becomes a new published version with a note.
+
+**Export JSON** gives the current roadmap in the same format (copy, edit, paste back).
+
+A "Paste from Google Sheet" (tab-separated, same columns) option can be added later. HTML is not used for roadmaps: it cannot be validated field by field.
+
+### 12.4 Timesheet export (college submission)
+
+**Content (one page per week, A4 portrait, on the letterhead):**
+- **Header:** student, college, programme, roadmap (stack × days), batch, internship period, mentor.
+- **Table:** Sr · Date · Day · Activity / work done · Learning outcome · Hours · Status (Done / Partial) · Links.
+- **Weekly total hours;** **final summary page:** days, total hours, attendance %, roadmap items covered.
+- **Signature block:** intern signature line; supervisor name, title, signature (issuing admin's signature) and date. Verify QR + number in the footer.
+
+**Sources:**
+- **Student's own log** (student downloads, any time the log is regular, i.e. EOD % ≥ minimum): rows from their timesheet.
+- **From the assigned roadmap** (admin generates in Student 360 for students who did not log):
+  - rows are the roadmap items on their class days;
+  - the title reads **"Internship timesheet (prepared from the assigned roadmap)"**;
+  - the footer says how many days came from the student's log and how many from the roadmap;
+  - the admin's reason is logged.
+  
+  This is still a valid company document for college (the company attests the roadmap that was assigned and followed). It never claims a daily log the student did not write.
+
+**File formats:**
+- **PDF** (official: letterhead, signature, QR verify; issued as document type `timesheet` with a number).
+- **Excel (.xlsx)** (editable, for colleges that need their own format; marked "Copy, not verifiable").
+
+### 12.5 Document templates from HTML (LOR, offer letter, …)
+
+The owner will supply HTML files. Rules for each file:
+- one self-contained `.html`;
+- inline CSS only, no external scripts or fonts (or Google Fonts only);
+- A4 size via `@page { size: A4; margin: 0 }`;
+- images as files in `public/templates/` or base64;
+- placeholders `{name}`, `{programme}`… (docs/21 §3 list), plus `{number}`, `{qr}`, `{signature}`, `{signatory}`, `{signatory_title}`, `{issue_date}` where the portal fills them.
+
+**Rendering:**
+- The portal shows the filled HTML as the document page; "Save as PDF" prints it.
+- For server-side PDFs (batch ZIP), headless Chromium is needed on Vercel (`@sparticuz/chromium` + `puppeteer-core`). Add it when the first HTML template arrives.
+- Certificates stay on pdfme (Canva background) unless the owner moves them to HTML too.
