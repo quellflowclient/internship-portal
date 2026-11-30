@@ -66,6 +66,7 @@ const rulesSchema = z.object({
   local_files_root: requiredText(300, "Root folder"),
   min_attendance_pct: pct("Minimum attendance"),
   min_task_pct: pct("Minimum tasks done"),
+  min_eod_pct: pct("Minimum daily reports"),
   stipend_pay_by_day: z.coerce
     .number({ message: "Pay-by day must be a number" })
     .int("Pay-by day must be a whole number")
@@ -105,6 +106,7 @@ export async function updateRules(_prev: ActionResult, fd: FormData): Promise<Ac
       local_files_root: v.local_files_root,
       min_attendance_pct: v.min_attendance_pct,
       min_task_pct: v.min_task_pct,
+      min_eod_pct: v.min_eod_pct,
       stipend_pay_by_day: v.stipend_pay_by_day,
       holidays: v.holidays,
     })

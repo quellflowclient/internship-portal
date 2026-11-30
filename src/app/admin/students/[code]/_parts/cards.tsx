@@ -42,6 +42,7 @@ export function EnrolmentCard({
   assignedBy,
   minAtt,
   minTask,
+  minEod = 70,
   archived,
   href,
 }: {
@@ -52,6 +53,7 @@ export function EnrolmentCard({
   assignedBy: string | null;
   minAtt: number;
   minTask: number;
+  minEod?: number;
   archived: boolean;
   href: (changes: Record<string, string | null>) => string;
 }) {
@@ -94,7 +96,7 @@ export function EnrolmentCard({
                 ...(current.capacity_override_reason ? ([["Over capacity", current.capacity_override_reason]] as [string, string][]) : []),
               ]}
             />
-            <Eligibility stats={stats} minAtt={minAtt} minTask={minTask} />
+            <Eligibility stats={stats} minAtt={minAtt} minTask={minTask} minEod={minEod} />
             {current.type === "stipend" && !agreement ? (
               <Notice tone="warn" icon={<TriangleAlert aria-hidden />}>
                 Add the monthly stipend amount with Change. It is needed before the enrolment becomes active.
@@ -154,7 +156,7 @@ export function EnrolmentCard({
   );
 }
 
-function Eligibility({ stats, minAtt, minTask }: { stats: EnrollmentStats | null; minAtt: number; minTask: number }) {
+function Eligibility({ stats, minAtt, minTask, minEod }: { stats: EnrollmentStats | null; minAtt: number; minTask: number; minEod: number }) {
   if (!stats || (stats.marked === 0 && stats.given === 0)) {
     return (
       <Notice icon={<Info aria-hidden />}>
@@ -173,9 +175,10 @@ function Eligibility({ stats, minAtt, minTask }: { stats: EnrollmentStats | null
   const low: string[] = [];
   if ((stats.attendance_pct ?? 0) < minAtt) low.push(`attendance ${stats.attendance_pct ?? 0}% (needs ${minAtt}%)`);
   if (stats.tasks_pct != null && stats.tasks_pct < minTask) low.push(`tasks ${stats.tasks_pct}% (needs ${minTask}%)`);
+  if (stats.eod_pct != null && stats.eod_pct < minEod) low.push(`daily reports ${stats.eod_pct}% (needs ${minEod}%)`);
   return (
     <Notice tone="warn" icon={<TriangleAlert aria-hidden />}>
-      Below the minimum for the certificate: {low.join(", ") || "attendance or tasks"}.
+      Below the minimum for the certificate: {low.join(", ") || "attendance, tasks or daily reports"}.
     </Notice>
   );
 }

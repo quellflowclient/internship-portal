@@ -1,12 +1,15 @@
 "use client";
 
-/** New / Edit project form. The kind is picked first (new only); the fields change with it. */
+/**
+ * New / Edit project form. The kind is picked first (new only); the fields change with it (docs/22 §5):
+ * ready-made → built by + tech stack, no batch, no dates (and no tasks); internship → batch required.
+ */
 import * as React from "react";
 import { Info, ShieldAlert } from "lucide-react";
 import { ActionForm, FieldError } from "@/components/toast";
 import { Field, FormGrid, InfoTip, Input, Notice, RadioSegment, Select, Textarea } from "@/components/ui";
 import type { ActionResult } from "@/server/result";
-import { KIND, KINDS, REPORT_STATUS, REPORT_STATUSES, VISIBILITY, type Choice, type ProjectInitial, type ProjectKind } from "./shared";
+import { KIND, KIND_INFO, KINDS, VISIBILITY, type Choice, type ProjectInitial, type ProjectKind } from "./shared";
 
 function Text({
   name,
@@ -15,10 +18,13 @@ function Text({
   hint,
   className,
   ...input
-}: { name: keyof ProjectInitial; label: string; required?: boolean; hint?: React.ReactNode; className?: string } & Omit<
-  React.InputHTMLAttributes<HTMLInputElement>,
-  "name"
->) {
+}: {
+  name: keyof ProjectInitial;
+  label: string;
+  required?: boolean;
+  hint?: React.ReactNode;
+  className?: string;
+} & Omit<React.InputHTMLAttributes<HTMLInputElement>, "name">) {
   const id = `pf-${name}`;
   return (
     <Field label={label} htmlFor={id} hint={hint} required={required} className={className}>
@@ -35,10 +41,12 @@ function Pick({
   className,
   children,
   ...select
-}: { name: keyof ProjectInitial; label: string; hint?: React.ReactNode; className?: string } & Omit<
-  React.SelectHTMLAttributes<HTMLSelectElement>,
-  "name"
->) {
+}: {
+  name: keyof ProjectInitial;
+  label: string;
+  hint?: React.ReactNode;
+  className?: string;
+} & Omit<React.SelectHTMLAttributes<HTMLSelectElement>, "name">) {
   const id = `pf-${name}`;
   return (
     <Field label={label} htmlFor={id} hint={hint} className={className}>
@@ -69,6 +77,7 @@ export function ProjectForm({
 }) {
   const [kind, setKind] = React.useState<ProjectKind>(initial.kind);
   const i = initial;
+  const ready = kind === "ready_made";
 
   return (
     <ActionForm action={action} id={formId} closeHref={closeHref}>
@@ -89,13 +98,15 @@ export function ProjectForm({
           </div>
         ) : null}
 
-        {kind === "client" ? (
-          <div className="md:col-span-2">
+        <div className="md:col-span-2">
+          {kind === "client" ? (
             <Notice tone="warn" icon={<ShieldAlert aria-hidden />}>
-              Client project: members need an accepted NDA consent, the repo stays private, and client details are for admins only.
+              {KIND_INFO.client} Client details are for admins only.
             </Notice>
-          </div>
-        ) : null}
+          ) : (
+            <Notice icon={<Info aria-hidden />}>{KIND_INFO[kind]}</Notice>
+          )}
+        </div>
 
         <Text name="name" label="Project name" required defaultValue={i.name} autoComplete="off" className="md:col-span-2" maxLength={160} />
 
@@ -106,29 +117,45 @@ export function ProjectForm({
           </>
         ) : null}
 
-        {kind === "college" ? (
-          <>
-            <Text name="college_name" label="College" defaultValue={i.college_name} autoComplete="off" />
-            <Text name="guide_name" label="Guide" defaultValue={i.guide_name} autoComplete="off" />
-            <Text name="submission_due" label="Submission due" type="date" defaultValue={i.submission_due} />
-            <Pick name="report_status" label="Report" defaultValue={i.report_status || "not_started"}>
-              {REPORT_STATUSES.map((r) => (
-                <option key={r} value={r}>
-                  {REPORT_STATUS[r].label}
+        {ready || kind === "internal" ? (
+          <Text
+            name="built_by"
+            label="Built by"
+            hint="Our developers or team"
+            defaultValue={i.built_by}
+            autoComplete="off"
+            maxLength={200}
+            className={ready ? "md:col-span-2" : undefined}
+          />
+        ) : null}
+        <Text
+          name="tech_stack"
+          label="Tech stack"
+          hint="Separate with commas, e.g. Next.js, Supabase"
+          defaultValue={i.tech_stack}
+          autoComplete="off"
+          maxLength={1000}
+          className={ready || kind === "internal" ? undefined : "md:col-span-2"}
+        />
+
+        {ready ? null : (
+          <Field
+            label="Batch"
+            htmlFor="pf-batch_id"
+            required={kind === "internship"}
+            hint={kind === "internship" ? "The batch that builds it. Its Plan shows the sprints." : "Optional. The batch Projects tab lists it."}
+          >
+            <Select id="pf-batch_id" name="batch_id" defaultValue={i.batch_id} aria-required={kind === "internship" || undefined}>
+              <option value="">{kind === "internship" ? "Choose a batch" : "No batch"}</option>
+              {batches.map((b) => (
+                <option key={b.value} value={b.value}>
+                  {b.label}
                 </option>
               ))}
-            </Pick>
-          </>
-        ) : null}
-
-        <Pick name="batch_id" label="Batch" defaultValue={i.batch_id} hint="Optional. The batch Projects tab lists it.">
-          <option value="">No batch</option>
-          {batches.map((b) => (
-            <option key={b.value} value={b.value}>
-              {b.label}
-            </option>
-          ))}
-        </Pick>
+            </Select>
+            <FieldError name="batch_id" />
+          </Field>
+        )}
         <Pick name="lead_admin_id" label="Lead admin" defaultValue={i.lead_admin_id}>
           <option value="">Not set</option>
           {admins.map((a) => (
@@ -152,8 +179,12 @@ export function ProjectForm({
           </div>
         ) : null}
 
-        <Text name="start_date" label="Start date" type="date" defaultValue={i.start_date} />
-        <Text name="due_date" label="Due date" type="date" defaultValue={i.due_date} />
+        {ready ? null : (
+          <>
+            <Text name="start_date" label="Start date" type="date" defaultValue={i.start_date} />
+            <Text name="due_date" label="Due date" type="date" defaultValue={i.due_date} />
+          </>
+        )}
 
         <div className="flex items-center gap-1.5 md:col-span-2">
           <span className="text-xs font-semibold text-fg-2">Links</span>
@@ -164,7 +195,7 @@ export function ProjectForm({
           name="github_visibility"
           label="Repo visibility"
           defaultValue={i.github_visibility}
-          hint={kind === "college" ? "A college repo may be public." : "Private by default."}
+          hint={ready ? "A ready-made repo may be public." : "Private by default."}
         >
           {VISIBILITY.filter((o) => kind !== "client" || o.value !== "public").map((o) => (
             <option key={o.value} value={o.value}>
@@ -182,7 +213,9 @@ export function ProjectForm({
       </FormGrid>
       {isNew ? (
         <div className="mt-3.5">
-          <Notice icon={<Info aria-hidden />}>The project code is given when you create it. Add members and tasks next.</Notice>
+          <Notice icon={<Info aria-hidden />}>
+            The project code is given when you create it. Add {ready ? "students (users) next." : "members and tasks next."}
+          </Notice>
         </div>
       ) : null}
     </ActionForm>

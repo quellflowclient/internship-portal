@@ -7,7 +7,7 @@ import { formatDate } from "@/lib/utils";
 import { batchTitle, getBatch } from "@/server/queries/batch";
 import { BatchTabs } from "./batch-tabs";
 
-/** Shared header + tabs for every batch section (Overview, Plan, Live track, Students, Projects, Close). */
+/** Shared header + tabs for every batch section (Overview, Plan, Daily, Students, Projects, Close). */
 export default async function BatchLayout({ children, params }: { children: React.ReactNode; params: Promise<{ code: string }> }) {
   const { code: raw } = await params;
   const code = decodeURIComponent(raw);

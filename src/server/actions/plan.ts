@@ -167,7 +167,7 @@ export async function skipPlanItem(_prev: ActionResult, fd: FormData): Promise<A
   if (sErr) return fromDb(sErr);
   if (!st) return fail("This item was removed. Reload the page.");
   if ((st as { delivered_on: string | null }).delivered_on) {
-    return fail("This item is already done in Live track. Remove that session first if it was not given.");
+    return fail("This item is already done in Daily. Remove that entry first if it was not given.");
   }
 
   const { data, error } = await supabase

@@ -35,7 +35,7 @@ export async function SessionPanel({
     entryId
       ? supabase
           .from("track_entries")
-          .select("id, batch_id, plan_item_id, held_on, kind, title, link, note, deleted_at, created_at, created_by")
+          .select("id, batch_id, plan_item_id, held_on, kind, title, link, note, instructions, published_at, deleted_at, created_at, created_by")
           .eq("id", entryId)
           .eq("batch_id", batchId)
           .maybeSingle()
@@ -113,6 +113,9 @@ export async function SessionPanel({
         link: entry.link ?? "",
         note: entry.note ?? "",
         max_score: maxScore != null ? String(maxScore) : "",
+        instructions: entry.instructions ?? "",
+        published: entry.published_at != null,
+        marks: att.size > 0 || res.size > 0,
       }
     : {
         plan_item_id: pre?.id ?? "",
@@ -122,13 +125,16 @@ export async function SessionPanel({
         link: "",
         note: "",
         max_score: "",
+        instructions: "",
+        published: true,
+        marks: false,
       };
 
   return (
     <Drawer
       closeHref={closeHref}
-      title={entry ? "Session record" : "Log session"}
-      sub={entry ? formatDay(entry.held_on) : "What actually happened. The plan text is not changed."}
+      title={entry ? "Daily entry" : "Log session"}
+      sub={entry ? `${formatDay(entry.held_on)}${entry.published_at ? "" : ", draft (students cannot see it)"}` : "What was given. The plan text is not changed."}
       footer={
         <>
           {entry ? (

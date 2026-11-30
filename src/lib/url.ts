@@ -49,6 +49,8 @@ export const PANEL_PARAMS = {
   amount: null,
   note: null,
   agreement: null,
+  // Batch → Daily → Reports: the report panel
+  report: null,
 } as const;
 
 /** Same as hrefWith but resets paging and closes any panel – use for every filter change. */

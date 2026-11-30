@@ -13,7 +13,12 @@ import { nextMonday, planLabel, type CoursePlanRow } from "./shared";
 export async function NewBatchPanel({ closeHref }: { closeHref: string }) {
   const supabase = await createClient();
   const [plansRes, templatesRes] = await Promise.all([
-    supabase.from("course_plans").select("id, duration_days, fee_inr, course:courses(code, name, active)").eq("active", true),
+    // Reference-only library plans are shared and printed, never run as batches (docs/22 §10).
+    supabase
+      .from("course_plans")
+      .select("id, duration_days, fee_inr, course:courses(code, name, active)")
+      .eq("active", true)
+      .eq("batch_use", "batches"),
     supabase.from("plan_templates").select("course_plan_id").eq("active", true),
   ]);
   const withTemplate = new Set(((templatesRes.data ?? []) as { course_plan_id: string }[]).map((t) => t.course_plan_id));
@@ -63,14 +68,14 @@ export async function NewBatchPanel({ closeHref }: { closeHref: string }) {
         </>
       ) : (
         <EmptyState
-          title="No active course plan"
+          title="No plan runs batches"
           action={
-            <ButtonLink href="/admin/settings" variant="secondary">
-              Open Settings
+            <ButtonLink href="/admin/plans" variant="secondary">
+              Open Plans
             </ButtonLink>
           }
         >
-          Add or turn on a course plan in Settings first.
+          Set a plan to “Runs batches” in Plans, and make sure it is active in Settings.
         </EmptyState>
       )}
     </Drawer>

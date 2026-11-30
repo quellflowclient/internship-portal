@@ -96,7 +96,7 @@ export default async function BatchClose({
 
   const [statsRes, certRes] = enrolIds.length
     ? await Promise.all([
-        supabase.from("v_enrollment_stats").select("enrollment_id, attendance_pct, tasks_pct, eligible").in("enrollment_id", enrolIds),
+        supabase.from("v_enrollment_stats").select("enrollment_id, attendance_pct, tasks_pct, eod_pct, eligible").in("enrollment_id", enrolIds),
         supabase
           .from("documents")
           .select("id, enrollment_id, number, status")
@@ -106,7 +106,7 @@ export default async function BatchClose({
           .order("created_at", { ascending: false }),
       ])
     : [{ data: [] }, { data: [] }];
-  const stats = (statsRes.data ?? []) as Pick<EnrollmentStats, "enrollment_id" | "attendance_pct" | "tasks_pct" | "eligible">[];
+  const stats = (statsRes.data ?? []) as Pick<EnrollmentStats, "enrollment_id" | "attendance_pct" | "tasks_pct" | "eod_pct" | "eligible">[];
   const certs = (certRes.data ?? []) as { id: string; enrollment_id: string; number: string | null; status: string }[];
   const eligible = stats.filter((s) => s.eligible).length;
   const belowMin = stats.filter((s) => s.attendance_pct !== null && s.attendance_pct < minAtt).length;
@@ -127,6 +127,7 @@ export default async function BatchClose({
         student: e.student,
         attendance: st?.attendance_pct ?? null,
         tasks: st?.tasks_pct ?? null,
+        eod: st?.eod_pct ?? null,
         eligible: !!st?.eligible,
         certificate: c ? { id: c.id, number: c.number, status: c.status } : null,
       };
@@ -169,7 +170,7 @@ export default async function BatchClose({
     <div className="flex flex-col gap-4">
       <Notice icon={<Clock aria-hidden />}>{notice}</Notice>
       <Card>
-        <CardHeader title="Checklist" info="Worked out from the plan, the Live track and attendance. You can check what is ready at any time." />
+        <CardHeader title="Checklist" info="Worked out from the plan, Daily and attendance. You can check what is ready at any time." />
         <ol>
           <Step
             n={1}
@@ -180,7 +181,7 @@ export default async function BatchClose({
           <Step
             n={2}
             title="Sessions logged"
-            sub={`${plural(entries.length, "entry", "entries")} in the Live track so far`}
+            sub={`${plural(entries.length, "entry", "entries")} in Daily so far`}
             end={ended && entries.length ? state("Ready", "ok") : state("Waiting", "mute")}
           />
           <Step

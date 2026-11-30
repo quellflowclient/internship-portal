@@ -130,11 +130,11 @@ export async function ItemPanel({
   const notice =
     status === "delivered" ? (
       <Notice tone="success" icon={<Info aria-hidden />}>
-        Done on {formatDay(st?.delivered_on)}. Status comes from Live track.
+        Done on {formatDay(st?.delivered_on)}. Status comes from Daily.
       </Notice>
     ) : status === "late" ? (
       <Notice tone="warn" icon={<Info aria-hidden />}>
-        Done on {formatDay(st?.delivered_on)}, {days(Math.max(1, st?.delay_days ?? 1))} late. Status comes from Live track.
+        Done on {formatDay(st?.delivered_on)}, {days(Math.max(1, st?.delay_days ?? 1))} late. Status comes from Daily.
       </Notice>
     ) : status === "skipped" ? (
       <Notice tone="warn" icon={<Ban aria-hidden />}>
@@ -142,7 +142,7 @@ export async function ItemPanel({
       </Notice>
     ) : status === "overdue" ? (
       <Notice tone="warn" icon={<Info aria-hidden />}>
-        The date has passed and nothing is logged yet. Log it in Live track when it is given, or skip it.
+        The date has passed and nothing is logged yet. Log it in Daily when it is given, or skip it.
       </Notice>
     ) : null;
 

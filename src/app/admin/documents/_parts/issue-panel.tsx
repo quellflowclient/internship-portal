@@ -16,7 +16,7 @@ type StudentRow = {
   code: string;
   full_name: string;
   enrollments: { id: string; type: string; status: EnrollmentStatus; start_date: string; batch: { code: string } | null }[];
-  project_members: { project: { id: string; name: string; kind: string } | null }[];
+  project_members: { role: string; project: { id: string; name: string; kind: string } | null }[];
 };
 
 type DraftRow = {
@@ -34,7 +34,7 @@ type DraftRow = {
 };
 
 const STUDENT_FIELDS =
-  "id, code, full_name, enrollments(id, type, status, start_date, batch:batches(code)), project_members(project:projects(id, name, kind))";
+  "id, code, full_name, enrollments(id, type, status, start_date, batch:batches(code)), project_members(role, project:projects(id, name, kind))";
 const FORM_ID = "f-doc";
 
 /** Documents → ?new=1 (prefill: type, student, enrollment) or ?new=1&draft=<id> (edit a draft / a new version). */
@@ -88,7 +88,7 @@ export async function IssuePanel({ params, profile, closeHref }: { params: Searc
           eligible: !!st?.eligible,
         };
       }),
-    projects: (s.project_members ?? []).flatMap((m) => (m.project ? [m.project] : [])),
+    projects: (s.project_members ?? []).flatMap((m) => (m.project ? [{ ...m.project, role: m.role }] : [])),
   }));
 
   const templates = (tplRes.data ?? []) as TemplateChoice[];
@@ -107,7 +107,7 @@ export async function IssuePanel({ params, profile, closeHref }: { params: Searc
     type,
     studentId: students.some((s) => s.id === prefillStudent) ? (prefillStudent as string) : "",
     enrollmentId: draft?.enrollment_id ?? (isUuid(sp(params, "enrollment")) ? (sp(params, "enrollment") as string) : ""),
-    projectId: draft?.project_id ?? "",
+    projectId: draft?.project_id ?? (isUuid(sp(params, "project")) ? (sp(params, "project") as string) : ""),
     body: draft?.data?.body ?? "",
     eventTitle: draft?.event?.title ?? draft?.data?.event_title ?? "",
     eventDates: draft?.event?.dates ?? draft?.data?.event_dates ?? "",

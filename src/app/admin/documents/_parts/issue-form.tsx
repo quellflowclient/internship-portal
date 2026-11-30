@@ -59,7 +59,8 @@ export function IssueForm({
       ? (enrolOptions.find((e) => ["active", "completed"].includes(e.status))?.id ?? enrolOptions[0]?.id ?? "")
       : "";
   const enrol = enrolOptions.find((e) => e.id === enrolValue);
-  const projects = (student?.projects ?? []).filter((p) => (PROJECT_REQUIRED.includes(type) ? p.kind === "college" : true));
+  // docs/22 D3: a project certificate only for builders, never on a ready-made project.
+  const projects = (student?.projects ?? []).filter((p) => (PROJECT_REQUIRED.includes(type) ? p.kind !== "ready_made" && p.role === "builder" : true));
   const standalone = STANDALONE_DOC_TYPES.includes(type);
   const template = templates.find((t) => t.type === type);
   const certOverride = type === "certificate" && !!enrol && !(enrol.status === "completed" && enrol.eligible);
@@ -182,7 +183,7 @@ export function IssueForm({
       ) : null}
 
       {PROJECT_REQUIRED.includes(type) || PROJECT_OPTIONAL.includes(type) ? (
-        <Field label={PROJECT_REQUIRED.includes(type) ? "College project" : "Project (optional)"} htmlFor="df-project" required={PROJECT_REQUIRED.includes(type)}>
+        <Field label={PROJECT_REQUIRED.includes(type) ? "Project (built by the student)" : "Project (optional)"} htmlFor="df-project" required={PROJECT_REQUIRED.includes(type)}>
           <Select id="df-project" name="project_id" defaultValue={initial.projectId} key={`${studentId}-${type}`} disabled={!student}>
             <option value="">{projects.length ? (PROJECT_REQUIRED.includes(type) ? "Choose a project" : "None") : "No project for this student"}</option>
             {projects.map((p) => (

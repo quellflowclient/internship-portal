@@ -7,10 +7,9 @@
  *       PORTAL_IMPORT_URL     = https://<portal-domain>/api/leads/import
  *       (the old /api/applicants/import URL still works and does the same thing)
  *       PORTAL_IMPORT_SECRET  = <same value as IMPORT_SECRET in the portal env, 32+ chars>
- *  3. In create_internship_form.gs → processResponse_(), right after
- *       `if (sendMail) sh.getRange(rowNum, COL.ack).setValue(sendAck_(rec));`
- *     add one line:
- *       pushToPortal_(rec);
+ *  3. create_internship_form.gs → processResponse_() calls pushToPortal_(rec) BEFORE sendAck_(rec):
+ *     the returned portal code replaces the Candidate ID in the sheet and in the acknowledgement
+ *     email (the local ID stays when the portal does not answer).
  *  4. Run `testPortalConnection` once (Execution log should say "OK – portal reachable"; 401 = wrong secret).
  *  5. Run `backfillPortal` once to send all existing rows.
  * The sync never blocks the form flow: failures are logged, not thrown.

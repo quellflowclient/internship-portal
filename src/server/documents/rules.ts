@@ -37,7 +37,7 @@ export const ENROLMENT_REQUIRED: DocType[] = ["offer", "tnc", "consent", "joinin
 export const ENROLMENT_OPTIONAL: DocType[] = ["lor"];
 /** Types with free text typed by the admin. */
 export const BODY_TYPES: DocType[] = ["lor", "custom_certificate"];
-/** Types tied to a college project (required) or optionally naming one. */
+/** Types tied to a project (required: the student is a builder on a non-ready-made project) or optionally naming one. */
 export const PROJECT_REQUIRED: DocType[] = ["project_certificate"];
 export const PROJECT_OPTIONAL: DocType[] = ["experience"];
 /** Printed landscape (certificate layout); everything else is a portrait letter. */

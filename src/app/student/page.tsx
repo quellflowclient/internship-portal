@@ -1,6 +1,8 @@
 /**
  * Student → Home (docs/18 §6, docs/19 §10). Greeting, "To do" (documents to sign) and one card per enrolment:
  * course, batch, dates, timing, today's or next plan item, attendance and the batch links.
+ * "Today" card per active enrolment (docs/22 §2, §3): published instructions, own project tasks and the EOD form;
+ * ?day=<yesterday> edits yesterday's report until 12:00. Links to /student/reports (the nav is not changed).
  * Never shows fees, stipend amounts or the student type (D-04).
  */
 import type { Metadata } from "next";
@@ -13,7 +15,9 @@ import { requireRole } from "@/lib/auth/session";
 import { ACCEPT_DOC_TYPES, DOC_TYPE_LABEL, ENROLLMENT_STATUS, PLAN_KIND } from "@/lib/labels";
 import { cn, formatDate, formatDay, todayIST } from "@/lib/utils";
 import type { DocType } from "@/lib/types";
-import { getMyEnrollments, getMyPlan, nextItem, type MyEnrollment, type MyPlan } from "./_parts/data";
+import type { SearchParams } from "@/lib/url";
+import { getMyEnrollments, getMyPlan, getMyToday, nextItem, type MyEnrollment, type MyPlan } from "./_parts/data";
+import { TodayCard } from "./_parts/today-card";
 import { BatchLinks } from "./_parts/batch-links";
 
 export const metadata: Metadata = { title: "Home" };
@@ -61,16 +65,37 @@ function NextUp({ e, plan, today, planHref }: { e: MyEnrollment; plan: MyPlan | 
   );
 }
 
-export default async function StudentHome() {
+const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+const istHour = () => Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
+
+export default async function StudentHome({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { profile } = await requireRole(["student"]);
   const supabase = await createClient();
   const today = todayIST();
+  const query = await searchParams;
+  const yesterday = addDays(today, -1);
+  const day = query.day === yesterday ? yesterday : today;
   const [rows, docsRes] = await Promise.all([
     getMyEnrollments(),
     // RLS: only the student's own non-draft documents.
     supabase.from("documents").select("id, type, version, issued_at").eq("status", "issued").in("type", ACCEPT_DOC_TYPES).order("issued_at"),
   ]);
   const plans = await Promise.all(rows.map((r) => getMyPlan(r.enrollment_id)));
+  const active = rows.filter((r) => r.status === "active");
+  const todays = await Promise.all(active.map((r) => getMyToday(r.enrollment_id, day)));
+  // Yesterday's report still open (before 12:00 IST) and missing on a class day → prompt.
+  const morning = day === today && istHour() < 12;
+  const { data: yRows } =
+    morning && active.length
+      ? await supabase.from("daily_reports").select("enrollment_id").eq("report_date", yesterday).in("enrollment_id", active.map((r) => r.enrollment_id))
+      : { data: [] };
+  const sentYesterday = new Set(((yRows ?? []) as { enrollment_id: string }[]).map((x) => x.enrollment_id));
+  const yDow = new Date(`${yesterday}T00:00:00Z`).getUTCDay() || 7;
+  const yesterdayOpen = (r: MyEnrollment) => {
+    const plan = plans[rows.indexOf(r)] as (MyPlan & { schedule_days?: number[] }) | null;
+    const days = Array.isArray(plan?.schedule_days) ? plan.schedule_days : [1, 2, 3, 4, 5];
+    return morning && r.start_date <= yesterday && days.includes(yDow) && !sentYesterday.has(r.enrollment_id);
+  };
   const toSign = (docsRes.data ?? []) as ToSign[];
   const first = rows.find((r) => r.status === "active" || r.status === "assigned") ?? rows[0];
   const firstName = profile.full_name?.trim().split(/\s+/)[0] || "there";
@@ -114,6 +139,20 @@ export default async function StudentHome() {
           </div>
         )}
       </Card>
+
+      {active.map((r, i) => {
+        const t = todays[i];
+        if (!t) return null;
+        return (
+          <TodayCard
+            key={`today-${r.enrollment_id}`}
+            t={t}
+            enrollmentId={r.enrollment_id}
+            title={`${r.course_name}, batch ${r.batch_code}`}
+            yesterdayHref={yesterdayOpen(r) ? `/student?day=${yesterday}` : null}
+          />
+        );
+      })}
 
       {rows.length === 0 ? (
         <Card>

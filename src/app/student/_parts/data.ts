@@ -5,7 +5,7 @@ import "server-only";
  */
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
-import type { AttendanceMark, EnrollmentStatus, PlanKind, PlanResource } from "@/lib/types";
+import type { AttendanceMark, DailyReport, EnrollmentStatus, PlanKind, PlanResource, ReportProgress } from "@/lib/types";
 
 export type MyEnrollment = {
   enrollment_id: string;
@@ -75,3 +75,41 @@ export const getMyPlan = cache(async (enrollmentId: string): Promise<MyPlan | nu
 export function nextItem(items: MyPlanItem[], today: string): MyPlanItem | null {
   return items.find((i) => i.date >= today && !i.skipped && !i.done) ?? null;
 }
+
+/* ---------- Home → Today and Reports (docs/22 §2, §3) ---------- */
+export type MyTodayEntry = {
+  id: string;
+  held_on: string;
+  kind: PlanKind;
+  title: string;
+  instructions: string | null;
+  link: string | null;
+  plan_item_id: string | null;
+  planned_date: string | null;
+};
+export type MyTodayItem = { id: string; date: string; kind: PlanKind; title: string };
+export type MyTodayTask = { id: string; title: string; status: string; due_on: string | null; link: string | null; project: string; project_code: string };
+export type MyReportItem = { plan_item_id: string | null; track_entry_id: string | null; project_task_id: string | null; progress: ReportProgress };
+export type MyToday = {
+  date: string;
+  today: string;
+  editable: boolean;
+  deadline: string;
+  entries: MyTodayEntry[];
+  overdue: MyTodayItem[];
+  next: MyTodayItem[];
+  tasks: MyTodayTask[];
+  report:
+    | (Pick<DailyReport, "id" | "report_date" | "summary" | "hours" | "blockers" | "links" | "submitted_at" | "updated_at" | "reviewed_at" | "feedback"> & {
+        items: MyReportItem[];
+      })
+    | null;
+};
+
+/** get_my_today(enrollment, day): published entries, overdue / next plan items, own open tasks and the day's report. */
+export const getMyToday = cache(async (enrollmentId: string, day?: string): Promise<MyToday | null> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_my_today", { p_enrollment: enrollmentId, p_day: day ?? null });
+  if (error || !data) return null;
+  return data as MyToday;
+});

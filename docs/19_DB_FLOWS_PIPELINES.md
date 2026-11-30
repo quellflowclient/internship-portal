@@ -77,7 +77,7 @@ scan_result        valid | revoked | superseded | not_found
 | Table | Columns | Notes |
 |---|---|---|
 | **courses** | `code*` (AA, FS, QA, ML, DO, DA) · `name*` · `active*` | Settings → Course plans. |
-| **course_plans** | `course_id*` · `duration_days*` (30/60/90) · `fee_inr*` · `benefits` (text list) · `certificate_wording` · `active*` | Unique (course, duration). |
+| **course_plans** | `course_id*` · `duration_days*` (30/60/90) · `fee_inr*` · `benefits` (text list) · `certificate_wording` · `active*` · `batch_use*` (batches/reference) · `summary` · `share_token*` · `share_enabled*` | Unique (course, duration). Plan library, docs/22 §10 (migration 0013): items, use and share in **Plans**; fee in Settings. Public `/p/<token>` via `get_shared_course_plan(token)` (no fee, ids or dates). `add_tech_stack(code, name, use)` adds a course with 30/60/90 plans. |
 | **plan_templates** | `course_plan_id*` · `version*` · `active*` | One active template per course plan. |
 | **plan_template_items** | `template_id*` · `seq*` · `week*` · `day_offset*` (working day number, 1-based) · `kind*` · `title*` · `description` · `resources` (jsonb [{label,url}]) · `duration_min` | Copied into a batch on creation. |
 
@@ -86,8 +86,8 @@ scan_result        valid | revoked | superseded | not_found
 |---|---|---|
 | **students** | `code*` (= lead code when converted) · `lead_id` · `user_id` (→ profiles, unique, null until first sign-in) · `full_name*` · `name_on_documents*` · `email*` (unique) · `phone*` · `dob` · `city` · `college*` · `course` · `year_of_study` · `github_url` · `linkedin_url` · `planned_type` · `planned_course_plan_id` · `state*` (active/alumni/archived) · `archived_reason` · `kyc_saved` (jsonb flags: photo, college_id, id_proof, noc) | Owner screen: Student 360 → Profile. `planned_*` only pre-fill the Assign form. |
 | **batches** | `code*` (AA30-2612-1) · `course_plan_id*` · `start_date*` · `end_date*` · `schedule_days*` (jsonb) · `session_time` · `capacity*` · `status*` · `coordinator_id` · links: `whatsapp_url`, `classroom_url`, `meet_url`, `playlist_url`, `drive_url`, `github_url` | Owner screen: Batches → batch → Edit. |
-| **batch_plans** (1 per batch) | `batch_id*` (unique) · `published_version*` (0 = never) · `has_unpublished_changes*` · `share_token*` (random 22+ chars, unique) · `share_enabled*` · `show_done_marks*` | |
-| **batch_plan_items** (draft) | `batch_plan_id*` · `seq*` · `week*` · `planned_date*` · `kind*` · `title*` · `description` · `resources` (jsonb) · `duration_min` · `skipped_at` · `skip_reason` · `deleted_at` | Edited in Plan tab. `skipped_*` is tracking, not content. |
+| **batch_plans** (1 per batch) | `batch_id*` (unique) · `published_version*` (0 = never) · `has_unpublished_changes*` · `share_token*` (random 22+ chars, unique) · `share_enabled*` · `show_done_marks*` · `source_template_id` (library version copied) | `batch_plan_changes(batch)` = items changed, added or removed vs the library. |
+| **batch_plan_items** (draft) | `batch_plan_id*` · `seq*` · `week*` · `planned_date*` · `kind*` · `title*` · `description` · `resources` (jsonb) · `duration_min` · `skipped_at` · `skip_reason` · `deleted_at` · `source_item_id` (library item; null = added in the batch) | Edited in Plan tab. `skipped_*` is tracking, not content. |
 | **batch_plan_versions** | `batch_plan_id*` · `version*` · `published_at*` · `published_by*` · `change_note` · `items*` (jsonb snapshot) | Read by the share page and the student app. Never edited. |
 
 ### 2.6 Enrolment and money
@@ -340,7 +340,7 @@ Each step is idempotent, so a re-run on the same day changes nothing.
 | Projects | projects, members, tasks | projects, members, tasks |
 | Settings | settings tables | settings tables, templates, users |
 | Student app | own: students, `v_my_enrollments` (no fee, no type shown), `get_my_plan(enrollment)`, documents | students (`phone`, `city`, `github_url`, `linkedin_url` via guard_students), document_acceptances |
-| Public plan / verify | `get_shared_plan`, `verify_document` | verification_scans (inside the function) |
+| Public plan / verify | `get_shared_plan`, `get_shared_course_plan`, `verify_document` | verification_scans (inside the function) |
 
 ---
 

@@ -1,0 +1,234 @@
+# 22 · Plan, daily work, KPIs and projects (v2.5)
+
+Replaces the "Live track" idea in docs/19 §2.7 / P4 and the project model in docs/19 §2.9 where they differ. Everything else in docs/19 stays.
+
+---
+
+## 0. What the portal is (and is not)
+
+- **Not a course platform (LMS).** Teaching happens elsewhere: Meet, Classroom, YouTube, GitHub, other platforms.
+- **The portal is the record and the control room:**
+  - who is in which batch;
+  - what the plan says;
+  - what the admin asked students to do each day;
+  - what each student actually did;
+  - projects;
+  - money;
+  - documents.
+- Everything per batch is editable by an admin at any time. History is kept (versions, audit), never silently lost.
+
+---
+
+## 1. Four layers, one owner each
+
+| Layer | What it is | Who writes | When | Student sees |
+|---|---|---|---|---|
+| **Plan** | The roadmap for the batch: what you will learn, day by day. Copied from the course template when the batch is created, then edited freely per batch. Published as versions. | Admin | Before and during the batch, any time | Plan tab (latest published version) |
+| **Daily instructions** | What to do today: linked to one or more plan items, or "extra" (not in the plan). Links, notes, task details. | Admin (auto-draft from the plan later, §7) | Morning of the day; editable all day | Home → Today |
+| **EOD report** | What I learned and did today, which items I finished, hours, links (GitHub), blockers. | **Student** | Every class day, by 11:59 pm; editable until 12:00 noon next day | Home → Today, Reports |
+| **Review and KPIs** | Admin reads reports, gives feedback, marks attendance for live sessions, marks tasks. KPIs and summaries are computed, never typed. | Admin + views | Daily / weekly / at close | Own KPIs only |
+
+**Alignment is computed, never typed.** For every plan item, the first evidence date is the earlier of:
+- the day an admin published an instruction for it;
+- the day a student ticked it "done" in an EOD report.
+
+| Evidence | Label |
+|---|---|
+| Before the planned date | **Ahead** |
+| On the planned date | **On plan** |
+| After the planned date | **Late** |
+| None yet, planned date passed | **Behind** |
+| An instruction or EOD item with no plan item | **Extra** (learned beyond the plan) |
+
+So the plan can stay a reference while real work runs before, late, or differently. The gap is always visible.
+
+---
+
+## 2. Daily instructions = the existing Live track entries (no new table)
+
+`track_entries` already means "what was given on a day". It becomes **Daily**:
+
+- **New columns:**
+  - `instructions text`: what students should do.
+  - `published_at timestamptz`: null = draft, hidden from students.
+- `plan_item_id` null = **extra**. `held_on` = the day. `link` and `note` stay.
+- **Admin flow:**
+  1. Batch → **Daily** (renamed from Live track) → *Today*.
+  2. The plan items due today and the overdue ones are pre-ticked.
+  3. Write or edit the instructions → **Publish**. Students see it immediately.
+  4. Edits stay possible all day. Deleting an entry is a soft delete with Undo.
+- Attendance and work marks stay on entries of kind session/test/task. They are **optional**, for live sessions only.
+- **Student Home → Today:**
+  - today's published entries with instructions and links;
+  - project tasks due today (§5);
+  - the EOD form.
+
+---
+
+## 3. EOD reports (new)
+
+```
+daily_reports        id · enrollment_id* · report_date* · summary* (20–2000 chars) · hours (0–16, 0.5 steps)
+                     · blockers · links jsonb [{label,url}] · submitted_at · updated_at
+                     · reviewed_at · reviewed_by · feedback            unique (enrollment_id, report_date)
+daily_report_items   report_id* · plan_item_id | track_entry_id | project_task_id (exactly one) · progress (done | partial)
+```
+
+**Rules (database):**
+- A student writes only for their own **active** enrolment.
+- `report_date` must be ≤ today (IST). Weekends are allowed.
+- Editable until 12:00 IST the next day, then frozen. An admin can't edit a report but can add feedback.
+
+**Student form:**
+- "What did you learn and do today?" (required)
+- Tick list:
+  - today's entries;
+  - overdue plan items (ticking these counts as late);
+  - the next 3 plan items (ticking these counts as ahead);
+  - own project tasks.
+- Hours, links, blockers.
+- Anything not in the plan goes in the summary, marked extra.
+
+**Admin side:**
+- Batch → Daily → **Reports** shows a day grid: students × submitted / missing / late. Opening one shows the report, where the admin adds feedback.
+- Student 360 → **Work**: report history, KPIs.
+
+---
+
+## 4. KPIs and summary (views only)
+
+`v_enrollment_stats` gains:
+
+| Column | Meaning |
+|---|---|
+| `eod_due` | Class days since start (up to today or the end date) |
+| `eod_submitted` | Reports submitted for those days |
+| `eod_pct` | `eod_submitted / eod_due` |
+| `eod_streak` | Consecutive class days with a report |
+| `items_ahead` / `items_on_plan` / `items_late` | Plan items by first evidence (§1) |
+| `items_extra` | EOD items or entries with no plan item |
+| `avg_hours` | Average reported hours |
+
+- **Eligibility for the certificate:** existing rules, plus `eod_pct ≥ org_settings.min_eod_pct` (default **70**, set in Settings).
+- **Close batch:** each result row shows the KPI summary. The admin writes the result note; later an AI summary can suggest it (§7).
+
+---
+
+## 5. Projects (PMS): managed only in Projects
+
+### Kinds
+
+| Kind | Meaning | Tasks / sprints | Certificate |
+|---|---|---|---|
+| `ready_made` | Already built by our team; students use it (e.g. to show in college). | No | **No project certificate.** The record shows "used", not "built", so the verify page never claims work the student did not do. |
+| `internship` | Students build it during the internship (e.g. the last 30 days of a 90-day batch). Linked to the batch. | Yes | Yes, for members with role **builder** |
+| `client` | Real client work (NDA consent needed, as today). | Yes | Yes, for builders |
+| `internal` | Our own product. | Yes | Yes, for builders |
+
+The old `college` kind becomes `ready_made`. There is no live data yet. "For college" is no longer a kind: it lives on the student row below, since any project can be submitted in college.
+
+### Project details
+
+- name, code, kind, status, description, tech stack, GitHub URL (+ visibility), demo, docs.
+- **Built by:** our dev/team names, for ready-made and internal projects.
+- Lead admin.
+
+### Students on a project (`project_members`)
+
+- Fields: student, **role** (`builder` | `user`), **term** (e.g. "2026-27 Sem 8"), and college fields (college, guide, submission due, report status). The college fields move here from `projects`, because many students from different colleges use the same ready-made project.
+- This answers "which student used which project in which term".
+- Users of ready-made projects have no tasks.
+
+### Tasks
+
+- Fields: sprint (1, 2, 3 …), title, assignee (must be a builder), status, due date, link.
+- A student moves their own task todo → doing → review. An admin moves it to done.
+
+### Students see
+
+The **Project** tab, shown only if they are on a project:
+- details and GitHub path (client name/contact hidden);
+- their role and term;
+- their tasks for the current sprint.
+
+---
+
+## 6. 90-day batch: project phase in the last 30 days
+
+- **Plan (reference):** the course template's last weeks hold a *Project phase* block:
+  - one `milestone` per sprint, with the sprint goal in its description (e.g. week 9 "Sprint 1: setup, login, database");
+  - a final "Project demo" milestone.
+- **Execution:** an `internship` project linked to the batch holds the sprint tasks, with assignees and due dates.
+  - Plan milestone "Sprint N" ↔ tasks with `sprint = N`. The plan item shows "N tasks, M done" with a link to the project.
+  - No separate sheet. A CSV/Sheet import of a task list can come later.
+- **What the student sees:**
+  - Plan tab: the milestones.
+  - Project tab: the tasks.
+  - Home → Today: tasks due today.
+  - EOD: tick project tasks.
+
+The project phase feeds the same KPIs.
+
+---
+
+## 7. Automation (designed now, built later; daily cron 09:00 IST)
+
+| # | Job |
+|---|---|
+| A1 | Auto-draft today's Daily entries from plan items due today. Admin publishes, or auto-publish when a batch setting is on. |
+| A2 | Missing-EOD list in the admin digest; reminders to students by email/WhatsApp later. |
+| A3 | Weekly KPI summary per batch in the digest. **At risk** = `eod_pct` below the minimum, or 3 missed class days in a row. |
+| A4 | AI summary of a student's EOD reports for the close result note and the experience letter (needs an API key). |
+| A5 | Sprint task due/overdue reminders. |
+
+---
+
+## 8. Step G (built in parallel)
+
+- **Daily cron route** `/api/cron/daily` (Vercel cron 03:30 UTC, `CRON_SECRET`) running docs/19 §9 steps idempotently, with a run log.
+- **Digest builder:**
+  - shown in the app (Dashboard → Today's digest);
+  - emailed through Resend only when `RESEND_API_KEY` is set and the setting is on.
+- **Apps Script:** the acknowledgement email uses the portal code.
+
+---
+
+## 9. Decisions (defaults, owner can change)
+
+| # | Decision |
+|---|---|
+| D1 | EOD editable until 12:00 IST next day, then frozen. |
+| D2 | `min_eod_pct` = 70 % for certificate eligibility. |
+| D3 | Ready-made projects: role `user`, no project certificate. |
+| D4 | "Live track" renamed **Daily**; attendance optional (live sessions only). |
+| D5 | Students see only their own reports and KPIs. |
+| D6 | Project tasks: student up to *review*, admin sets *done*. |
+
+---
+
+## 10. Plan library: plans live on their own, batches reuse them (owner, 30 Nov)
+
+**Model (already mostly in the schema, now made explicit):**
+
+```
+Tech stack (courses: AA, FS, QA, ML, … up to any number)
+  └─ Course plan = stack × duration (30 | 60 | 90)       ← THE plan, exists without any batch
+       ├─ default fee (admin only, never shared)
+       ├─ use: "Runs batches" | "Reference only"        ← new: course_plans.batch_use
+       ├─ template items, versioned (plan_templates)     ← edited in the Plan library
+       └─ share link + printable page / PDF             ← new: public, no dates, no fee
+Batch = picks stack + duration → gets that plan's current version copied (Day N → real dates)
+       → admin overrides anything inside the batch (that batch only; the library plan is untouched)
+       → Daily instructions / EOD (activity) are measured against the batch's plan (§1)
+```
+
+**Rules:**
+- A plan is created and edited only in **Plans** (new top-level screen; Settings links there). Batches never change the library plan.
+- "Reference only" plans can be shared and printed but are hidden from New batch.
+- Batch plan header shows "From AA 30 days, v3" and "N changes from the library". Re-copying the library plan into a running batch is not offered; the admin edits the batch plan directly. This avoids wiping batch history.
+- **Share:** `course_plans.share_token` and `share_enabled`. Public page `/p/<token>`:
+  - course, duration, weeks and Day 1…N items with descriptions and resources;
+  - no dates, no fee, no batch;
+  - a **Save as PDF** button (print stylesheet, A4).
+- The admin copies the link or PDF and sends it outside the portal (WhatsApp, email) to students who ask "what is covered".
+- The batch share link (`/plan/<token>`, with real dates) stays for enrolled students.

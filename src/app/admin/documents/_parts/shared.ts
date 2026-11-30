@@ -42,7 +42,7 @@ export const SHARED_VIA = [
   { value: "in_person", label: "In person" },
 ];
 
-/** One issue-form choice per student (enrolments and college projects ride along). */
+/** One issue-form choice per student (enrolments and projects, with the student's role, ride along). */
 export interface StudentChoice {
   id: string;
   label: string;
@@ -55,7 +55,7 @@ export interface StudentChoice {
     tasks: number | null;
     eligible: boolean;
   }[];
-  projects: { id: string; name: string; kind: string }[];
+  projects: { id: string; name: string; kind: string; role: string }[];
 }
 
 export interface TemplateChoice {

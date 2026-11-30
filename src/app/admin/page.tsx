@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import {
   Activity as ActivityIcon,
   CalendarClock,
@@ -22,6 +23,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ACTIVITY_LABEL, STAGE, STAGES } from "@/lib/labels";
 import type { ActivityKind, AttentionRow, BatchProgress, DisplayStatus, LeadStage, StudentType, Tone } from "@/lib/types";
 import { cn, formatDateTime, inr, todayIST } from "@/lib/utils";
+import { DigestCard, DigestCardSkeleton } from "./digest-card";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -191,6 +193,10 @@ export default async function AdminDashboard() {
         />
         <Kpi label="Awaiting acceptance" value={awaiting.count ?? 0} sub="documents sent to students" href="/admin/documents?status=awaiting" />
       </KpiGrid>
+
+      <Suspense fallback={<DigestCardSkeleton />}>
+        <DigestCard />
+      </Suspense>
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
         <Card>

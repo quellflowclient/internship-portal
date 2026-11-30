@@ -24,9 +24,9 @@ export function KindLegend({ className }: { className?: string }) {
 }
 
 /** One week of the plan: a card with "Week N" and its date range. */
-export function WeekCard({ week, range, children }: { week: number; range: string; children: React.ReactNode }) {
+export function WeekCard({ week, range, className, children }: { week: number; range: string; className?: string; children: React.ReactNode }) {
   return (
-    <section className="min-w-0 rounded-xl border border-line bg-surface print:break-inside-avoid print:border-fg-3 print:bg-transparent">
+    <section className={cn("min-w-0 rounded-xl border border-line bg-surface print:break-inside-avoid print:border-fg-3 print:bg-transparent", className)}>
       <h3 className="flex items-center justify-between gap-2 rounded-t-xl border-b border-line bg-surface-2 px-4 py-2.5 text-sm font-semibold print:bg-transparent">
         <span>Week {week}</span>
         <span className="text-xs font-medium text-fg-3">{range}</span>

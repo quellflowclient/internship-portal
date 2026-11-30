@@ -7,7 +7,7 @@
  */
 import * as React from "react";
 import { ActionForm, FieldError } from "@/components/toast";
-import { Button, Field, FormGrid, Input, Notice, RadioSegment, Select, Textarea } from "@/components/ui";
+import { Button, Checkbox, Field, FormGrid, Input, Notice, RadioSegment, Select, Textarea } from "@/components/ui";
 import { ATTENDANCE_KINDS, PLAN_KIND, PLAN_KINDS, RESULT_KINDS, WORK_MARK_LABEL } from "@/lib/labels";
 import type { PlanKind, WorkMark } from "@/lib/types";
 import { logSession, updateSession } from "@/server/actions/track";
@@ -53,6 +53,7 @@ export function SessionForm({
   const [itemId, setItemId] = React.useState(initial.plan_item_id);
   const [kind, setKind] = React.useState<PlanKind>(initial.kind);
   const [title, setTitle] = React.useState(initial.title);
+  const [marks, setMarks] = React.useState(initial.marks);
   const [present, setPresent] = React.useState<Record<string, boolean>>(() =>
     Object.fromEntries(students.map((s) => [s.enrollment_id, s.present])),
   );
@@ -76,13 +77,14 @@ export function SessionForm({
     <ActionForm action={entryId ? updateSession : logSession} closeHref={closeHref} id={formId} className="flex flex-col gap-5">
       <input type="hidden" name="batch_id" value={batchId} />
       {entryId ? <input type="hidden" name="id" value={entryId} /> : null}
-      {students.map((s) => (
-        <input key={s.enrollment_id} type="hidden" name="enr" value={s.enrollment_id} />
-      ))}
+      {/* Without "enr" the server saves no attendance or results and leaves existing marks alone. */}
+      {marks
+        ? students.map((s) => <input key={s.enrollment_id} type="hidden" name="enr" value={s.enrollment_id} />)
+        : null}
 
       <Field label="Plan item" htmlFor="ls-item" hint={itemId ? "Logging this marks the plan item done." : undefined}>
         <Select id="ls-item" name="plan_item_id" value={itemId} onChange={(e) => pickItem(e.target.value)}>
-          <option value="">Unplanned (not in the plan)</option>
+          <option value="">Extra (not in the plan)</option>
           {items.map((i) => (
             <option key={i.id} value={i.id}>
               {i.label}
@@ -106,12 +108,27 @@ export function SessionForm({
         <FieldError name="title" />
       </Field>
 
+      <Field label="Instructions for students" htmlFor="ls-instr" hint="What students should do. Shown on their Home → Today once published.">
+        <Textarea id="ls-instr" name="instructions" defaultValue={initial.instructions} maxLength={5000} rows={4} />
+        <FieldError name="instructions" />
+      </Field>
+
       <Field label="Recording or link" htmlFor="ls-link">
         <Input id="ls-link" name="link" inputMode="url" placeholder="youtube.com/…" defaultValue={initial.link} />
         <FieldError name="link" />
       </Field>
 
-      {takesAttendance ? (
+      <Checkbox name="published" defaultChecked={initial.published} label="Published (students see it)" />
+
+      {takesAttendance || takesResults ? (
+        <Checkbox
+          checked={marks}
+          onChange={(e) => setMarks(e.target.checked)}
+          label="Mark attendance and results (optional, for live sessions)"
+        />
+      ) : null}
+
+      {marks && takesAttendance ? (
         <Section
           title={`Attendance (${presentCount} of ${students.length} present)`}
           aside={
@@ -154,7 +171,7 @@ export function SessionForm({
       ) : null}
 
       {/* Kept mounted (hidden) so marks survive switching kind; the server ignores them unless the kind is Task or Test. */}
-      <div hidden={!takesResults}>
+      <div hidden={!takesResults || !marks}>
         <Section title="Results">
           {isTest ? (
             <Field label="Out of" htmlFor="ls-max" hint="One maximum score for everyone. Leave empty if there is no score.">

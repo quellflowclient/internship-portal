@@ -9,6 +9,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Bell,
+  CalendarRange,
   FileText,
   FolderKanban,
   KeyRound,
@@ -40,6 +41,7 @@ const NAV: { section?: string; items: NavItem[] }[] = [
     items: [
       { href: "/admin/students", label: "Students", icon: Users },
       { href: "/admin/batches", label: "Batches", icon: Layers },
+      { href: "/admin/plans", label: "Plans", icon: CalendarRange },
       { href: "/admin/projects", label: "Projects", icon: FolderKanban },
     ],
   },

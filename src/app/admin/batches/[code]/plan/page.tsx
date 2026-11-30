@@ -1,3 +1,4 @@
+import * as React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
@@ -17,10 +18,12 @@ import { groupByWeek } from "@/lib/plan";
 import { DoneMark, KindLegend, PLAN_ROW, PlanDate, PlanTitle, WeekCard } from "@/components/plan";
 import { ItemPanel } from "./_parts/item-panel";
 import { ShareToggle } from "./_parts/share-toggle";
+import { LibrarySource } from "./_parts/library-source";
+import { openProjectHref } from "@/app/admin/projects/_parts/shared";
 
 export const metadata: Metadata = { title: "Batch plan" };
 
-const PLAN_INFO = "The plan is a reference. Logging a session in Live track never changes the plan text; it only marks items done.";
+const PLAN_INFO = "The plan is a reference. Logging an entry in Daily never changes the plan text; it only marks items done.";
 
 async function siteOrigin() {
   const env = publicEnv().NEXT_PUBLIC_SITE_URL;
@@ -46,6 +49,25 @@ function StatusEnd({ it }: { it: PlanItemStatusRow }) {
     default:
       return null;
   }
+}
+
+/** docs/22 §6: a "Sprint N" milestone shows the tasks with sprint = N of the batch's internship project(s). */
+type SprintStats = Map<number, { total: number; done: number; href: string }>;
+const SPRINT_TITLE = /^\s*sprint\s+(\d+)/i;
+
+function SprintLink({ title, stats }: { title: string; stats: SprintStats }) {
+  const m = SPRINT_TITLE.exec(title);
+  const s = m ? stats.get(Number(m[1])) : undefined;
+  if (!m || !s) return null;
+  return (
+    <Link
+      href={s.href}
+      className="flex items-center gap-1.5 border-b border-line bg-surface-2 py-2 pr-3.5 pl-[74px] text-xs font-semibold text-accent-ink no-underline last:rounded-b-xl last:border-b-0 hover:bg-hover md:pl-[124px]"
+    >
+      {`Sprint ${m[1]}: ${s.total} ${s.total === 1 ? "task" : "tasks"}, ${s.done} done`}
+      <span className="sr-only"> (open the project)</span>
+    </Link>
+  );
 }
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
@@ -74,7 +96,7 @@ export default async function BatchPlanPage({ params, searchParams }: { params: 
   }
 
   const supabase = await createClient();
-  const [itemsRes, verRes] = await Promise.all([
+  const [itemsRes, verRes, sprintRes] = await Promise.all([
     supabase.from("v_plan_item_status").select("*").eq("batch_plan_id", plan.id).order("planned_date").order("seq"),
     plan.published_version > 0
       ? supabase
@@ -84,7 +106,23 @@ export default async function BatchPlanPage({ params, searchParams }: { params: 
           .eq("version", plan.published_version)
           .maybeSingle()
       : Promise.resolve({ data: null }),
+    supabase.from("projects").select("code, project_tasks(sprint, status)").eq("batch_id", batch.id).eq("kind", "internship").is("archived_at", null),
   ]);
+  const sprintProjects = (sprintRes.data ?? []) as { code: string; project_tasks: { sprint: number | null; status: string }[] }[];
+  const sprints: SprintStats = new Map();
+  for (const p of sprintProjects) {
+    for (const t of p.project_tasks ?? []) {
+      if (t.sprint == null) continue;
+      const cur = sprints.get(t.sprint) ?? {
+        total: 0,
+        done: 0,
+        href: sprintProjects.length === 1 ? openProjectHref(p.code) : batchPath(batch.code, "projects"),
+      };
+      cur.total += 1;
+      if (t.status === "done") cur.done += 1;
+      sprints.set(t.sprint, cur);
+    }
+  }
   const items = (itemsRes.data ?? []) as PlanItemStatusRow[];
   const live = verRes.data as Pick<BatchPlanVersion, "version" | "published_at" | "change_note"> | null;
   const weeks = groupByWeek(items, (i) => i.planned_date);
@@ -109,6 +147,7 @@ export default async function BatchPlanPage({ params, searchParams }: { params: 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:gap-5">
         {/* ---------- plan ---------- */}
         <div className="flex min-w-0 flex-col gap-3.5">
+          <LibrarySource batchId={batch.id} planId={plan.id} coursePlan={batch.course_plans} />
           <div className="flex items-center justify-between gap-3">
             <KindLegend className="min-w-0" />
             <IconLink href={`${planHref}?item=new`} scroll={false} label="Add plan item" outline>
@@ -119,25 +158,27 @@ export default async function BatchPlanPage({ params, searchParams }: { params: 
             weeks.map((w) => (
               <WeekCard key={w.week} week={w.week} range={w.range}>
                 {w.items.map((it) => (
-                  <Link
-                    key={it.id}
-                    href={`${planHref}?item=${it.id}`}
-                    scroll={false}
-                    aria-current={itemParam === it.id ? "true" : undefined}
-                    className={cn(
-                      PLAN_ROW,
-                      "text-fg no-underline transition-colors last:rounded-b-xl hover:bg-hover focus-visible:outline-offset-[-2px]",
-                      it.id === nextId && "bg-accent-soft hover:bg-accent-soft",
-                    )}
-                  >
-                    <PlanDate date={it.planned_date} />
-                    <PlanTitle kind={it.kind} title={it.title}>
-                      {it.id === nextId ? <span className="sr-only">(next item)</span> : null}
-                    </PlanTitle>
-                    <span className="flex items-center justify-self-end">
-                      <StatusEnd it={it} />
-                    </span>
-                  </Link>
+                  <React.Fragment key={it.id}>
+                    <Link
+                      href={`${planHref}?item=${it.id}`}
+                      scroll={false}
+                      aria-current={itemParam === it.id ? "true" : undefined}
+                      className={cn(
+                        PLAN_ROW,
+                        "text-fg no-underline transition-colors last:rounded-b-xl hover:bg-hover focus-visible:outline-offset-[-2px]",
+                        it.id === nextId && "bg-accent-soft hover:bg-accent-soft",
+                      )}
+                    >
+                      <PlanDate date={it.planned_date} />
+                      <PlanTitle kind={it.kind} title={it.title}>
+                        {it.id === nextId ? <span className="sr-only">(next item)</span> : null}
+                      </PlanTitle>
+                      <span className="flex items-center justify-self-end">
+                        <StatusEnd it={it} />
+                      </span>
+                    </Link>
+                    {it.kind === "milestone" ? <SprintLink title={it.title} stats={sprints} /> : null}
+                  </React.Fragment>
                 ))}
               </WeekCard>
             ))

@@ -7,7 +7,6 @@ import { ActionForm, FieldError, SubmitButton } from "@/components/toast";
 import { createClient } from "@/lib/supabase/server";
 import { cn, inr } from "@/lib/utils";
 import { updateCoursePlan } from "@/server/actions/settings";
-import { TemplateDrawer } from "./_plan-template/template-drawer";
 
 type PlanRow = {
   id: string;
@@ -18,8 +17,11 @@ type PlanRow = {
 };
 
 const CLOSE = "/admin/settings?sec=plans";
+/** Plan items live in the Plan library (docs/22 §10): one editor, linked from here. */
+const itemsHref = (id: string) => `/admin/plans?tpl=${id}`;
 
-export async function PlansSection({ open, tpl, ti }: { open?: string; tpl?: string; ti?: string }) {
+/** Fees only. `tpl`/`ti` are accepted for old links and ignored (items moved to Plans). */
+export async function PlansSection({ open }: { open?: string; tpl?: string; ti?: string }) {
   const supabase = await createClient();
   const [{ data }, { data: tplData }] = await Promise.all([
     supabase.from("course_plans").select("id, duration_days, fee_inr, active, courses(code, name)"),
@@ -39,25 +41,33 @@ export async function PlansSection({ open, tpl, ti }: { open?: string; tpl?: str
     return n === undefined ? "No template" : `${n} ${n === 1 ? "item" : "items"}`;
   };
   const sel = open ? plans.find((p) => p.id === open) : undefined;
-  const tplPlan = tpl && !sel ? plans.find((p) => p.id === tpl) : undefined;
 
   return (
     <>
       <Card>
-        <CardHeader title="Course plans and fees" info="The fee here is the default when a paid student is assigned. Changing it does not change fees already agreed." />
+        <CardHeader
+          title="Course plans and fees"
+          info="The fee here is the default when a paid student is assigned. Changing it does not change fees already agreed."
+          actions={
+            <ButtonLink href="/admin/plans" size="sm">
+              <CalendarDays aria-hidden />
+              Edit plans
+            </ButtonLink>
+          }
+        />
         <List
           cols="minmax(0,2fr) 90px 110px 90px 110px 36px"
-          head={[["Course"], ["Length", "wide"], ["Template", "wide"], ["Status", "wide"], ["Fee", "wide-right"], ["", "wide"]]}
+          head={[["Course"], ["Length", "wide"], ["Items", "wide"], ["Status", "wide"], ["Fee", "wide-right"], ["", "wide"]]}
           empty="No course plans yet. Run the seed once on this database."
         >
           {plans.map((p, i) => (
-            // The row is a stretched link to the fee panel; "Plan template" is a separate link (links cannot nest).
+            // The row is a stretched link to the fee panel; "Plan items" is a separate link (links cannot nest).
             <div
               key={p.id}
               style={{ ["--i" as string]: Math.min(i, 10) }}
               className={cn(
                 "qf-list-row qf-row relative min-h-[52px] border-b border-line py-2 transition-colors last:border-b-0 hover:bg-hover",
-                (p.id === open || p.id === tpl) && "bg-accent-soft",
+                p.id === open && "bg-accent-soft",
               )}
             >
               <MainCell
@@ -74,12 +84,12 @@ export async function PlansSection({ open, tpl, ti }: { open?: string; tpl?: str
               <Wide>{p.active ? <Pill tone="ok">Active</Pill> : <Pill>Inactive</Pill>}</Wide>
               <End>
                 <span className="text-sm font-semibold tabular-nums">{inr(p.fee_inr)}</span>
-                <IconLink href={`${CLOSE}&tpl=${p.id}`} scroll={false} label="Plan template" className="relative z-[1] md:hidden">
+                <IconLink href={itemsHref(p.id)} label="Plan items, in Plans" className="relative z-[1] md:hidden">
                   <CalendarDays aria-hidden />
                 </IconLink>
               </End>
               <span className="qf-wide justify-self-end">
-                <IconLink href={`${CLOSE}&tpl=${p.id}`} scroll={false} label="Plan template" className="relative z-[1]">
+                <IconLink href={itemsHref(p.id)} label="Plan items, in Plans" className="relative z-[1]">
                   <CalendarDays aria-hidden />
                 </IconLink>
               </span>
@@ -112,21 +122,13 @@ export async function PlansSection({ open, tpl, ti }: { open?: string; tpl?: str
             <Checkbox name="active" defaultChecked={sel.active} label="Active. Shown when a student is assigned to a batch." />
           </ActionForm>
           <Notice tone="info" icon={<Info aria-hidden />}>
-            New batches get their week-by-week plan from the{" "}
-            <Link href={`${CLOSE}&tpl=${sel.id}`} scroll={false} className="font-semibold text-accent-ink">
-              plan template
+            Items, use and the share link are edited in{" "}
+            <Link href={`/admin/plans?open=${sel.id}`} className="font-semibold text-accent-ink">
+              Plans
             </Link>{" "}
             ({itemsText(sel.id).toLowerCase()}).
           </Notice>
         </Drawer>
-      ) : null}
-
-      {tplPlan ? (
-        <TemplateDrawer
-          coursePlan={{ id: tplPlan.id, duration_days: tplPlan.duration_days, name: tplPlan.courses?.name ?? "Course plan" }}
-          ti={ti}
-          closeHref={CLOSE}
-        />
       ) : null}
     </>
   );

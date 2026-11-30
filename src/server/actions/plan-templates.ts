@@ -12,7 +12,11 @@ import { done, fail, fromDb, fromZod, type ActionResult } from "@/server/result"
 import { formToObject, uuid } from "@/lib/validators";
 import { itemContentSchema, wholeNumber } from "@/lib/plan";
 
-const PATH = "/admin/settings";
+/** Templates are edited in the Plan library (docs/22 §10); the public /p/<token> page reads them. */
+function refresh() {
+  revalidatePath("/admin/plans");
+  revalidatePath("/p/[token]", "page");
+}
 
 const tplItemSchema = itemContentSchema.extend({
   week: wholeNumber("Week", 20),
@@ -91,7 +95,7 @@ export async function addTemplateItem(_prev: ActionResult, fd: FormData): Promis
 
   const { error } = await supabase.from("plan_template_items").insert({ template_id: templateId, seq, ...itemRow(parsed.data) });
   if (error) return fromDb(error);
-  revalidatePath(PATH);
+  refresh();
   return done(created ? "Template created with its first item" : "Item added to the template");
 }
 
@@ -118,7 +122,7 @@ export async function updateTemplateItem(_prev: ActionResult, fd: FormData): Pro
   const { data, error } = await supabase.from("plan_template_items").update(itemRow(parsed.data)).eq("id", raw.id).select("id");
   if (error) return fromDb(error);
   if (!data?.length) return fail("You don’t have permission to do this.");
-  revalidatePath(PATH);
+  refresh();
   return done("Template item saved");
 }
 
@@ -130,6 +134,6 @@ export async function deleteTemplateItem(_prev: ActionResult, fd: FormData): Pro
   if (error) return fromDb(error);
   // RLS: deleting template items is owner-only today (admin rw pattern), so a plain admin gets 0 rows.
   if (!data?.length) return fail("Only an owner can delete template items.");
-  revalidatePath(PATH);
+  refresh();
   return done("Item deleted from the template");
 }

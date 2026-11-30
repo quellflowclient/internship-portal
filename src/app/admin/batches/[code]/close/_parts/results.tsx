@@ -11,6 +11,8 @@ export interface ResultRow {
   student: { id: string; code: string; full_name: string } | null;
   attendance: number | null;
   tasks: number | null;
+  /** Daily reports sent, % of class days (docs/22 §4). */
+  eod?: number | null;
   eligible: boolean;
   certificate: { id: string; number: string | null; status: string } | null;
 }
@@ -32,7 +34,7 @@ export function ResultsCard({
     <Card>
       <CardHeader
         title="Results and certificates"
-        info="Mark each student completed with a result, or not completed with a note. A certificate needs a completed enrolment over the attendance and task minimums; an owner can issue early or override with a reason from Documents."
+        info="Mark each student completed with a result, or not completed with a note. A certificate needs a completed enrolment over the attendance, task and daily report minimums; an owner can issue early or override with a reason from Documents."
       />
       {rows.length ? (
         <ul>
@@ -58,6 +60,7 @@ export function ResultsCard({
                   <small className="block text-xs break-words text-fg-3">
                     {s?.code}
                     {`, attendance ${r.attendance === null ? "not marked" : `${r.attendance}%`}`}
+                    {`, daily reports ${r.eod == null ? "none due" : `${r.eod}%`}`}
                     {`, tasks ${r.tasks === null ? "none" : `${r.tasks}%`}`}
                     {r.result_note ? (notDone ? `, note: ${r.result_note}` : `, result: ${r.result_note}`) : ""}
                   </small>

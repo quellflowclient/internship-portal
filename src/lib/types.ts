@@ -178,6 +178,17 @@ export interface EnrollmentStats {
   tasks_pct: number | null;
   quiz_avg: number | null;
   eligible: boolean;
+  // EOD reports and plan alignment (docs/22 §4)
+  eod_due: number;
+  eod_submitted: number;
+  eod_pct: number | null;
+  eod_streak: number;
+  items_ahead: number;
+  items_on_plan: number;
+  items_late: number;
+  items_extra: number;
+  items_behind: number;
+  avg_hours: number | null;
 }
 
 export interface MoneyEntry {
@@ -249,6 +260,7 @@ export interface OrgSettings {
   local_files_root: string;
   min_attendance_pct: number;
   min_task_pct: number;
+  min_eod_pct: number;
   holidays: string[];
   stipend_pay_by_day: number;
   timezone: string;
@@ -322,11 +334,34 @@ export interface TrackEntry {
   title: string;
   link: string | null;
   note: string | null;
+  instructions: string | null;
+  published_at: string | null;
   deleted_at: string | null;
   created_at: string;
   updated_at: string;
   created_by: string | null;
 }
+
+/** public.daily_reports (docs/22 §3) */
+export interface DailyReportLink {
+  label: string;
+  url: string;
+}
+export interface DailyReport {
+  id: string;
+  enrollment_id: string;
+  report_date: string;
+  summary: string;
+  hours: number | null;
+  blockers: string | null;
+  links: DailyReportLink[];
+  submitted_at: string;
+  updated_at: string;
+  reviewed_at: string | null;
+  reviewed_by: string | null;
+  feedback: string | null;
+}
+export type ReportProgress = "done" | "partial";
 
 export interface PlanTemplateItem {
   id: string;

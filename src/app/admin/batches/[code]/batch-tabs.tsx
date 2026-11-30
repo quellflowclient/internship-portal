@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 const TABS = [
   { tab: "", label: "Overview" },
   { tab: "plan", label: "Plan" },
-  { tab: "track", label: "Live track" },
+  { tab: "track", label: "Daily" },
   { tab: "students", label: "Students" },
   { tab: "projects", label: "Projects" },
   { tab: "close", label: "Close batch" },

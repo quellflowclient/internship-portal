@@ -3,16 +3,20 @@
 /** Student app tabs: a top nav from tablet up, a fixed bottom tab bar on phones (docs/18 §6, preview "bottomnav"). */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, FileText, House, UserRound, type LucideIcon } from "lucide-react";
+import { CalendarDays, FileText, FolderKanban, House, UserRound, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Tab = { href: string; label: string; short: string; icon: LucideIcon };
 const TABS: Tab[] = [
   { href: "/student", label: "Home", short: "Home", icon: House },
   { href: "/student/plan", label: "My plan", short: "Plan", icon: CalendarDays },
+  { href: "/student/projects", label: "Project", short: "Project", icon: FolderKanban },
   { href: "/student/documents", label: "Documents", short: "Docs", icon: FileText },
   { href: "/student/profile", label: "Profile", short: "Profile", icon: UserRound },
 ];
+
+/** The Project tab shows only when the student is on at least one project (docs/22 §5). */
+const tabsFor = (hasProject?: boolean) => TABS.filter((t) => hasProject || t.href !== "/student/projects");
 
 function useActive() {
   const pathname = usePathname();
@@ -20,11 +24,11 @@ function useActive() {
 }
 
 /** `toSign` puts a dot on Documents while something waits for the student's signature. */
-export function TopNav({ toSign }: { toSign: number }) {
+export function TopNav({ toSign, hasProject }: { toSign: number; hasProject?: boolean }) {
   const isActive = useActive();
   return (
     <nav aria-label="Main" className="hidden items-center gap-0.5 md:flex">
-      {TABS.map(({ href, label, icon: Icon }) => {
+      {tabsFor(hasProject).map(({ href, label, icon: Icon }) => {
         const active = isActive(href);
         return (
           <Link
@@ -51,14 +55,16 @@ export function TopNav({ toSign }: { toSign: number }) {
   );
 }
 
-export function BottomTabs({ toSign }: { toSign: number }) {
+export function BottomTabs({ toSign, hasProject }: { toSign: number; hasProject?: boolean }) {
   const isActive = useActive();
+  const tabs = tabsFor(hasProject);
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-line bg-surface px-1 pt-1 pb-[calc(4px+env(safe-area-inset-bottom,0px))] md:hidden print:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 grid border-t border-line bg-surface px-1 pt-1 pb-[calc(4px+env(safe-area-inset-bottom,0px))] md:hidden print:hidden"
+      style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
     >
-      {TABS.map(({ href, short, icon: Icon }) => {
+      {tabs.map(({ href, short, icon: Icon }) => {
         const active = isActive(href);
         return (
           <Link

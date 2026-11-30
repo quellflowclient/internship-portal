@@ -1,8 +1,9 @@
-/** Row shapes and small helpers for the Live track tab (untyped Supabase client → cast here). */
+/** Row shapes and small helpers for the Daily tab (untyped Supabase client → cast here). */
 import { formatDay } from "@/lib/utils";
 import type { PlanItemStatusRow, PlanKind, Tone, TrackEntry, WorkMark } from "@/lib/types";
 
-export type EntryRow = Pick<TrackEntry, "id" | "plan_item_id" | "held_on" | "kind" | "title">;
+export type EntryRow = Pick<TrackEntry, "id" | "plan_item_id" | "held_on" | "kind" | "title" | "published_at">;
+export type DayEntry = EntryRow & Pick<TrackEntry, "instructions" | "link">;
 export type ItemStatus = Pick<PlanItemStatusRow, "id" | "planned_date" | "kind" | "title" | "status" | "delay_days" | "delivered_on">;
 
 export interface RosterEnrolment {
@@ -34,6 +35,10 @@ export interface SessionInitial {
   link: string;
   note: string;
   max_score: string;
+  instructions: string;
+  published: boolean;
+  /** Attendance / results section open (optional, live sessions only – docs/22 D4). */
+  marks: boolean;
 }
 
 /** "Thu 10 Dec: Error handling and retries" */
@@ -44,7 +49,7 @@ const calendarDays = (from: string, to: string) => Math.round((Date.parse(to) - 
 
 /** Plan link pill for a track entry. */
 export function planLink(e: EntryRow, item: ItemStatus | undefined): { label: string; tone: Tone } {
-  if (!e.plan_item_id) return { label: "Unplanned", tone: "vio" };
+  if (!e.plan_item_id) return { label: "Extra", tone: "vio" };
   if (!item || e.held_on <= item.planned_date) return { label: "From plan", tone: "ok" };
   const n = item.delivered_on === e.held_on && item.delay_days != null ? item.delay_days : calendarDays(item.planned_date, e.held_on);
   if (n <= 0) return { label: "From plan", tone: "ok" };

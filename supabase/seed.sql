@@ -21,7 +21,8 @@ insert into public.numbering_schemes (kind, pattern) values
   ('doc:lor',                 'QF-LOR-{AY}-{TRACK}-{SEQ:4}'),
   ('doc:project_certificate', 'QF-PRC-{AY}-{TRACK}-{SEQ:4}'),
   ('project:client',          'PRJ-CL-{SEQ:4}'),
-  ('project:college',         'PRJ-CO-{SEQ:4}'),
+  ('project:ready_made',      'PRJ-RM-{SEQ:4}'),
+  ('project:internship',      'PRJ-IS-{SEQ:4}'),
   ('project:internal',        'PRJ-IN-{SEQ:4}')
 on conflict (kind) do nothing;
 

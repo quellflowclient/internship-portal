@@ -6,12 +6,13 @@ import { Avatar, Crumbs, IconAnchor, Meta, Notice, PageHeader, Pill } from "@/co
 import { createClient } from "@/lib/supabase/server";
 import { DISPLAY_STATUS, TYPE } from "@/lib/labels";
 import { formatPhone } from "@/lib/phone";
-import { hrefWith, sp, type SearchParams } from "@/lib/url";
+import { hrefWith, paging, sp, type SearchParams } from "@/lib/url";
 import type { EnrollmentStats, StudentListRow } from "@/lib/types";
 import { restoreStudent } from "@/server/actions/students";
 import { studentFolder, yearFolder } from "@/lib/files";
 import { STUDENTS_PATH, studentHref, type FeeBalance } from "../_parts/shared";
 import { DocumentsCard, EnrolmentCard, FilesCard, PaymentsCard, ProfileCard, TimelineCard } from "./_parts/cards";
+import { EodCard, type EodRow } from "./_parts/eod-card";
 import { ArchivePanel, AssignPanel, ChangePanel, EditPanel, RemovePanel, TransferPanel } from "./_parts/panels";
 import {
   OPEN_STATUSES,
@@ -86,7 +87,7 @@ export default async function Student360({
       .limit(5),
     supabase.from("v_document_list").select("id, type, number, display_status").eq("student_id", s.id).order("issued_at", { ascending: false, nullsFirst: true }),
     s.lead_id ? activityQuery.or(`student_id.eq.${s.id},lead_id.eq.${s.lead_id}`) : activityQuery.eq("student_id", s.id),
-    supabase.from("org_settings").select("local_files_root, min_attendance_pct, min_task_pct").eq("id", 1).maybeSingle(),
+    supabase.from("org_settings").select("local_files_root, min_attendance_pct, min_task_pct, min_eod_pct").eq("id", 1).maybeSingle(),
     supabase.rpc("academic_year_label", { p_at: s.created_at }),
   ]);
 
@@ -97,9 +98,21 @@ export default async function Student360({
   const statsAll = (statsRes.data ?? []) as EnrollmentStats[];
   const stats = current ? statsAll.find((x) => x.enrollment_id === current.id) ?? null : null;
   const fb = fbRes.data as FeeBalance | null;
-  const settings = settingsRes.data as { local_files_root: string; min_attendance_pct: number; min_task_pct: number } | null;
+  const settings = settingsRes.data as { local_files_root: string; min_attendance_pct: number; min_task_pct: number; min_eod_pct?: number } | null;
   const minAtt = settings?.min_attendance_pct ?? 75;
   const minTask = settings?.min_task_pct ?? 70;
+  const minEod = settings?.min_eod_pct ?? 70;
+
+  // Daily reports of the current enrolment (docs/22 §3), 10 per page.
+  const eodPage = paging(query);
+  const eodRes = current
+    ? await supabase
+        .from("daily_reports")
+        .select("id, report_date, submitted_at, hours, reviewed_at, feedback", { count: "exact" })
+        .eq("enrollment_id", current.id)
+        .order("report_date", { ascending: false })
+        .range(eodPage.from, eodPage.to)
+    : { data: [], count: 0 };
 
   // The enrolment a panel acts on (?e=…), defaulting to the current one; only open enrolments can change.
   const eParam = sp(query, "e");
@@ -218,9 +231,23 @@ export default async function Student360({
             assignedBy={creator ? creator.full_name || creator.email : null}
             minAtt={minAtt}
             minTask={minTask}
+            minEod={minEod}
             archived={archived}
             href={href}
           />
+          {current ? (
+            <EodCard
+              stats={stats}
+              minEod={minEod}
+              rows={(eodRes.data ?? []) as EodRow[]}
+              total={eodRes.count ?? 0}
+              page={eodPage.page}
+              show={eodPage.show}
+              path={base}
+              query={query}
+              batchCode={current.batch?.code ?? null}
+            />
+          ) : null}
           <TimelineCard items={(actRes.data ?? []) as ActivityRow[]} />
         </div>
         <div className="flex min-w-0 flex-col gap-4">

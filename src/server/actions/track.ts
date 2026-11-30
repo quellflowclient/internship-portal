@@ -50,6 +50,9 @@ const EntryFields = {
   title: z.string().trim().max(200, "Title is too long"),
   link: optionalUrl,
   note: optionalText(2000),
+  instructions: optionalText(5000),
+  /** "on" = visible to students (Daily, docs/22 §2); unticked = draft. */
+  published: z.string().optional(),
 };
 const NewEntry = z.object(EntryFields);
 const EditEntry = z.object({ ...EntryFields, id: uuid });
@@ -130,6 +133,7 @@ function refresh() {
   revalidatePath("/admin/batches/[code]", "layout");
   revalidatePath("/admin/students/[code]", "page");
   revalidatePath("/admin");
+  revalidatePath("/student", "layout");
 }
 
 const TITLE_MISSING = fail("Please fix the highlighted fields.", { title: "Title is required" });
@@ -162,6 +166,8 @@ export async function logSession(_prev: ActionResult, fd: FormData): Promise<Act
       title,
       link: v.link ?? null,
       note: v.note ?? null,
+      instructions: v.instructions ?? null,
+      published_at: v.published === "on" ? new Date().toISOString() : null,
     })
     .select("id")
     .single();
@@ -198,8 +204,8 @@ export async function updateSession(_prev: ActionResult, fd: FormData): Promise<
   if (!parsed.success) return fromZod(parsed.error);
   const v = parsed.data;
 
-  const { data: cur } = await supabase.from("track_entries").select("id, batch_id, deleted_at").eq("id", v.id).maybeSingle();
-  const entry = cur as { id: string; batch_id: string; deleted_at: string | null } | null;
+  const { data: cur } = await supabase.from("track_entries").select("id, batch_id, deleted_at, published_at").eq("id", v.id).maybeSingle();
+  const entry = cur as { id: string; batch_id: string; deleted_at: string | null; published_at: string | null } | null;
   if (!entry || entry.deleted_at) return fail("This record was deleted. Nothing to save.");
 
   const title = await resolveTitle(supabase, v.title, v.plan_item_id);
@@ -219,6 +225,8 @@ export async function updateSession(_prev: ActionResult, fd: FormData): Promise<
       title,
       link: v.link ?? null,
       note: v.note ?? null,
+      instructions: v.instructions ?? null,
+      published_at: v.published === "on" ? (entry.published_at ?? new Date().toISOString()) : null,
     })
     .eq("id", v.id);
   if (error) return fromDb(error);

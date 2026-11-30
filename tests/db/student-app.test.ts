@@ -56,7 +56,7 @@ beforeAll(async () => {
     [id.running]);
   expect(await val(u.owner, "select public.publish_plan($1, 'First version')", [id.running])).toBe(1);
   id.track1 = await val<string>(u.owner,
-    "insert into public.track_entries (batch_id, plan_item_id, held_on, kind, title) values ($1, $2, $3, 'session', 'Kick-off') returning id",
+    "insert into public.track_entries (batch_id, plan_item_id, held_on, kind, title, published_at) values ($1, $2, $3, 'session', 'Kick-off', now()) returning id",
     [id.running, items[0].id, items[0].planned_date]);
   await as(u.owner, "insert into public.attendance (track_entry_id, enrollment_id, mark) values ($1, $2, 'present'), ($1, $3, 'absent')",
     [id.track1, id.eA, id.eB]);

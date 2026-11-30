@@ -43,7 +43,7 @@ const no = (message: string, field?: string): { ok: false; result: ActionResult 
 /** Plain-words version of the issuing rules (docs/20 §4, §5). Returns null when the document may be issued. */
 export async function checkRules(ctx: IssueCtx, f: DraftFields): Promise<{ ok: false; result: ActionResult } | null> {
   if (needsEnrolment(f.type) && !f.enrollmentId) return no("Pick the enrolment", "enrollment_id");
-  if (PROJECT_REQUIRED.includes(f.type) && !f.projectId) return no("Pick the college project", "project_id");
+  if (PROJECT_REQUIRED.includes(f.type) && !f.projectId) return no("Pick a project the student built", "project_id");
   if (BODY_TYPES.includes(f.type) && !f.body) return no("Type the text of the document", "body");
 
   if (STANDALONE_DOC_TYPES.includes(f.type)) {

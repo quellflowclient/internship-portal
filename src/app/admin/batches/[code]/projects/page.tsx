@@ -15,7 +15,11 @@ type Row = {
   status: ProjectStatus;
   github_url: string | null;
   members: number;
-  member_names: string | null;
+  builder_names: string | null;
+  user_terms: string | null;
+  tasks_total: number;
+  tasks_done: number;
+  sprints: number | null;
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }) {
@@ -34,7 +38,7 @@ export default async function BatchProjects({ params, searchParams }: { params: 
 
   const res = await supabase
     .from("v_project_list")
-    .select("id, code, name, kind, status, github_url, members, member_names", { count: "exact" })
+    .select("id, code, name, kind, status, github_url, members, builder_names, user_terms, tasks_total, tasks_done, sprints", { count: "exact" })
     .eq("batch_id", b.id)
     .is("archived_at", null)
     .order("created_at", { ascending: false })
@@ -46,13 +50,15 @@ export default async function BatchProjects({ params, searchParams }: { params: 
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-2.5 md:flex-row md:items-center">
         <div className="min-w-0 flex-1">
-          <Notice icon={<Info aria-hidden />}>Projects are created and edited in Projects. Open one to change members, tasks or status.</Notice>
+          <Notice icon={<Info aria-hidden />}>
+            Projects are created and edited in Projects. The batch’s internship project holds the sprint tasks; open one to change members, tasks or status.
+          </Notice>
         </div>
         <ButtonLink href={listHref} className="shrink-0">
           <FolderKanban aria-hidden />
           Open in Projects
         </ButtonLink>
-        <ButtonLink href={`${listHref}&new=1`} className="shrink-0">
+        <ButtonLink href={`${listHref}&new=1&kind=internship`} className="shrink-0">
           <Plus aria-hidden />
           New project
         </ButtonLink>
@@ -73,7 +79,17 @@ export default async function BatchProjects({ params, searchParams }: { params: 
                   </span>
                 }
                 title={p.name}
-                sub={[p.code, p.member_names || "No members yet"].join(", ")}
+                sub={[
+                  p.code,
+                  p.builder_names ? `built by ${p.builder_names}` : null,
+                  p.user_terms ? `used by ${p.user_terms}` : null,
+                  p.members ? null : "No members yet",
+                  p.tasks_total
+                    ? `${p.tasks_done} of ${p.tasks_total} tasks${p.sprints ? ` in ${p.sprints} ${p.sprints === 1 ? "sprint" : "sprints"}` : ""}`
+                    : null,
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
                 narrow={`${KIND[p.kind].label}, ${STATUS[p.status].label}`}
               />
               <Wide>

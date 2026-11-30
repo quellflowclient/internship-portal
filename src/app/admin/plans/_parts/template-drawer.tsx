@@ -28,9 +28,15 @@ function WeekDayFields({ week, day, maxDay }: { week: number; day: number; maxDa
   );
 }
 
-/** ?sec=plans&tpl=<course plan id>[&ti=<item id>|new] – the course plan's active template. */
+/** Adds `key=value` to a link that may or may not have a query string yet. */
+const withParam = (href: string, key: string, value: string) => `${href}${href.includes("?") ? "&" : "?"}${key}=${encodeURIComponent(value)}`;
+
+/**
+ * Plans → ?tpl=<course plan id>[&ti=<item id>|new] – the course plan's active template (the library plan's items).
+ * `closeHref` is the list with its filters; the footer goes back to the plan panel (?open=<id>).
+ */
 export async function TemplateDrawer({ coursePlan, ti, closeHref }: { coursePlan: CoursePlan; ti?: string; closeHref: string }) {
-  const listHref = `${closeHref}&tpl=${coursePlan.id}`;
+  const listHref = withParam(closeHref, "tpl", coursePlan.id);
   const supabase = await createClient();
   const { data: tpl } = await supabase
     .from("plan_templates")
@@ -130,11 +136,11 @@ export async function TemplateDrawer({ coursePlan, ti, closeHref }: { coursePlan
       sub={sub}
       footer={
         <>
-          <ButtonLink href={`${closeHref}&open=${coursePlan.id}`} scroll={false} variant="ghost">
-            Fee and status
+          <ButtonLink href={withParam(closeHref, "open", coursePlan.id)} scroll={false} variant="ghost">
+            Plan settings
           </ButtonLink>
           <span className="flex-1 max-md:hidden" />
-          <ButtonLink href={`${listHref}&ti=new`} scroll={false} variant="primary">
+          <ButtonLink href={withParam(listHref, "ti", "new")} scroll={false} variant="primary">
             <Plus aria-hidden />
             Add item
           </ButtonLink>
@@ -142,7 +148,7 @@ export async function TemplateDrawer({ coursePlan, ti, closeHref }: { coursePlan
       }
     >
       <Notice tone="info" icon={<Info aria-hidden />}>
-        Used when a new batch is created. Running batches keep their own copy.
+        Used when a new batch is created and on the public plan page. Batches keep their own copy, so edits here never change a batch.
       </Notice>
       {items.length ? (
         <div className="overflow-hidden rounded-xl border border-line">
@@ -154,7 +160,7 @@ export async function TemplateDrawer({ coursePlan, ti, closeHref }: { coursePlan
                 {list.map((it) => (
                   <Link
                     key={it.id}
-                    href={`${listHref}&ti=${it.id}`}
+                    href={withParam(listHref, "ti", it.id)}
                     scroll={false}
                     className="grid min-h-12 grid-cols-[56px_minmax(0,1fr)] items-center gap-3 border-b border-line px-4 py-2.5 text-sm text-fg no-underline last:border-b-0 hover:bg-hover focus-visible:outline-offset-[-2px]"
                   >

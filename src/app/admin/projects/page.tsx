@@ -9,18 +9,7 @@ import { safeSearch } from "@/lib/search";
 import { paging, sp, type SearchParams } from "@/lib/url";
 import { cn, formatDate, todayIST } from "@/lib/utils";
 import { NewProjectPanel, ProjectPanel } from "./_parts/panels";
-import {
-  KIND,
-  KINDS,
-  PROJECTS_PATH,
-  STATUS,
-  STATUSES,
-  projectFilterHref,
-  projectHref,
-  shortUrl,
-  type ProjectKind,
-  type ProjectStatus,
-} from "./_parts/shared";
+import { KIND, KINDS, PROJECTS_PATH, STATUS, STATUSES, projectFilterHref, projectHref, shortUrl, type ProjectKind, type ProjectStatus } from "./_parts/shared";
 
 export const metadata: Metadata = { title: "Projects" };
 
@@ -33,6 +22,9 @@ type Row = {
   batch_code: string | null;
   github_url: string | null;
   due_on: string | null;
+  built_by: string | null;
+  builder_names: string | null;
+  user_terms: string | null;
   members: number;
   tasks_total: number;
   tasks_done: number;
@@ -40,7 +32,13 @@ type Row = {
 };
 
 const OPEN: ProjectStatus[] = ["planned", "active", "on_hold"];
-const COLS = "minmax(0,2fr) 90px minmax(0,1.3fr) 110px 120px 20px";
+const COLS = "minmax(0,1.7fr) 100px minmax(0,1.2fr) minmax(0,1.6fr) 120px 20px";
+
+/** "Who built it, who used it in which term" in one short line. */
+function people(p: Row) {
+  const built = [p.built_by, p.builder_names].filter(Boolean).join(", ");
+  return [built ? `Built by ${built}` : null, p.user_terms ? `Used by ${p.user_terms}` : null].filter(Boolean).join(". ");
+}
 
 function addDays(iso: string, n: number) {
   const d = new Date(`${iso}T00:00:00Z`);
@@ -55,7 +53,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
   const kind = KINDS.includes(kindRaw as ProjectKind) ? (kindRaw as ProjectKind) : undefined;
   const statusRaw = sp(params, "status");
   const status = statusRaw === "archived" || statusRaw === "due" || STATUSES.includes(statusRaw as ProjectStatus) ? statusRaw : undefined;
-  const report = sp(params, "report") === "pending";
+  const inUse = sp(params, "use") === "1";
   const batch = sp(params, "batch");
   const q = safeSearch(sp(params, "q"));
   const open = sp(params, "open");
@@ -66,7 +64,12 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
 
   let query = supabase
     .from("v_project_list")
-    .select("id, code, name, kind, status, batch_code, github_url, due_on, members, tasks_total, tasks_done, archived_at", { count: "exact" });
+    .select(
+      "id, code, name, kind, status, batch_code, github_url, due_on, built_by, builder_names, user_terms, members, tasks_total, tasks_done, archived_at",
+      {
+        count: "exact",
+      },
+    );
   if (kind) query = query.eq("kind", kind);
   if (status === "archived") query = query.not("archived_at", "is", null);
   else {
@@ -74,22 +77,23 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
     if (status === "due") query = query.in("status", OPEN).gte("due_on", today).lte("due_on", in7);
     else if (status) query = query.eq("status", status);
   }
-  if (report) query = query.eq("report_pending", true);
+  if (inUse) query = query.eq("kind", "ready_made").gt("in_use", 0);
   if (batch === "none") query = query.is("batch_id", null);
   else if (batch) query = query.eq("batch_code", batch);
-  if (q) query = query.or(["name", "code", "college_name", "member_names"].map((c) => `${c}.ilike."%${q}%"`).join(","));
+  if (q) query = query.or(["name", "code", "colleges", "member_names", "built_by"].map((c) => `${c}.ilike."%${q}%"`).join(","));
 
   const head = { count: "exact" as const, head: true };
   const live = () => supabase.from("v_project_list").select("id", head).is("archived_at", null);
-  const [list, activeRes, dueRes, reportRes, archivedRes, allRes, clientRes, collegeRes, internalRes, batchesRes] = await Promise.all([
+  const [list, activeRes, dueRes, inUseRes, archivedRes, allRes, readyRes, internRes, clientRes, internalRes, batchesRes] = await Promise.all([
     query.order("created_at", { ascending: false }).order("code", { ascending: false }).range(pg.from, pg.to),
     live().eq("status", "active"),
     live().in("status", OPEN).gte("due_on", today).lte("due_on", in7),
-    live().eq("report_pending", true),
+    live().eq("kind", "ready_made").gt("in_use", 0),
     supabase.from("projects").select("id", head).not("archived_at", "is", null),
     live(),
+    live().eq("kind", "ready_made"),
+    live().eq("kind", "internship"),
     live().eq("kind", "client"),
-    live().eq("kind", "college"),
     live().eq("kind", "internal"),
     supabase.from("batches").select("code").in("status", ["planned", "running", "completed"]).order("start_date", { ascending: false }).limit(50),
   ]);
@@ -97,21 +101,22 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
   const total = list.count ?? 0;
   const counts: Record<"all" | ProjectKind, number> = {
     all: allRes.count ?? 0,
+    ready_made: readyRes.count ?? 0,
+    internship: internRes.count ?? 0,
     client: clientRes.count ?? 0,
-    college: collegeRes.count ?? 0,
     internal: internalRes.count ?? 0,
   };
   const batchCodes = ((batchesRes.data ?? []) as { code: string }[]).map((b) => b.code);
-  const filtered = !!(kind || status || report || batch || q);
+  const filtered = !!(kind || status || inUse || batch || q);
   const due = dueRes.count ?? 0;
-  const reports = reportRes.count ?? 0;
+  const inUseCount = inUseRes.count ?? 0;
 
   return (
     <div className="flex flex-col gap-4 md:gap-5">
       <PageHeader
         title="Projects"
-        info="Client projects need an NDA and a private repo. College projects are for the student’s own college submission and get a project certificate. Projects are created and edited only here."
-        description="Client, college and internal projects in one list"
+        info="Ready-made: built by our team, students use it (no tasks, no certificate). Internship: built by a batch in sprints. Client: needs an NDA and a private repo. Projects are created and edited only here."
+        description="Which project, its repo, who built it and who used it in which term"
         actions={
           <ButtonLink variant="primary" href={projectHref(params, { new: 1 })} scroll={false}>
             <Plus aria-hidden />
@@ -121,30 +126,41 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
       />
 
       <KpiGrid>
-        <Kpi label="Active" value={activeRes.count ?? 0} sub="projects in progress" href={projectFilterHref(params, { status: "active", report: null })} />
+        <Kpi label="Active" value={activeRes.count ?? 0} sub="projects in progress" href={projectFilterHref(params, { status: "active", use: null })} />
         <Kpi
           label="Due in 7 days"
           value={due}
           sub={due ? "due date or college submission" : "nothing due this week"}
           tone={due ? "warn" : undefined}
-          href={projectFilterHref(params, { status: "due", report: null })}
+          href={projectFilterHref(params, { status: "due", use: null })}
         />
         <Kpi
-          label="College reports pending"
-          value={reports}
-          sub="not submitted yet"
-          tone={reports ? "warn" : undefined}
-          href={projectFilterHref(params, { report: "pending", kind: null, status: null })}
+          label="Ready-made in use"
+          value={inUseCount}
+          sub="with students in a term"
+          href={projectFilterHref(params, {
+            use: "1",
+            kind: null,
+            status: null,
+          })}
         />
-        <Kpi label="Archived" value={archivedRes.count ?? 0} sub="can be restored" href={projectFilterHref(params, { status: "archived", report: null })} />
+        <Kpi label="Archived" value={archivedRes.count ?? 0} sub="can be restored" href={projectFilterHref(params, { status: "archived", use: null })} />
       </KpiGrid>
 
       <Toolbar>
         <Segmented
           label="Project kind"
           items={[
-            { href: projectFilterHref(params, { kind: null }), label: `All ${counts.all}`, active: !kind },
-            ...KINDS.map((k) => ({ href: projectFilterHref(params, { kind: k }), label: `${KIND[k].label} ${counts[k]}`, active: kind === k })),
+            {
+              href: projectFilterHref(params, { kind: null }),
+              label: `All ${counts.all}`,
+              active: !kind,
+            },
+            ...KINDS.map((k) => ({
+              href: projectFilterHref(params, { kind: k }),
+              label: `${KIND[k].label} ${counts[k]}`,
+              active: kind === k,
+            })),
           ]}
         />
         <FilterSelect
@@ -162,12 +178,12 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
           label="Batch"
           options={[{ value: "", label: "All batches" }, ...batchCodes.map((c) => ({ value: c, label: c })), { value: "none", label: "No batch" }]}
         />
-        <SearchBox placeholder="Search project, code, student or college" />
+        <SearchBox placeholder="Search project, code, student, college or team" />
       </Toolbar>
-      {report ? (
+      {inUse ? (
         <p className="-mt-1 text-sm text-fg-2">
-          College projects whose report is not submitted yet.{" "}
-          <Link href={projectFilterHref(params, { report: null })} scroll={false} className="font-semibold text-accent-ink">
+          Ready-made projects that students use in a term.{" "}
+          <Link href={projectFilterHref(params, { use: null })} scroll={false} className="font-semibold text-accent-ink">
             Show all
           </Link>
         </p>
@@ -176,7 +192,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
       <Card>
         <List
           cols={COLS}
-          head={[["Project"], ["Kind", "wide"], ["GitHub", "wide"], ["Due", "wide"], ["Status"], ["", "wide"]]}
+          head={[["Project"], ["Kind", "wide"], ["GitHub", "wide"], ["Built by, used by", "wide"], ["Status"], ["", "wide"]]}
           empty={
             filtered ? (
               "No projects match these filters."
@@ -190,6 +206,8 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
           {rows.map((p, i) => {
             const st = STATUS[p.status];
             const overdue = !!p.due_on && p.due_on < today && OPEN.includes(p.status) && !p.archived_at;
+            const who = people(p);
+            const due = p.due_on ? `due ${formatDate(p.due_on)}` : null;
             return (
               <ListRow key={p.id} href={projectHref(params, { open: p.code })} i={i} selected={open === p.code}>
                 <MainCell
@@ -199,8 +217,14 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
                     </span>
                   }
                   title={p.name}
-                  sub={[p.code, p.batch_code, `${p.members} ${p.members === 1 ? "member" : "members"}`].filter(Boolean).join(", ")}
-                  narrow={KIND[p.kind].label}
+                  sub={
+                    <>
+                      {[p.code, p.batch_code].filter(Boolean).join(", ")}
+                      {due ? <span className={cn(overdue && "font-semibold text-bad")}>{`, ${due}`}</span> : null}
+                      {p.tasks_total ? `, ${p.tasks_done} of ${p.tasks_total} tasks` : null}
+                    </>
+                  }
+                  narrow={[KIND[p.kind].label, p.github_url ? shortUrl(p.github_url) : null, who || null].filter(Boolean).join(", ")}
                 />
                 <Wide>
                   <Pill tone={KIND[p.kind].tone}>{KIND[p.kind].label}</Pill>
@@ -215,9 +239,12 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
                     "—"
                   )}
                 </Wide>
-                <Wide className={cn("text-fg-2", overdue && "font-semibold text-bad")}>
-                  {p.due_on ? formatDate(p.due_on) : "—"}
-                  {p.tasks_total ? <span className="block text-xs font-normal text-fg-3">{`${p.tasks_done} of ${p.tasks_total} tasks`}</span> : null}
+                <Wide className="text-fg-2">
+                  {who ? (
+                    <span className="line-clamp-2 text-xs whitespace-normal break-words">{who}</span>
+                  ) : (
+                    <span className="text-fg-3">{p.members ? `${p.members} members` : "—"}</span>
+                  )}
                 </Wide>
                 <End>
                   {p.archived_at ? (
