@@ -272,3 +272,14 @@ Read this first when starting a new session. It holds the context of the build c
   - reuses the last timesheet if the log is unchanged;
   - is signed by the batch coordinator's signatory, else the first active signatory. **Owner to confirm this signer rule.**
 - **Roadmap matching:** "seq N" is the N-th live item, sorted by date then seq. Removed items with Daily entries, timesheet ticks or a published version are soft-deleted. Library replace updates matched items in place, so batch links stay.
+
+## 13. §12 LIVE (1 Dec)
+
+- Migrations up to `20261201000003` are applied live; commit `e5487c5` is deployed.
+- **Live-checked:** batch Overview Rules card, Plan tab "Roadmap JSON: export or replace", "From AA 30 days, v1 · No changes from the library", timesheet .xlsx route (401 without login).
+- **Not click-tested:**
+  - punch flow as a student;
+  - roadmap replace apply;
+  - timesheet PDF (needs a signatory);
+  - Daily/EOD, Projects v2, programs assign, individual start, batch close end to end.
+- **Owner decision pending:** who signs student self-issued timesheets (now: the batch coordinator's signatory, else the first active one).
