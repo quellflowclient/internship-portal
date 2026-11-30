@@ -8,6 +8,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { STANDALONE_DOC_TYPES } from "@/lib/labels";
 import type { DocType, EnrollmentStatus, StudentType } from "@/lib/types";
 import { formatDate, todayIST } from "@/lib/utils";
+import { formatPhone } from "@/lib/phone";
+import { designKey } from "./html/designs";
+import { resolveFields } from "./html/fields";
 
 /** documents.data. Dates are ISO (YYYY-MM-DD); `text` is the template wording with every placeholder filled in. */
 export interface DocData {
@@ -32,6 +35,10 @@ export interface DocData {
   signatory_title?: string;
   /** Signature image (PNG data URL), frozen so a later signature change never alters an issued document. */
   signature?: string;
+  /** HTML design (docs/22 §12.5): the design file, the fields typed when issuing, and every printed value. */
+  design?: string;
+  inputs?: Record<string, string>;
+  fields?: Record<string, string>;
 }
 
 export interface SignatoryRow {
@@ -111,6 +118,8 @@ export interface SnapshotExtra {
   eventDates?: string | null;
   /** The signatory printed on the document (already resolved for the issuing admin). */
   signatory?: Pick<SignatoryRow, "name" | "title" | "title_on_docs" | "signature_data"> | null;
+  /** HTML design fields typed when issuing (already cleaned by cleanInputs). */
+  inputs?: Record<string, string> | null;
 }
 
 type EnrolmentRow = {
@@ -121,7 +130,11 @@ type EnrolmentRow = {
   start_date: string;
   end_date: string;
   result_note: string | null;
-  batch: { code: string; course_plans: { duration_days: number; courses: { code: string; name: string } | null } | null } | null;
+  batch: {
+    code: string;
+    coordinator: { full_name: string | null } | null;
+    course_plans: { duration_days: number; courses: { code: string; name: string } | null } | null;
+  } | null;
 };
 
 export type SnapshotResult =
@@ -139,15 +152,19 @@ export async function buildSnapshot(
   enrollmentId: string | null | undefined,
   extra: SnapshotExtra & { projectId?: string | null } = {},
 ): Promise<SnapshotResult> {
-  const [studentRes, tplRes, orgRes, enrolRes, projectRes, completedRes] = await Promise.all([
-    supabase.from("students").select("id, code, full_name, name_on_documents").eq("id", studentId).maybeSingle(),
+  const [studentRes, tplRes, orgRes, enrolRes, projectRes, completedRes, offerRes] = await Promise.all([
+    supabase.from("students").select("id, code, full_name, name_on_documents, email, college, course").eq("id", studentId).maybeSingle(),
     supabase.from("document_templates").select("id, version, title, body").eq("type", type).eq("active", true).maybeSingle(),
-    supabase.from("org_settings").select("org_name, min_attendance_pct").eq("id", 1).maybeSingle(),
+    supabase
+      .from("org_settings")
+      .select("org_name, min_attendance_pct, tagline, address, contact_phone, contact_email, website")
+      .eq("id", 1)
+      .maybeSingle(),
     enrollmentId
       ? supabase
           .from("enrollments")
           .select(
-            "id, student_id, type, status, start_date, end_date, result_note, batch:batches(code, course_plans(duration_days, courses(code, name)))",
+            "id, student_id, type, status, start_date, end_date, result_note, batch:batches(code, coordinator:profiles!coordinator_id(full_name), course_plans(duration_days, courses(code, name)))",
           )
           .eq("id", enrollmentId)
           .maybeSingle()
@@ -165,13 +182,40 @@ export async function buildSnapshot(
           .order("changed_at", { ascending: false })
           .limit(1)
       : Promise.resolve({ data: [] }),
+    // The joining letter and the agreement refer to the issued offer of the same enrolment.
+    enrollmentId && (type === "joining" || type === "tnc")
+      ? supabase
+          .from("documents")
+          .select("number")
+          .eq("enrollment_id", enrollmentId)
+          .eq("type", "offer")
+          .in("status", ["issued", "accepted"])
+          .order("issued_at", { ascending: false })
+          .limit(1)
+      : Promise.resolve({ data: [] }),
   ]);
 
-  const student = studentRes.data as { id: string; code: string; full_name: string; name_on_documents: string } | null;
+  const student = studentRes.data as {
+    id: string;
+    code: string;
+    full_name: string;
+    name_on_documents: string;
+    email: string | null;
+    college: string | null;
+    course: string | null;
+  } | null;
   if (!student) return { ok: false, message: "This student no longer exists." };
   const tpl = tplRes.data as { id: string; version: number; title: string; body: string } | null;
   if (!tpl) return { ok: false, message: "There is no active template for this document. An owner can add one in Settings, Templates." };
-  const org = orgRes.data as { org_name: string | null; min_attendance_pct: number | null } | null;
+  const org = orgRes.data as {
+    org_name: string | null;
+    min_attendance_pct: number | null;
+    tagline: string | null;
+    address: string | null;
+    contact_phone: string | null;
+    contact_email: string | null;
+    website: string | null;
+  } | null;
   const enrol = enrolRes.data as unknown as EnrolmentRow | null;
   if (enrollmentId && (!enrol || enrol.student_id !== studentId)) {
     return { ok: false, message: "Pick an enrolment of this student." };
@@ -230,6 +274,44 @@ export async function buildSnapshot(
       min_attendance: org?.min_attendance_pct ?? 75,
     }),
   ).trim();
+
+  const design = designKey(type, enrol?.type === "stipend");
+  if (design) {
+    const coordinator = enrol?.batch?.coordinator;
+    const inputs = extra.inputs ?? {};
+    data.design = design;
+    data.inputs = inputs;
+    data.fields = resolveFields({
+      type,
+      printDate,
+      name: data.name,
+      issueDate: data.issue_date,
+      org: {
+        name: data.org_name,
+        tagline: org?.tagline ?? null,
+        address: org?.address ?? null,
+        phone: org?.contact_phone ? formatPhone(org.contact_phone) : null,
+        email: org?.contact_email ?? null,
+        website: org?.website ?? null,
+      },
+      student: { email: student.email, college: student.college, course: student.course },
+      enrolment: enrol
+        ? {
+            type: enrol.type,
+            startDate: data.start_date ?? enrol.start_date,
+            endDate: data.end_date ?? enrol.end_date,
+            early: !!data.early,
+            durationDays: enrol.batch?.course_plans?.duration_days ?? null,
+          }
+        : null,
+      role: data.role ?? null,
+      mentor: coordinator?.full_name?.trim() || null,
+      offerNumber: ((offerRes.data ?? []) as { number: string | null }[])[0]?.number ?? null,
+      project: data.project ?? null,
+      signatory: data.signatory ? { name: data.signatory, title: data.signatory_title ?? "" } : null,
+      inputs,
+    });
+  }
 
   return { ok: true, data: { ...data, text }, templateId: tpl.id, templateVersion: tpl.version };
 }

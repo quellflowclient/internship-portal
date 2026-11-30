@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { DocType } from "@/lib/types";
 import { renderPdf, type PdfTemplate } from "@/server/documents/pdf";
 import { verifyBase, verifyUrlFor } from "@/server/documents/links";
+import { hasDesign, renderHtmlDocument } from "@/server/documents/html/render";
 import type { DocData } from "@/server/documents/snapshot";
 
 export const runtime = "nodejs";
@@ -87,6 +88,27 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ code
         const added: string[] = [];
         const failed: string[] = [];
         for (const d of docs) {
+          const snap = d.data ?? {};
+          // HTML designs (docs/22 §12.5) go in as one self-contained .html page each: open it and "Save as PDF".
+          if (hasDesign(snap.design) && snap.fields) {
+            const name = `${safeName(d.number!)}.html`;
+            try {
+              const html = renderHtmlDocument({
+                design: snap.design,
+                title: `${d.number} · ${snap.name ?? ""}`,
+                fields: snap.fields,
+                number: d.number,
+                verifyUrl: verifyUrlFor(base, d.verify_token),
+                signature: snap.signature ?? null,
+              });
+              addFile(zip, name, strToU8(html));
+              added.push(name);
+            } catch (e) {
+              console.error("ZIP: HTML render failed", d.id, e);
+              failed.push(d.number!);
+            }
+            continue;
+          }
           const name = `${safeName(d.number!)}.pdf`;
           try {
             const bytes = await renderPdf(
@@ -109,9 +131,12 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ code
           "Save these files to:",
           `  ${folder}`,
           "",
-          `${added.length} ${added.length === 1 ? "PDF" : "PDFs"}, each named by its document number:`,
+          `${added.length} ${added.length === 1 ? "file" : "files"}, each named by its document number:`,
           ...added.map((n) => `  ${n}`),
         ];
+        if (added.some((n) => n.endsWith(".html"))) {
+          lines.push("", "The .html files are the documents in their final design. Open one in Chrome or Edge and press Ctrl+P,", "then choose \"Save as PDF\" (paper A4, margins none, background graphics on) to keep a PDF copy.");
+        }
         if (failed.length) {
           lines.push("", "These could not be made. Download them one by one from Documents:", ...failed.map((n) => `  ${n}`));
         }

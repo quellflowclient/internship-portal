@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { documentHref, isHtmlType } from "@/server/documents/html/designs";
 import { Check, FileText, Pencil, QrCode, RefreshCw, Trash2, TriangleAlert } from "lucide-react";
 import { Drawer } from "@/components/drawer";
 import { WhatsAppIcon, waLink } from "@/components/icons";
@@ -103,7 +104,8 @@ export async function DocPanel({ id, params, isOwner, revokeMode }: { id: string
   const st = DOC_DISPLAY[d.status === "issued" && ["offer", "tnc", "consent"].includes(d.type) ? "awaiting" : d.status] ?? DOC_DISPLAY.issued;
   const s = d.student;
   const dd = d.data ?? {};
-  const pdfHref = `/api/documents/${d.id}/pdf`;
+  const html = isHtmlType(d.type) && !!(dd as { fields?: unknown }).fields;
+  const pdfHref = documentHref(d.id, d.type);
   const verifyUrl = d.verify_token ? verifyUrlFor(verifyBase(settings?.verify_base_url, origin), d.verify_token) : null;
   const label = DOC_TYPE_LABEL[d.type] ?? d.type;
   const wa =
@@ -151,6 +153,14 @@ export async function DocPanel({ id, params, isOwner, revokeMode }: { id: string
     </Pill>,
   ]);
   if (acc) items.push(["Accepted", `Typed “${acc.typed_name}” on ${formatDateTime(acc.accepted_at)}${acc.ip ? `, IP ${acc.ip}` : ""}`]);
+  if (acc && html && d.type === "offer") {
+    items.push([
+      "Acceptance letter",
+      <a key="al" href={documentHref(d.id, d.type, "acceptance")} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent-ink">
+        Open the acceptance letter
+      </a>,
+    ]);
+  }
   if (d.issue_note) items.push(["Note", d.issue_note]);
   if (prev) items.push(["Replaces", <Link key="p" href={docHref(params, { open: prev.id })} className="font-semibold text-accent-ink">{prev.number ?? "Earlier version"}</Link>]);
   if (next) items.push(["Replaced by", <Link key="n" href={docHref(params, { open: next.id })} className="font-semibold text-accent-ink">{next.number ?? "Newer version"}</Link>]);
@@ -216,7 +226,7 @@ export async function DocPanel({ id, params, isOwner, revokeMode }: { id: string
       }
       icons={
         <>
-          <IconAnchor href={pdfHref} label={draft ? "Open the draft PDF" : "Open the PDF"}>
+          <IconAnchor href={pdfHref} label={html ? (draft ? "Open the draft preview" : "Open the document (Save as PDF)") : draft ? "Open the draft PDF" : "Open the PDF"}>
             <FileText aria-hidden />
           </IconAnchor>
           {wa ? (

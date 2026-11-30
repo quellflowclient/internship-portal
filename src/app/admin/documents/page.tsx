@@ -54,7 +54,7 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
         info="Issued only here. PDFs are made on demand and never stored online. Every document has a QR code that opens the public check page."
         description="Letters and certificates, each with its own number and QR code"
         actions={
-          <ButtonLink variant="primary" href={docHref(params, { new: 1 })} scroll={false}>
+          <ButtonLink variant="primary" href={docHref(params, { new: 1, for: isUuid(sp(params, "batch")) ? "batch" : null })} scroll={false}>
             <Plus aria-hidden />
             Issue document
           </ButtonLink>

@@ -4,14 +4,15 @@ import { ActionForm, FieldError, SubmitButton } from "@/components/toast";
 import { createClient } from "@/lib/supabase/server";
 import type { OrgSettings } from "@/lib/types";
 import { updateOrg } from "@/server/actions/settings";
+import { formatPhone } from "@/lib/phone";
 
-type Org = Pick<OrgSettings, "org_name" | "website" | "contact_email" | "support_whatsapp" | "verify_base_url" | "address">;
+type Org = Pick<OrgSettings, "org_name" | "website" | "contact_email" | "support_whatsapp" | "verify_base_url" | "address" | "contact_phone" | "tagline">;
 
 export async function OrgSection({ canEdit }: { canEdit: boolean }) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("org_settings")
-    .select("org_name, website, contact_email, support_whatsapp, verify_base_url, address")
+    .select("org_name, website, contact_email, support_whatsapp, verify_base_url, address, contact_phone, tagline")
     .eq("id", 1)
     .maybeSingle();
   const org = data as Org | null;
@@ -77,7 +78,23 @@ export async function OrgSection({ canEdit }: { canEdit: boolean }) {
             />
             <FieldError name="verify_base_url" />
           </Field>
-          <Field label="Address" htmlFor="address" className="md:col-span-2">
+          <Field label="Phone on documents" htmlFor="contact_phone" hint="Printed in the footer of letters and certificates.">
+            <Input
+              id="contact_phone"
+              name="contact_phone"
+              type="tel"
+              inputMode="tel"
+              defaultValue={org.contact_phone ? formatPhone(org.contact_phone) : ""}
+              disabled={!canEdit}
+              placeholder="98765 43210"
+            />
+            <FieldError name="contact_phone" />
+          </Field>
+          <Field label="Tagline" htmlFor="tagline" hint="Under the name in the document header.">
+            <Input id="tagline" name="tagline" defaultValue={org.tagline ?? ""} disabled={!canEdit} maxLength={80} placeholder="Build Beyond Limits." />
+            <FieldError name="tagline" />
+          </Field>
+          <Field label="Address" htmlFor="address" className="md:col-span-2" hint="Printed in the footer of letters and certificates.">
             <Textarea id="address" name="address" rows={3} defaultValue={org.address ?? ""} disabled={!canEdit} />
             <FieldError name="address" />
           </Field>

@@ -10,6 +10,7 @@ import { formatDate } from "@/lib/utils";
 import { saveTemplate } from "@/server/actions/documents-settings";
 import { DOC_TYPES, LAYOUT_FIELDS, PLACEHOLDERS } from "@/server/documents/rules";
 import { listTemplateFiles } from "@/server/documents/template-files";
+import { designKey, inputsFor, isHtmlType } from "@/server/documents/html/designs";
 
 type Tpl = {
   id: string;
@@ -64,6 +65,8 @@ export async function TemplatesSection({ isOwner, open }: { isOwner: boolean; op
                 <End>
                   {!tpl ? (
                     <Pill tone="bad">Missing</Pill>
+                  ) : isHtmlType(t) ? (
+                    <Pill tone="ok">HTML design</Pill>
                   ) : tpl.background_path ? (
                     <Pill tone="acc">{tpl.background_path.replace("/templates/", "")}</Pill>
                   ) : (
@@ -77,7 +80,9 @@ export async function TemplatesSection({ isOwner, open }: { isOwner: boolean; op
         </List>
       </Card>
 
-      {selType ? (
+      {selType && isHtmlType(selType) ? (
+        <HtmlDesignDrawer type={selType} />
+      ) : selType ? (
         <Drawer
           closeHref={CLOSE}
           title={DOC_TYPE_LABEL[selType]}
@@ -187,5 +192,51 @@ export async function TemplatesSection({ isOwner, open }: { isOwner: boolean; op
         </Drawer>
       ) : null}
     </>
+  );
+}
+
+/** Settings → Templates for a type printed from an HTML design (docs/22 §12.5): read-only, with sample previews. */
+function HtmlDesignDrawer({ type }: { type: DocType }) {
+  const plain = designKey(type, false);
+  const stipend = designKey(type, true);
+  const typed = inputsFor(type);
+  const preview = (href: string, label: string) => (
+    <a key={href} href={href} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary")}>
+      <Eye aria-hidden />
+      {label}
+    </a>
+  );
+  return (
+    <Drawer
+      closeHref={CLOSE}
+      title={DOC_TYPE_LABEL[type]}
+      sub="Printed from the HTML design"
+      footer={
+        <>
+          {preview(`/api/documents/template-preview/${type}`, stipend !== plain ? "Sample (no stipend)" : "Preview with sample data")}
+          {stipend !== plain ? preview(`/api/documents/template-preview/${type}?stipend=1`, "Sample (stipend)") : null}
+        </>
+      }
+    >
+      <Notice icon={<Info aria-hidden />}>
+        The wording and layout come from the owner&rsquo;s HTML design, with the original logo. The student, enrolment, dates, number, QR code,
+        signature of the issuing admin and the organisation details (Settings, Organisation) are filled in when the document is issued. To change
+        the wording, send the updated HTML file to the developer.
+      </Notice>
+      <DL
+        items={[
+          ["Design file", stipend !== plain ? `${plain}.html, ${stipend}.html for stipend enrolments` : `${plain}.html`],
+          [
+            "Typed when issuing",
+            typed.length ? (
+              <span key="t">{typed.map((s) => `${s.label}${s.required ? " (required)" : ""}`).join(", ")}</span>
+            ) : (
+              "Nothing: everything comes from the records"
+            ),
+          ],
+          ["Amounts", "Never printed. A stipend line reads “as per the agreed terms”."],
+        ]}
+      />
+    </Drawer>
   );
 }

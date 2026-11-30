@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import { Video } from "lucide-react";
-import { Crumbs, IconAnchor, Meta, PageHeader, Pill } from "@/components/ui";
+import { FileText, Video } from "lucide-react";
+import { ButtonLink, Crumbs, IconAnchor, Meta, PageHeader, Pill } from "@/components/ui";
 import { WhatsAppIcon } from "@/components/icons";
 import { BATCH_STATUS, scheduleLabel } from "@/lib/labels";
 import { formatDate } from "@/lib/utils";
@@ -47,6 +47,10 @@ export default async function BatchLayout({ children, params }: { children: Reac
                 <Video aria-hidden />
               </IconAnchor>
             ) : null}
+            <ButtonLink variant="secondary" href={`/admin/documents?batch=${b.id}`} className="h-11 px-3 text-xs md:h-8">
+              <FileText aria-hidden />
+              Documents
+            </ButtonLink>
           </>
         }
       />

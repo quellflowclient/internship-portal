@@ -1,15 +1,19 @@
-import { Eye } from "lucide-react";
+import Link from "next/link";
+import { Eye, User, Users } from "lucide-react";
 import { Drawer } from "@/components/drawer";
 import { SubmitButton } from "@/components/toast";
 import { Button, ButtonLink, Notice } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
-import { DOC_TYPE_LABEL, ENROLLMENT_STATUS } from "@/lib/labels";
-import type { DocType, EnrollmentStatus, Profile } from "@/lib/types";
+import { BATCH_STATUS, DOC_TYPE_LABEL, ENROLLMENT_STATUS } from "@/lib/labels";
+import { formatDate } from "@/lib/utils";
+import type { BatchStatus, DocType, EnrollmentStatus, Profile } from "@/lib/types";
 import { sp, type SearchParams } from "@/lib/url";
 import { DOC_TYPES } from "@/server/documents/rules";
+import { documentHref } from "@/server/documents/html/designs";
 import type { DocData } from "@/server/documents/snapshot";
 import { IssueForm } from "./issue-form";
-import { isUuid, type IssueInitial, type SignatoryChoice, type StudentChoice, type TemplateChoice } from "./shared";
+import { BatchIssueForm, type BatchChoice } from "./batch-issue";
+import { docHref, isUuid, type IssueInitial, type SignatoryChoice, type StudentChoice, type TemplateChoice } from "./shared";
 
 type StudentRow = {
   id: string;
@@ -46,6 +50,7 @@ const FORM_ID = "f-doc";
 
 /** Documents → ?new=1 (prefill: type, student, enrollment) or ?new=1&draft=<id> (edit a draft / a new version). */
 export async function IssuePanel({ params, profile, closeHref }: { params: SearchParams; profile: Profile; closeHref: string }) {
+  if (sp(params, "for") === "batch" && !isUuid(sp(params, "draft"))) return <BatchIssuePanel params={params} closeHref={closeHref} />;
   const supabase = await createClient();
   const draftParam = sp(params, "draft");
   const draftRes = isUuid(draftParam)
@@ -122,9 +127,10 @@ export async function IssuePanel({ params, profile, closeHref }: { params: Searc
     eventDates: draft?.event?.dates ?? draft?.data?.event_dates ?? "",
     issueNote: draft?.issue_note ?? "",
     signatoryId: draft?.signatory_id ?? mine?.id ?? "",
+    inputs: draft?.data?.inputs ?? {},
   };
   const supersedes = (supRes.data as { number: string | null } | null)?.number ?? null;
-  const previewHref = draft ? `/api/documents/${draft.id}/pdf` : null;
+  const previewHref = draft ? documentHref(draft.id, draft.type) : null;
 
   return (
     <Drawer
@@ -139,7 +145,7 @@ export async function IssuePanel({ params, profile, closeHref }: { params: Searc
           <span className="flex-1 max-md:hidden" />
           <Button type="submit" form={FORM_ID} name="intent" value="preview" variant="secondary">
             <Eye aria-hidden />
-            Preview PDF
+            Preview
           </Button>
           <SubmitButton form={FORM_ID} pendingText="Issuing…">
             Issue
@@ -147,11 +153,12 @@ export async function IssuePanel({ params, profile, closeHref }: { params: Searc
         </>
       }
     >
+      {draft ? null : <ModeSwitch params={params} batch={false} />}
       {previewHref ? (
         <Notice tone={sp(params, "preview") === "1" ? "success" : "info"} icon={<Eye aria-hidden />}>
           {sp(params, "preview") === "1" ? "Draft saved. " : "This is a draft. "}
           <a href={previewHref} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent-ink underline">
-            Open the preview PDF
+            Open the preview
           </a>{" "}
           to check it before you issue.
         </Notice>
@@ -165,6 +172,76 @@ export async function IssuePanel({ params, profile, closeHref }: { params: Searc
         isOwner={profile.is_owner}
         myName={profile.full_name || profile.email}
         hasOwnSignature={!!mine}
+        closeHref={closeHref}
+      />
+    </Drawer>
+  );
+}
+
+const BATCH_FORM_ID = "f-doc-batch";
+
+/** "One student" / "Whole batch" switch at the top of the issue panel. */
+function ModeSwitch({ params, batch }: { params: SearchParams; batch: boolean }) {
+  const item = (on: boolean, href: string, icon: React.ReactNode, label: string) => (
+    <Link
+      href={href}
+      scroll={false}
+      replace
+      aria-current={on ? "page" : undefined}
+      className={`flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-[8px] px-3 text-sm font-semibold no-underline md:min-h-9 [&_svg]:size-4 ${
+        on ? "bg-surface text-fg shadow-sm" : "text-fg-2 hover:text-fg"
+      }`}
+    >
+      {icon}
+      {label}
+    </Link>
+  );
+  return (
+    <nav aria-label="Issue for" className="flex gap-1 rounded-[10px] bg-surface-2 p-1">
+      {item(!batch, docHref(params, { new: 1, for: null, type: sp(params, "type") ?? null }), <User aria-hidden />, "One student")}
+      {item(batch, docHref(params, { new: 1, for: "batch", type: sp(params, "type") ?? null }), <Users aria-hidden />, "Whole batch")}
+    </nav>
+  );
+}
+
+/** Documents → ?new=1&for=batch[&batch=<id>&type=<type>]: one draft per student of a batch. */
+async function BatchIssuePanel({ params, closeHref }: { params: SearchParams; closeHref: string }) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("batches")
+    .select("id, code, status, start_date")
+    .in("status", ["planned", "running", "completed"])
+    .order("start_date", { ascending: false })
+    .limit(200);
+  const batches: BatchChoice[] = ((data ?? []) as { id: string; code: string; status: string; start_date: string }[]).map((b) => ({
+    id: b.id,
+    label: `${b.code}, ${BATCH_STATUS[b.status as BatchStatus]?.label ?? b.status}, from ${formatDate(b.start_date)}`,
+  }));
+  const batchParam = sp(params, "batch");
+  const typeParam = sp(params, "type");
+  return (
+    <Drawer
+      closeHref={closeHref}
+      title="Issue for a whole batch"
+      sub="One draft per student, filled from each student’s record"
+      footer={
+        <>
+          <ButtonLink variant="ghost" href={closeHref} scroll={false}>
+            Cancel
+          </ButtonLink>
+          <span className="flex-1 max-md:hidden" />
+          <SubmitButton form={BATCH_FORM_ID} pendingText="Making drafts…">
+            Make drafts
+          </SubmitButton>
+        </>
+      }
+    >
+      <ModeSwitch params={params} batch />
+      <BatchIssueForm
+        formId={BATCH_FORM_ID}
+        batches={batches}
+        initialBatch={isUuid(batchParam) && batches.some((b) => b.id === batchParam) ? batchParam : ""}
+        initialType={(DOC_TYPES as string[]).includes(typeParam ?? "") ? (typeParam as DocType) : "offer"}
         closeHref={closeHref}
       />
     </Drawer>

@@ -123,7 +123,7 @@ For every plan file, check and report:
 | Type | Document | Student signs it in the portal? |
 |---|---|---|
 | `offer` | Offer letter | Yes |
-| `tnc` | Terms and conditions | Yes |
+| `tnc` | Internship agreement (HTML design) | Yes |
 | `consent` | Consent (data, photos, NDA where needed) | Yes |
 | `joining` | Joining letter | No |
 | `certificate` | Internship completion certificate | No |
@@ -133,6 +133,10 @@ For every plan file, check and report:
 | `participation` | Certificate of participation (event, no internship) | No |
 | `appreciation` | Certificate of appreciation | No |
 | `custom_certificate` | One-off certificate, body typed when issuing | No |
+| `kpi_assessment` | KPI assessment (HTML design, ratings typed when issuing) | No |
+| `project_submission` | Final project submission (HTML design) | No |
+
+Types with an HTML design (offer, tnc, joining, certificate, experience, lor, kpi_assessment, project_submission) take their wording from the design file, not from a `.md` template; see docs/20 §9.
 
 ### Shape
 

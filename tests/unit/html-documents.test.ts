@@ -1,0 +1,173 @@
+/**
+ * HTML document designs (docs/22 §12.5): src/server/documents/html/*.
+ */
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { cleanInputs, designKey, HTML_DOC_TYPES, inputsFor, missingInputs } from "@/server/documents/html/designs";
+import { compensationFor, contactLines, durationText, kpiScores, resolveFields, type FieldContext } from "@/server/documents/html/fields";
+import { designFields, escapeHtml, fillFields, renderHtmlDocument } from "@/server/documents/html/render";
+import { HTML_TEMPLATES } from "@/server/documents/html/templates.generated";
+import { buildSource } from "../../scripts/build-html-templates.mjs";
+
+const printDate = (iso: string | null | undefined) => (iso ? `P(${iso})` : "");
+
+function ctx(over: Partial<FieldContext> = {}): FieldContext {
+  return {
+    type: "offer",
+    printDate,
+    name: "Riya Shah",
+    issueDate: "2026-12-01",
+    org: { name: "Quellflow Technologies LLP", tagline: "Build Beyond Limits.", address: "Ahmedabad,\nGujarat", phone: null, email: "contact@quellflow.com", website: "quellflow.com" },
+    student: { email: "riya@example.com", college: "LD College of Engineering", course: "Computer Engineering" },
+    enrolment: { type: "stipend", startDate: "2026-12-01", endDate: "2026-12-30", early: false, durationDays: 30 },
+    role: "AI Automation",
+    mentor: "Ashish",
+    offerNumber: "QF-OFR-2627-AA-0001",
+    project: "Invoice reader bot",
+    signatory: { name: "Dharmik Patel", title: "Founder & Designated Partner" },
+    inputs: {},
+    ...over,
+  };
+}
+
+describe("generated templates", () => {
+  it("are in sync with the .html design files and the logo", () => {
+    const file = readFileSync(path.join(process.cwd(), "src/server/documents/html/templates.generated.ts"), "utf8");
+    expect(file).toBe(buildSource());
+  });
+
+  it("hard-code no signatory, address, phone or email", () => {
+    for (const [key, html] of Object.entries(HTML_TEMPLATES)) {
+      const body = html.slice(html.indexOf("<body"));
+      for (const s of ["Dharmik", "Ashish", "Ahmedabad", "8160781716", "contact@", "data:image/png;base64,iVBOR"]) {
+        expect(body.includes(s), `${key} contains ${s}`).toBe(false);
+      }
+      expect(html).toContain("{{logo}}");
+    }
+  });
+
+  it("every design a type uses exists, and every field of it is resolved or filled when rendered", () => {
+    const renderTime = new Set(["documentId", "verificationQr", "authorizedSignature", "reviewerSignature", "candidateSignature"]);
+    for (const type of HTML_DOC_TYPES) {
+      for (const stipend of [false, true]) {
+        const key = designKey(type, stipend)!;
+        expect(HTML_TEMPLATES[key], key).toBeTruthy();
+        const fields = resolveFields(ctx({ type }));
+        const missing = designFields(key).filter((f) => !renderTime.has(f) && !(f in fields));
+        expect(missing, key).toEqual([]);
+      }
+    }
+  });
+});
+
+describe("fields", () => {
+  it("joins the contact lines and leaves empty parts out", () => {
+    expect(contactLines(ctx().org)).toEqual(["Ahmedabad, Gujarat", "contact@quellflow.com · quellflow.com"]);
+    expect(contactLines({ ...ctx().org, website: "https://quellflow.com/", phone: "+91 81607 81716" })).toEqual([
+      "Ahmedabad, Gujarat · +91 81607 81716",
+      "contact@quellflow.com · quellflow.com",
+    ]);
+  });
+
+  it("prints the duration from the plan, else from the dates", () => {
+    expect(durationText("2026-12-01", "2026-12-30", 30)).toBe("30 days");
+    expect(durationText("2026-12-01", "2026-12-10")).toBe("10 days");
+    expect(durationText("2026-12-01", "2026-12-01")).toBe("1 day");
+    expect(resolveFields(ctx({ type: "certificate", enrolment: { ...ctx().enrolment!, endDate: "2026-12-20", early: true } })).duration).toBe("20 days");
+  });
+
+  it("never prints a stipend amount", () => {
+    const offer = resolveFields(ctx({ type: "offer" }));
+    expect(offer.stipend).toBe("as per the agreed terms");
+    expect(offer.acceptanceDeadline).toBe("P(2026-12-08)");
+    for (const t of ["stipend", "paid", "free"] as const) expect(compensationFor(t)).not.toMatch(/\d/);
+  });
+
+  it("takes typed values over the defaults", () => {
+    const f = resolveFields(ctx({ type: "joining", inputs: { joiningDate: "2026-12-03", mentorName: "Priya", department: "AI" } }));
+    expect([f.joiningDate, f.mentorName, f.department]).toEqual(["P(2026-12-03)", "Priya", "AI"]);
+    const d = resolveFields(ctx({ type: "joining" }));
+    expect([d.joiningDate, d.mentorName, d.department, d.offerId]).toEqual(["P(2026-12-01)", "Ashish", "Technology", "QF-OFR-2627-AA-0001"]);
+  });
+
+  it("scores the KPIs out of 100 and words the outcome", () => {
+    expect(kpiScores(["5", "4", "3", "4.5", "5"])).toEqual({ points: ["25", "20", "12", "13.5", "15"], overall: "85.5 / 100", total: 85.5 });
+    const f = resolveFields(ctx({ type: "kpi_assessment", inputs: { kpi1Rating: "3", kpi2Rating: "3", kpi3Rating: "3", kpi4Rating: "3", kpi5Rating: "3" } }));
+    expect([f.overallScore, f.reviewOutcome, f.kpi1Weight]).toEqual(["60 / 100", "Meets expectations", "25%"]);
+  });
+});
+
+describe("typed inputs", () => {
+  it("keeps known keys only, checks dates, ratings, selects and length", () => {
+    const r = cleanInputs("kpi_assessment", { kpi1Rating: "4.5", reviewCycle: "Monthly", unknown: "x", achievements: "  Built the bot  " });
+    expect(r).toEqual({ inputs: { kpi1Rating: "4.5", reviewCycle: "Monthly", achievements: "Built the bot" }, error: null });
+    expect(cleanInputs("kpi_assessment", { kpi1Rating: "7" }).error?.key).toBe("kpi1Rating");
+    expect(cleanInputs("offer", { acceptanceDeadline: "next week" }).error?.key).toBe("acceptanceDeadline");
+    expect(cleanInputs("tnc", { scope: "x".repeat(601) }).error?.key).toBe("scope");
+  });
+
+  it("refuses amounts", () => {
+    for (const v of ["₹5,000 per month", "Rs. 5000", "Rs 5000", "INR 5000", "5000/-"]) {
+      expect(cleanInputs("tnc", { compensationTerms: v }).error?.key, v).toBe("compensationTerms");
+    }
+    expect(cleanInputs("tnc", { compensationTerms: "Stipend as per the agreed terms, paid by the 5th" }).error).toBeNull();
+  });
+
+  it("lists the required fields still empty", () => {
+    expect(missingInputs("experience", { skills: "SQL" }).map((s) => s.key)).toEqual(["workSummary", "performanceSummary"]);
+    expect(missingInputs("offer", {})).toEqual([]);
+    expect(inputsFor("consent")).toEqual([]);
+  });
+});
+
+describe("render", () => {
+  it("escapes values and keeps line breaks", () => {
+    expect(escapeHtml(`<b>"x" & 'y'</b>`)).toBe("&lt;b&gt;&quot;x&quot; &amp; &#39;y&#39;&lt;/b&gt;");
+    const out = fillFields('<p><span data-field="a">[A]</span> <b class="x" data-field="b">[B]</b> <i data-field="c">[C]</i></p>', {
+      a: "<script>alert(1)</script>",
+      b: "line 1\nline 2",
+    });
+    expect(out).toBe('<p><span data-field="a">&lt;script&gt;alert(1)&lt;/script&gt;</span> <b class="x" data-field="b">line 1<br>line 2</b> <i data-field="c"></i></p>');
+  });
+
+  it("fills a full document: logo, number, QR, signature, watermark, toolbar", () => {
+    const fields = resolveFields(ctx({ type: "offer" }));
+    const sig = "data:image/png;base64,iVBORw0KGgo=";
+    const html = renderHtmlDocument({
+      design: "offer_letter_stipend",
+      title: "QF-OFR-2627-AA-0002 · Riya Shah",
+      fields,
+      number: "QF-OFR-2627-AA-0002",
+      verifyUrl: "https://internship.quellflow.online/v/abc",
+      signature: sig,
+      watermark: "DRAFT – not valid",
+      toolbar: true,
+    });
+    expect(html).toContain("<title>QF-OFR-2627-AA-0002 · Riya Shah</title>");
+    expect(html).toContain("data:image/png;base64,iVBORw0KGgoAAAANSUhEUg"); // the logo
+    expect(html).not.toContain("{{logo}}");
+    expect(html).toContain(`<img src="${sig}" alt="Signature">`);
+    expect(html).toContain("<svg role=\"img\" aria-label=\"Verification QR code\"");
+    expect(html).toContain(">QF-OFR-2627-AA-0002</b>");
+    expect(html).toContain(">Dharmik Patel</div>");
+    expect(html).toContain("as per the agreed terms");
+    expect(html).toContain("DRAFT – not valid");
+    expect(html).toContain("Save as PDF");
+    expect(html).not.toMatch(/\[(Candidate Full Name|Internship Role|Signatory name|Stipend Details)\]/);
+  });
+
+  it("ignores a signature that is not a PNG data URL and prints the online acceptance", () => {
+    const html = renderHtmlDocument({
+      design: "offer_acceptance",
+      title: "t",
+      fields: resolveFields(ctx({ type: "offer" })),
+      number: "QF-OFR-1",
+      verifyUrl: "https://x/v/1",
+      signature: 'javascript:alert(1)"',
+      acceptance: { name: "Riya <Shah>", date: "02 Dec 2026" },
+    });
+    expect(html).not.toContain("javascript:");
+    expect(html).toContain("Accepted online by Riya &lt;Shah&gt;<br>on 02 Dec 2026");
+  });
+});

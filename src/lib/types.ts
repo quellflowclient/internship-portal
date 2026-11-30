@@ -25,7 +25,9 @@ export type DocType =
   | "appreciation"
   | "custom_certificate"
   | "course_certificate"
-  | "timesheet";
+  | "timesheet"
+  | "kpi_assessment"
+  | "project_submission";
 export type DocStatus = "draft" | "issued" | "accepted" | "revoked" | "superseded";
 export type Tone = "ok" | "warn" | "bad" | "info" | "vio" | "acc" | "mute";
 export type PlanKind = "session" | "task" | "test" | "milestone" | "buffer";
@@ -275,6 +277,8 @@ export interface OrgSettings {
   address: string | null;
   website: string | null;
   contact_email: string | null;
+  contact_phone: string | null;
+  tagline: string | null;
   support_whatsapp: string | null;
   verify_base_url: string | null;
   local_files_root: string;

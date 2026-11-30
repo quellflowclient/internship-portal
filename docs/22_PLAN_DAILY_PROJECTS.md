@@ -370,3 +370,5 @@ The owner will supply HTML files. Rules for each file:
 - The portal shows the filled HTML as the document page; "Save as PDF" prints it.
 - For server-side PDFs (batch ZIP), headless Chromium is needed on Vercel (`@sparticuz/chromium` + `puppeteer-core`). Add it when the first HTML template arrives.
 - Certificates stay on pdfme (Canva background) unless the owner moves them to HTML too.
+
+**Built (1 Dec):** the owner's 11 designs (offer ×2, acceptance ×2, agreement, joining, certificate, experience, LOR, KPI assessment, project submission) use `data-field` attributes instead of `{…}` placeholders. The internship certificate moved to HTML. Server-side PDF via Chromium is not added: the page prints to PDF in the browser and the ZIP holds the `.html` files. Details: docs/20 §9.

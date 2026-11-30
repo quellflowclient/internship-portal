@@ -16,11 +16,13 @@ import {
   PROJECT_OPTIONAL,
   PROJECT_REQUIRED,
 } from "@/server/documents/rules";
+import { isHtmlType } from "@/server/documents/html/designs";
+import { DesignFields } from "./design-fields";
 import type { IssueInitial, SignatoryChoice, StudentChoice, TemplateChoice } from "./shared";
 
 /** Which enrolments make sense for a type. */
 function enrolmentFits(type: DocType, e: StudentChoice["enrolments"][number]) {
-  if (type === "certificate" || type === "course_certificate" || type === "experience") {
+  if (type === "certificate" || type === "course_certificate" || type === "experience" || type === "kpi_assessment" || type === "project_submission") {
     return ["active", "completed", "not_completed"].includes(e.status);
   }
   return !["withdrawn", "dropped"].includes(e.status);
@@ -273,13 +275,15 @@ export function IssueForm({
         </Field>
       ) : null}
 
+      <DesignFields type={type} initial={initial.inputs} />
+
       <div className="flex flex-col gap-2 rounded-[10px] border border-line px-3 py-2.5 text-sm">
         <DL
           items={[
             [
               "Template",
               template ? (
-                `${template.title}, version ${template.version}${template.background_path ? "" : ", demo layout"}`
+                `${template.title}, version ${template.version}${isHtmlType(type) ? ", HTML design" : template.background_path ? "" : ", demo layout"}`
               ) : (
                 <span key="t" className="text-bad">
                   No active template. An owner can add one in Settings, Templates.

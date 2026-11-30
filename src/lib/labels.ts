@@ -111,9 +111,9 @@ export const MONEY_CATEGORY_LABEL: Record<MoneyCategory, string> = {
 
 export const DOC_TYPE_LABEL: Record<DocType, string> = {
   offer: "Offer letter",
-  tnc: "Terms and conditions",
+  tnc: "Internship agreement",
   consent: "Consent",
-  joining: "Joining letter",
+  joining: "Joining confirmation letter",
   certificate: "Internship certificate",
   experience: "Experience letter",
   lor: "Letter of recommendation",
@@ -123,6 +123,8 @@ export const DOC_TYPE_LABEL: Record<DocType, string> = {
   custom_certificate: "Certificate (custom)",
   course_certificate: "Course completion certificate",
   timesheet: "Internship timesheet",
+  kpi_assessment: "KPI assessment",
+  project_submission: "Final project submission",
 };
 
 /** Types that need no enrolment (docs/20 §5). Owner only, with a reason. */

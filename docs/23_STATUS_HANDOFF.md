@@ -283,3 +283,15 @@ Read this first when starting a new session. It holds the context of the build c
   - timesheet PDF (needs a signatory);
   - Daily/EOD, Projects v2, programs assign, individual start, batch close end to end.
 - **Owner decision pending:** who signs student self-issued timesheets (now: the batch coordinator's signatory, else the first active one).
+
+## 14. HTML document designs (1 Dec, later) – built locally, NOT live
+
+- **What:** the owner's 11 HTML designs are now the documents for offer (+ stipend variant), offer acceptance (from an accepted offer), internship agreement (`tnc`), joining, internship certificate, experience, LOR, and two new types **KPI assessment** (QF-KPI) and **final project submission** (QF-PSR). Original logo (`public/brand/quellflow-logo.png`, bundled inline). Spec: docs/20 §9.
+- **Dynamic:** name, college, branch, role, dates, duration, mentor (batch coordinator), offer number, signatory (issuing admin), organisation name, tagline, address, phone, email, website (Settings, Organisation: new fields **Phone on documents** and **Tagline**). Per-type fields are typed in the issue form; required ones block Issue, not Preview. Stipend prints "as per the agreed terms"; amounts in typed fields are refused.
+- **Flow:** Issue document → **One student** (fields → Preview, watermarked → Issue) or **Whole batch** (batch + shared fields → Make drafts → list filtered to the batch, preview any → **Issue all**). Batch header has a **Documents** button. Documents open at `/api/documents/<id>/view` with **Save as PDF**; the batch ZIP holds `.html` files for these types.
+- **Migrations waiting for the live push:** `20261202000001` (enum: kpi_assessment, project_submission), `20261202000002` (org_settings tagline + contact_phone, numbering, templates, guard_documents). Empty org values get the designs' values; the saved address (Surendranagar, from the seed) is **not** changed.
+- **Owner to do:**
+  1. Settings → Signatories: upload the signatures. Transparent, trimmed PNGs were made from the files in the repo folder (those files are git-ignored, never committed).
+  2. Settings → Organisation: check **Address** (the footer prints it; the designs said Ahmedabad, the saved one is Surendranagar), add **Phone on documents**.
+  3. Fill **course** (branch) in student records, or type the branch when issuing; otherwise "their course" is printed.
+- **Not click-tested live:** issue → preview → issue for each type, whole-batch drafts + Issue all, student view and acceptance letter, ZIP with HTML files.

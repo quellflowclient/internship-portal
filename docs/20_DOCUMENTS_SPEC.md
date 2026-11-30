@@ -63,3 +63,31 @@ Rules: the person must exist as a **student record** (created in Students – it
 1. Canva files (certificate, letterhead) exported as PDF without variable text.
 2. Ashish's and Dharmik's signature images (transparent PNG) and titles as they should print.
 3. Wording of offer letter, T&C, consent, LOR (CA/lawyer review advised).
+
+## 9. HTML designs (built 1 Dec, docs/22 §12.5)
+
+The owner sent 11 HTML designs (original logo inside). They are now the design of these types; every other type keeps pdfme.
+
+| Type | Design file (`src/server/documents/html/templates/`) | Typed when issuing |
+|---|---|---|
+| `offer` | `offer_letter.html`, `offer_letter_stipend.html` (stipend enrolments) | Accept-by date, branch |
+| offer acceptance | `offer_acceptance.html`, `…_stipend.html`: opens from an **accepted** offer (`/api/documents/<id>/view?part=acceptance`), same number and QR, the student's typed name and date in the signature box | – |
+| `tnc` (now labelled **Internship agreement**) | `agreement.html` (2 pages) | Branch, mentor, scope, work arrangement, stipend/fee terms (no amounts), notice |
+| `joining` (Joining confirmation letter) | `joining.html` | Joining date, department, mentor, branch |
+| `certificate` | `certificate.html` | Branch |
+| `experience` | `experience.html` | Department, mentor, work summary*, skills*, performance* |
+| `lor` | `lor.html` (no more `{body}`) | Relationship, work*, contribution*, strengths*, example*, recommended for*, email; role/dates only without an enrolment |
+| `kpi_assessment` (new, QF-KPI) | `kpi_assessment.html` | Cycle, period, 5 ratings 0–5* (weights 25/25/20/15/15, points and total computed), achievements*, improvements*, next targets*, outcome (default from the total) |
+| `project_submission` (new, QF-PSR) | `project_submission.html` | Submission date, title, ID (default: the number), mentor, summary*, 4 deliverables + link + status, results*, open items, review status, remarks* |
+
+\* required before issue (a draft may be previewed with gaps).
+
+**Filled from records, frozen in `documents.data.fields` when the draft is saved and again on issue:** name, email, college, branch (student course), role, dates, duration, issue date, mentor (batch coordinator), offer number (joining, agreement), signatory name and title, organisation name, tagline, address, phone, email, website (Settings, Organisation). Filled when shown: number, QR, signature image (frozen in the snapshot), acceptance.
+
+**Rules:**
+- **No money:** the stipend line prints "as per the agreed terms"; typed fields with ₹, Rs, INR or "/-" are refused.
+- Nothing hard-coded: signer = issuing admin's signatory; organisation details = Settings. The designs no longer contain a name, address, phone or email.
+- Rendering: `/api/documents/<id>/view` returns one self-contained HTML page (logo and signature inline, QR as SVG, strict CSP) with a **Save as PDF** bar; drafts, revoked and replaced documents carry a watermark. The batch ZIP adds `<number>.html` files for these types. No headless Chromium (yet).
+- **Flow:** Issue document → One student / Whole batch. One student: fields → **Preview** (saves the draft, opens the watermarked page) → Issue. Whole batch (offer, agreement, consent, joining, certificate, course certificate): batch + shared fields → **Make drafts** (one per student who has none; certificates only for completed and eligible) → list filtered to the batch → preview any → **Issue all**. Each document keeps its own number, QR and revoke.
+- Editing a design: change the `.html`, run `pnpm templates:build` (bundles designs + `public/brand/quellflow-logo.png` into `templates.generated.ts`; a unit test fails when it is stale).
+- Signatures stay in the database (Settings, Signatories), never in the repo (`.gitignore`: `*sign*.png`).

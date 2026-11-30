@@ -1,0 +1,100 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{title}}</title><style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+:root { --navy:#14263e; --ink:#26374b; --muted:#58697d; --violet:#6543bc; --cyan:#0b9ecb; --line:#d9e2ec; }
+html,body { margin:0; padding:0; }
+body { background:#e9edf3; font-family:Inter,Arial,sans-serif; color:var(--ink); -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+.sheet { position:relative; width:210mm; height:297mm; margin:0 auto; background:white; }
+.art { position:absolute; inset:0; width:210mm; height:297mm; pointer-events:none; }
+.header { position:relative; margin:0 19mm; padding:13mm 0 7mm; display:flex; align-items:center; justify-content:flex-start; border-bottom:0.3mm solid var(--line); }
+.brand { display:flex; align-items:center; gap:3.2mm; }
+.brand img { width:16mm; height:16mm; object-fit:contain; display:block; }
+.brand-text { border-left:0.25mm solid #cbd6e3; padding-left:3.5mm; }
+.wordmark { font-size:12pt; font-weight:700; white-space:nowrap; line-height:1.25; color:var(--navy); letter-spacing:-0.25pt; }
+.tagline { font-size:8.5pt; color:var(--muted); margin-top:1.1mm; letter-spacing:.15pt; }
+.department { text-align:right; color:var(--muted); font-size:8pt; line-height:1.5; }
+.department b { display:block; color:var(--navy); font-size:9pt; font-weight:600; }
+main { position:relative; margin:0 19mm; padding-top:8mm; }
+.kicker { color:var(--violet); font-size:8pt; font-weight:700; letter-spacing:1.25pt; text-transform:uppercase; margin-bottom:2mm; }
+h1 { font-size:25pt; line-height:1.13; color:var(--navy); margin:0 0 4mm; font-weight:700; letter-spacing:-.8pt; }
+.meta { display:flex; justify-content:flex-start; gap:5mm; padding:2.7mm 0; border-top:.2mm solid var(--line); border-bottom:.2mm solid var(--line); font-size:9pt; color:var(--muted); }
+.meta b { color:var(--navy); font-weight:600; }
+.letter { margin-top:6.5mm; font-size:10.7pt; line-height:1.55; overflow-wrap:anywhere; }
+p { margin:0 0 3.7mm; }
+strong { color:var(--navy); font-weight:650; }
+.terms { margin:5mm 0 4mm; }
+h2 { margin:0 0 2.2mm; font-size:10pt; color:var(--navy); font-weight:700; letter-spacing:.1pt; }
+.terms ul { padding:0 0 0 4.3mm; margin:0; }
+.terms li { padding-left:.6mm; margin-bottom:1.5mm; }
+.terms li::marker { color:var(--violet); }
+.signatures { display:flex; gap:13mm; margin-top:5.5mm; align-items:flex-start; }
+.sign { width:50%; }
+.sign-heading { font-size:8.3pt; font-weight:600; color:var(--muted); margin-bottom:1mm; }
+.sign-space { height:12mm; border-bottom:.25mm solid #9aacc0; display:flex; align-items:center; }
+.sign-space img { max-height:11mm; max-width:100%; object-fit:contain; }
+.sign-name { font-size:10pt; font-weight:700; color:var(--navy); margin-top:2mm; }
+.sign-caption { font-size:8.3pt; color:var(--muted); line-height:1.45; margin-top:.5mm; }
+.footer { position:absolute; left:19mm; right:19mm; bottom:12mm; display:flex; align-items:center; justify-content:flex-start; gap:8mm; padding-top:4mm; border-top:.25mm solid var(--line); }
+.footer-info { flex:1; font-size:8.5pt; line-height:1.65; color:var(--muted); }
+.footer-info b { display:block; color:var(--navy); font-size:10pt; margin-bottom:.5mm; }
+.footer-info a { color:inherit; text-decoration:none; }
+.qr { width:25mm; flex:none; margin-left:auto; text-align:center; }
+.qr-space { width:21mm; height:21mm; margin:0 auto; border:.25mm dashed #b6c4d5; display:flex; align-items:center; justify-content:center; background:#fff; color:#75859a; font-size:7.5pt; line-height:1.3; }
+.qr-space img { width:100%; height:100%; object-fit:contain; }
+.qr-label { font-size:7pt; color:var(--muted); margin-top:1.1mm; }
+@media screen { .sheet { margin:20px auto; box-shadow:0 9px 32px #14263e20; } }
+@media print { body { background:white; } .sheet { margin:0; box-shadow:none; } }
+
+.sheet { break-after:page; }
+.sheet:last-child { break-after:auto; }
+.meta { justify-content:space-between; align-items:baseline; flex-wrap:wrap; }
+.footer { justify-content:space-between; align-items:center; }
+.letter { margin-top:5.5mm; font-size:10.5pt; line-height:1.48; }
+.letter p { margin-bottom:3.5mm; }
+.signatures { margin-top:5mm; }
+.sign { min-width:0; }
+.sign.single { width:80mm; }
+.sign-caption { font-size:8.5pt; }
+.section { margin-top:4mm; }
+.section h2 { font-size:10.5pt; margin-bottom:1.5mm; }
+.section p { margin-bottom:2.6mm; }
+.compact { font-size:10pt; line-height:1.42; }
+.compact p { margin-bottom:2.8mm; }
+.compact .section { margin-top:3.5mm; }
+.compact .section h2 { font-size:10pt; }
+.record { font-size:9.5pt; line-height:1.34; margin-top:4mm; }
+.record .section { margin-top:2.5mm; }
+.record p { margin-bottom:1.7mm; }
+.record .signatures { margin-top:2.5mm; }
+.record .sign-space { height:9mm; }
+.record table { border-collapse:collapse; width:100%; margin:2.5mm 0; table-layout:fixed; font-size:9pt; line-height:1.33; }
+.record th { text-align:left; font-size:8.2pt; color:white; background:#203653; padding:2mm 2mm; }
+.record td { padding:1.4mm 2mm; border-bottom:.2mm solid #d9e2ec; vertical-align:top; overflow-wrap:anywhere; }
+.record tbody tr:nth-child(even) { background:#f5f8fc; }
+.record .total td { font-weight:700; color:var(--navy); background:#edf3fa; border-top:.3mm solid #bbcce0; }
+.record .num { text-align:center; }
+.record .smallnote { color:var(--muted); font-size:8pt; margin:1.2mm 0 2mm; }
+.record .rule { border-top:.2mm solid var(--line); padding-top:2.5mm; }
+.page-index { font-size:8pt; color:var(--muted); }
+[data-field] { overflow-wrap:anywhere; }
+</style></head><body><article class="sheet" aria-label="Internship KPI Assessment"><svg class="art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" aria-hidden="true">
+ <defs><linearGradient id="brand" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#6543bc"/><stop offset=".55" stop-color="#2467cb"/><stop offset="1" stop-color="#04b5d7"/></linearGradient></defs>
+ <rect x="0" y="0" width="210" height="1.7" fill="url(#brand)"/>
+ <path d="M163 1.7H210V32L190 15Z" fill="#eff4fb"/>
+ <path d="M180 1.7H210V17Z" fill="#dce9f8"/>
+ <path d="M194 1.7H210V10Z" fill="#8c79d0"/>
+ <path d="M201 1.7H210V6.8Z" fill="#06b0d6"/>
+ <path d="M162 1.7L210 29" stroke="#d4deef" stroke-width=".35" fill="none"/>
+ <path d="M9 11V286M201 35V286" stroke="#dce4ed" stroke-width=".22"/>
+ <path d="M9 22V9H22M188 286H201V273" stroke="#253e62" stroke-width=".55" fill="none"/>
+ <path d="M11 18V11H18M192 284H199V277" stroke="#6543bc" stroke-width=".3" fill="none"/>
+ <path d="M0 297V278L31 297Z" fill="#eff4fb"/>
+ <path d="M0 297V287L17 297Z" fill="#dce9f8"/>
+ <rect x="0" y="295.3" width="210" height="1.7" fill="url(#brand)"/>
+</svg><header class="header">
+ <div class="brand"><img src="{{logo}}" alt="Quellflow official logo"><div class="brand-text"><div class="wordmark"><span data-field="orgName">Quellflow Technologies LLP</span></div><div class="tagline" data-field="orgTagline">Build Beyond Limits.</div></div></div>
+ 
+</header><main><div class="kicker">Performance and development</div><h1>Internship KPI Assessment</h1><div class="meta"><span>Reference no. &nbsp; <b data-field="documentId">[Document ID]</b></span><span>Review Date &nbsp; <b data-field="reviewDate">[Review Date]</b></span></div><section class="letter record"><p><strong>Intern:</strong> <strong data-field="candidateName">[Intern Full Name]</strong> &nbsp;·&nbsp; <strong>Role:</strong> <strong data-field="role">[Internship Role]</strong></p><p><strong>Review period:</strong> <span data-field="reviewStart">[Review Start]</span> – <span data-field="reviewEnd">[Review End]</span> &nbsp;·&nbsp; <strong>Cycle:</strong> <span data-field="reviewCycle">[Monthly / Final]</span></p><p><strong>Reviewer:</strong> <span data-field="reviewerName">[Reviewer Name]</span></p><section class="section"><h2>Performance assessment</h2><table><colgroup><col style="width:52%"><col style="width:15%"><col style="width:15%"><col style="width:18%"></colgroup><thead><tr><th>Performance indicator / evidence</th><th class="num">Weight</th><th class="num">Rating /5</th><th class="num">Points</th></tr></thead><tbody><tr><td><strong>Delivery & timeliness</strong><br><small>Agreed tasks / milestones completed</small></td><td class="num" data-field="kpi1Weight">25%</td><td class="num" data-field="kpi1Rating">[0–5]</td><td class="num" data-field="kpi1WeightedScore">[Score]</td></tr><tr><td><strong>Quality of work</strong><br><small>Accuracy, review feedback, rework</small></td><td class="num" data-field="kpi2Weight">25%</td><td class="num" data-field="kpi2Rating">[0–5]</td><td class="num" data-field="kpi2WeightedScore">[Score]</td></tr><tr><td><strong>Learning & initiative</strong><br><small>Skill development and problem solving</small></td><td class="num" data-field="kpi3Weight">20%</td><td class="num" data-field="kpi3Rating">[0–5]</td><td class="num" data-field="kpi3WeightedScore">[Score]</td></tr><tr><td><strong>Communication</strong><br><small>Updates, responsiveness, collaboration</small></td><td class="num" data-field="kpi4Weight">15%</td><td class="num" data-field="kpi4Rating">[0–5]</td><td class="num" data-field="kpi4WeightedScore">[Score]</td></tr><tr><td><strong>Professional conduct</strong><br><small>Attendance and policy adherence</small></td><td class="num" data-field="kpi5Weight">15%</td><td class="num" data-field="kpi5Rating">[0–5]</td><td class="num" data-field="kpi5WeightedScore">[Score]</td></tr><tr class="total"><td>Overall performance</td><td class="num">100%</td><td class="num">—</td><td class="num" data-field="overallScore">[ /100]</td></tr></tbody></table><p class="smallnote">Suggested weights. Rating scale: 0 = not demonstrated, 1 = poor, 2 = developing, 3 = meets expectations, 4 = exceeds expectations, 5 = outstanding. Points = rating ÷ 5 × weight. Rate against agreed targets; record evidence. Do not score unassessed items as zero.</p></section><section class="section"><h2>Evidence and feedback</h2><p><strong>Key achievements:</strong> <span data-field="achievements">[Evidence-based achievements]</span></p><p><strong>Improvement areas:</strong> <span data-field="improvementAreas">[Specific development needs]</span></p><p><strong>Next actions / targets:</strong> <span data-field="nextTargets">[Actions, owner and due date]</span></p><p><strong>Review outcome:</strong> <strong data-field="reviewOutcome">[Review outcome / status]</strong></p></section><div class="signatures"><div class="sign"><div class="sign-heading">Reviewed by</div><div class="sign-space" data-field="reviewerSignature" aria-label="Signature space"></div><div class="sign-name"><span data-field="reviewerName">[Reviewer name]</span></div><div class="sign-caption"><span data-field="reviewerDesignation">[Designation]</span></div></div><div class="sign"><div class="sign-heading">Acknowledged by the intern</div><div class="sign-space" data-field="candidateSignature" aria-label="Signature space"></div><div class="sign-name">Intern signature</div><div class="sign-caption">Date: ____________________</div></div></div></section></main><footer class="footer">
+ <div class="footer-info"><b><span data-field="orgName">Quellflow Technologies LLP</span></b><span data-field="orgContactLine1">[Address · Phone]</span><br><span data-field="orgContactLine2">[Email · Website]</span></div>
+ <div class="qr"><div class="qr-space" data-field="verificationQr">QR code</div><div class="qr-label">Internal verification</div></div>
+</footer></article></body></html>

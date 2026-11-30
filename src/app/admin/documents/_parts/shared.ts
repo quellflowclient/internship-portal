@@ -11,6 +11,7 @@ export const DOC_PANEL = {
   enrollment: null,
   draft: null,
   preview: null,
+  for: null,
   revoke: null,
 } as const;
 
@@ -86,4 +87,6 @@ export interface IssueInitial {
   eventDates: string;
   issueNote: string;
   signatoryId: string;
+  /** HTML design fields of a draft (f_<key> in the form). */
+  inputs: Record<string, string>;
 }

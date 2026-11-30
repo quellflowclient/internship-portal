@@ -1,6 +1,7 @@
 /**
  * Student → one document (docs/20 §7, docs/19 §8 P6 step 3). Shows the frozen snapshot as text,
- * a PDF link, and – for an issued offer / T&C / consent – the acceptance box.
+ * a link to the document (HTML design with "Save as PDF", docs/22 §12.5, or the PDF), and – for an issued
+ * offer / agreement / consent – the acceptance box. An accepted offer also links its acceptance letter.
  */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -10,6 +11,7 @@ import { requireRole } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { ACCEPT_DOC_TYPES, DOC_TYPE_LABEL } from "@/lib/labels";
 import { formatDate, formatDateTime } from "@/lib/utils";
+import { documentHref, isHtmlType } from "@/server/documents/html/designs";
 import { uuid } from "@/lib/validators";
 import type { MyAcceptance, MyDocument } from "../_parts/shared";
 import { AcceptForm } from "./accept-form";
@@ -68,6 +70,10 @@ export default async function StudentDocumentPage({ params }: { params: Promise<
     acceptance = (data as MyAcceptance | null) ?? null;
   }
   const canView = doc.status === "issued" || doc.status === "accepted";
+  const html = isHtmlType(doc.type) && !!(snapshot as { fields?: unknown }).fields;
+  const viewHref = html ? documentHref(doc.id, doc.type) : `/api/documents/${doc.id}/pdf`;
+  const { data: orgRow } = await supabase.from("org_settings").select("org_name, address").eq("id", 1).maybeSingle();
+  const org = orgRow as { org_name: string | null; address: string | null } | null;
 
   return (
     <>
@@ -76,8 +82,8 @@ export default async function StudentDocumentPage({ params }: { params: Promise<
       <article className="flex flex-col gap-3.5 rounded-xl border border-line bg-surface p-[18px] text-base leading-relaxed md:p-7">
         <div className="flex flex-wrap justify-between gap-3 border-b-2 border-fg pb-3.5">
           <div>
-            <div className="font-bold tracking-[0.06em]">QUELLFLOW TECHNOLOGIES LLP</div>
-            <small className="text-xs text-fg-3">Surendranagar, Gujarat</small>
+            <div className="font-bold tracking-[0.06em] uppercase">{org?.org_name ?? str(snapshot.org_name) ?? ""}</div>
+            {org?.address ? <small className="text-xs text-fg-3">{org.address.replace(/,?\s*\n\s*/g, ", ")}</small> : null}
           </div>
           <div className="text-right">
             <b className="text-sm">{doc.number}</b>
@@ -88,7 +94,7 @@ export default async function StudentDocumentPage({ params }: { params: Promise<
           </div>
         </div>
         <h1 className="text-lg font-bold">{title}</h1>
-        {body ? (
+        {body && !html ? (
           <div className="whitespace-pre-line break-words">{body}</div>
         ) : (
           <DL items={summary(snapshot)} />
@@ -96,10 +102,28 @@ export default async function StudentDocumentPage({ params }: { params: Promise<
       </article>
 
       {canView ? (
-        <a href={`/api/documents/${doc.id}/pdf`} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "md", "w-full no-underline md:w-fit")}>
-          View PDF
-        </a>
+        <div className="flex flex-col gap-2 md:flex-row">
+          <a
+            href={viewHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonClass(needsAcceptance && doc.status === "issued" ? "primary" : "secondary", "md", "w-full no-underline md:w-fit")}
+          >
+            {html ? (needsAcceptance && doc.status === "issued" ? "Read the full document" : "Open document") : "View PDF"}
+          </a>
+          {html && doc.type === "offer" && acceptance ? (
+            <a
+              href={documentHref(doc.id, doc.type, "acceptance")}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonClass("secondary", "md", "w-full no-underline md:w-fit")}
+            >
+              Acceptance letter
+            </a>
+          ) : null}
+        </div>
       ) : null}
+      {canView && html ? <p className="text-xs text-fg-3">The document opens in a new tab. Use “Save as PDF” there to keep a copy.</p> : null}
 
       {doc.status === "revoked" ? (
         <Notice tone="error" icon={<Info aria-hidden />}>

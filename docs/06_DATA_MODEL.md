@@ -28,7 +28,7 @@ payment_status    : created | paid | failed | refunded
 ## Admin settings (everything configurable – D-05)
 | Table | Key columns |
 |---|---|
-| `org_settings` | singleton row: org_name ("Quellflow Technologies LLP"), brand_name ("Quellflow"), address, llpin, website, contact_email, sender_name, sender_email, verify_base_url, logo_path, timezone ('Asia/Kolkata'), academic_year_start_month (default 6 = June), current_academic_year_label (computed or override, e.g. '2627') |
+| `org_settings` | singleton row: org_name ("Quellflow Technologies LLP"), brand_name ("Quellflow"), address, llpin, website, contact_email, contact_phone (E.164) and tagline (printed in the header and footer of HTML documents, 20261202000002), sender_name, sender_email, verify_base_url, logo_path, timezone ('Asia/Kolkata'), academic_year_start_month (default 6 = June), current_academic_year_label (computed or override, e.g. '2627') |
 | `numbering_schemes` | doc_type, pattern (e.g. `QF/OFR/{AY}/{SEQ:4}`, `QF-C-{AY}-{ROLE}-{SEQ:4}`), reset_per_academic_year bool, is_active, updated_by |
 | `signatories` | name, title, signature_path (private storage), stamp_path, is_active, sort |
 | `doc_template_signatories` | template_id, signatory_id, position (left/center/right) |
@@ -83,7 +83,7 @@ Tokens available in patterns: `{AY}` academic year label · `{YYYY}` · `{ROLE}`
 ## Documents & money
 | `doc_templates` | type, track, version, name, pdfme_schema jsonb, base_pdf_path, active, created_by |
 | `document_sequences` | scheme_id, academic_year_label, role_code null, last_no – unique(scheme_id, academic_year_label, role_code) |
-| `documents` | type, number (QF/OFR/2627/0001) / code (QF-C-2627-AA-0001) unique, enrollment_id, profile_id, template_id, data jsonb (snapshot of all fields), pdf_path, sha256, dsc_signed bool, status, version, supersedes_id, issued_by, issued_at, approved_by, revoked_by, revoked_at, revoke_reason |
+| `documents` | type, number (QF/OFR/2627/0001) / code (QF-C-2627-AA-0001) unique, enrollment_id, profile_id, template_id, data jsonb (snapshot of all fields; HTML designs add `design`, `inputs` (typed when issuing) and `fields` (every printed value), docs/20 §9), pdf_path, sha256, dsc_signed bool, status, version, supersedes_id, issued_by, issued_at, approved_by, revoked_by, revoked_at, revoke_reason |
 | `payments` | enrollment_id, razorpay_order_id, razorpay_payment_id, amount_inr, gst_inr, status, invoice_document_id, paid_at, refund_amount, refund_note |
 | `announcements` | scope (all/batch), batch_id, title, body_md, created_by, published_at |
 | `notifications` | profile_id, kind, payload jsonb, read_at |

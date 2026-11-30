@@ -39,3 +39,7 @@ desktop.ini
 
 # --- Vercel ---
 .vercel
+
+# --- Signature images (upload in Settings, Signatories; never commit to the public repo) ---
+*sign*.png
+*signature*.png

@@ -23,6 +23,9 @@ importers:
       '@supabase/supabase-js':
         specifier: ^2.119.2
         version: 2.119.2
+      bwip-js:
+        specifier: 4.11.4
+        version: 4.11.4
       clsx:
         specifier: ^2.1.1
         version: 2.1.1

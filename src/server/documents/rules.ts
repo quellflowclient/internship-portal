@@ -18,9 +18,11 @@ export const DOC_TYPES: DocType[] = [
   "custom_certificate",
   "experience",
   "lor",
+  "kpi_assessment",
+  "project_submission",
 ];
 
-export type DocGroup = "terms" | "certificates" | "letters";
+export type DocGroup = "terms" | "certificates" | "letters" | "reviews";
 
 export const DOC_GROUPS: { key: DocGroup; label: string; types: DocType[] }[] = [
   { key: "terms", label: "Offer & terms", types: ["offer", "tnc", "consent"] },
@@ -30,17 +32,28 @@ export const DOC_GROUPS: { key: DocGroup; label: string; types: DocType[] }[] = 
     types: ["certificate", "course_certificate", "project_certificate", "participation", "appreciation", "custom_certificate"],
   },
   { key: "letters", label: "Letters", types: ["joining", "experience", "lor"] },
+  { key: "reviews", label: "Reviews", types: ["kpi_assessment", "project_submission"] },
 ];
 
 /** Types that must be tied to an enrolment. */
-export const ENROLMENT_REQUIRED: DocType[] = ["offer", "tnc", "consent", "joining", "certificate", "course_certificate", "experience"];
+export const ENROLMENT_REQUIRED: DocType[] = [
+  "offer",
+  "tnc",
+  "consent",
+  "joining",
+  "certificate",
+  "course_certificate",
+  "experience",
+  "kpi_assessment",
+  "project_submission",
+];
 /** Types that may be tied to an enrolment. */
 export const ENROLMENT_OPTIONAL: DocType[] = ["lor"];
-/** Types with free text typed by the admin. */
-export const BODY_TYPES: DocType[] = ["lor", "custom_certificate"];
+/** Types with free text typed by the admin ({body}). The LOR uses the fields of its HTML design instead. */
+export const BODY_TYPES: DocType[] = ["custom_certificate"];
 /** Types tied to a project (required: the student is a builder on a non-ready-made project) or optionally naming one. */
 export const PROJECT_REQUIRED: DocType[] = ["project_certificate"];
-export const PROJECT_OPTIONAL: DocType[] = ["experience"];
+export const PROJECT_OPTIONAL: DocType[] = ["experience", "project_submission"];
 /** Printed landscape (certificate layout); everything else is a portrait letter. */
 export const CERTIFICATE_TYPES: DocType[] = [
   "certificate",

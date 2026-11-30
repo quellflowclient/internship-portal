@@ -9,6 +9,7 @@ import { STANDALONE_DOC_TYPES } from "@/lib/labels";
 import type { DocType } from "@/lib/types";
 import { fail, fromDb, type ActionResult } from "@/server/result";
 import { allowsEnrolment, BODY_TYPES, needsEnrolment, PROJECT_OPTIONAL, PROJECT_REQUIRED } from "./rules";
+import { missingInputs } from "./html/designs";
 import { buildSnapshot, contentHash, resolveSignatory, type DocData } from "./snapshot";
 
 export interface IssueCtx {
@@ -27,6 +28,8 @@ export interface DraftFields {
   eventDates: string | null;
   issueNote: string | null;
   signatoryId: string | null;
+  /** HTML design fields typed when issuing (cleaned by cleanInputs). */
+  inputs?: Record<string, string> | null;
   supersedesId?: string | null;
   version?: number;
 }
@@ -45,6 +48,8 @@ export async function checkRules(ctx: IssueCtx, f: DraftFields): Promise<{ ok: f
   if (needsEnrolment(f.type) && !f.enrollmentId) return no("Pick the enrolment", "enrollment_id");
   if (PROJECT_REQUIRED.includes(f.type) && !f.projectId) return no("Pick a project the student built", "project_id");
   if (BODY_TYPES.includes(f.type) && !f.body) return no("Type the text of the document", "body");
+  const missing = missingInputs(f.type, f.inputs)[0];
+  if (missing) return no(`Fill in “${missing.label}”`, `f_${missing.key}`);
 
   if (STANDALONE_DOC_TYPES.includes(f.type)) {
     if (!ctx.isOwner) return no("Certificates without an internship are issued by an owner, with a reason.");
@@ -114,6 +119,7 @@ export async function saveDraft(ctx: IssueCtx, f: DraftFields, draftId?: string 
     eventTitle: standalone || f.type === "custom_certificate" ? f.eventTitle : null,
     eventDates: standalone ? f.eventDates : null,
     signatory,
+    inputs: f.inputs ?? null,
   });
   if (!snap.ok) return no(snap.message);
 
@@ -168,6 +174,7 @@ export function draftFields(d: DraftRow): DraftFields {
     eventDates: d.event?.dates ?? d.data?.event_dates ?? null,
     issueNote: d.issue_note,
     signatoryId: d.signatory_id,
+    inputs: d.data?.inputs ?? null,
   };
 }
 

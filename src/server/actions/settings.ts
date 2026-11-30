@@ -14,23 +14,27 @@ import { toE164India } from "@/lib/phone";
 const PATH = "/admin/settings";
 
 /* ---------- Organisation ---------- */
+const optionalIndianPhone = z
+  .string()
+  .trim()
+  .transform((v, ctx) => {
+    if (v === "") return null;
+    const e = toE164India(v);
+    if (!e) {
+      ctx.addIssue({ code: "custom", message: "Enter a 10-digit Indian mobile number" });
+      return z.NEVER;
+    }
+    return e;
+  })
+  .nullish();
+
 const orgSchema = z.object({
   org_name: requiredText(200, "Legal name"),
   website: optionalUrl,
   contact_email: optionalEmail,
-  support_whatsapp: z
-    .string()
-    .trim()
-    .transform((v, ctx) => {
-      if (v === "") return null;
-      const e = toE164India(v);
-      if (!e) {
-        ctx.addIssue({ code: "custom", message: "Enter a 10-digit Indian mobile number" });
-        return z.NEVER;
-      }
-      return e;
-    })
-    .nullish(),
+  support_whatsapp: optionalIndianPhone,
+  contact_phone: optionalIndianPhone,
+  tagline: optionalText(80),
   verify_base_url: optionalUrl,
   address: optionalText(500),
 });
@@ -47,6 +51,8 @@ export async function updateOrg(_prev: ActionResult, fd: FormData): Promise<Acti
       website: v.website ?? null,
       contact_email: v.contact_email ?? null,
       support_whatsapp: v.support_whatsapp ?? null,
+      contact_phone: v.contact_phone ?? null,
+      tagline: v.tagline ?? null,
       verify_base_url: v.verify_base_url ? v.verify_base_url.replace(/\/+$/, "") : null,
       address: v.address ?? null,
     })

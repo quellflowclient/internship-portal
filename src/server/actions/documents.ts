@@ -12,6 +12,8 @@ import { done, fail, fromDb, fromZod, type ActionResult } from "@/server/result"
 import { formToObject, optionalText, requiredText, uuid } from "@/lib/validators";
 import type { DocType } from "@/lib/types";
 import { DOC_TYPES } from "@/server/documents/rules";
+import { BULK_DOC_TYPES, cleanInputs, inputsFor } from "@/server/documents/html/designs";
+import { DOC_TYPE_LABEL } from "@/lib/labels";
 import { checkRules, draftFields, DRAFT_FIELDS, issueDraft, saveDraft, type DraftFields, type IssueCtx } from "@/server/documents/issue";
 
 const DOCS = "/admin/documents";
@@ -55,11 +57,20 @@ const IssueForm = z.object({
   signatory_id: optionalId,
 });
 
+/** The HTML design fields of the form ("f_<key>"), cleaned for the type (docs/22 §12.5). */
+function designInputs(type: DocType, fd: FormData) {
+  const raw: Record<string, unknown> = {};
+  for (const [k, value] of fd.entries()) if (k.startsWith("f_") && typeof value === "string") raw[k.slice(2)] = value;
+  return cleanInputs(type, raw);
+}
+
 export async function issueFromForm(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
   const ctx = await ctxAdmin();
   const parsed = IssueForm.safeParse(formToObject(fd));
   if (!parsed.success) return fromZod(parsed.error);
   const v = parsed.data;
+  const typed = designInputs(v.type, fd);
+  if (typed.error) return fail(typed.error.message, { [`f_${typed.error.key}`]: typed.error.message });
   const f: DraftFields = {
     type: v.type,
     studentId: v.student_id,
@@ -70,6 +81,7 @@ export async function issueFromForm(_prev: ActionResult, fd: FormData): Promise<
     eventDates: v.event_dates,
     issueNote: v.issue_note,
     signatoryId: v.signatory_id,
+    inputs: typed.inputs,
   };
 
   // Check before anything is written, so a failed Issue does not leave stray drafts behind.
@@ -81,7 +93,7 @@ export async function issueFromForm(_prev: ActionResult, fd: FormData): Promise<
   if (!saved.ok) return saved.result;
   refresh();
   if (v.intent === "preview") {
-    return done("Draft saved. Open the preview below.", { redirectTo: `${DOCS}?new=1&draft=${saved.id}&preview=1` });
+    return done("Draft saved. Open the preview to check it.", { redirectTo: `${DOCS}?new=1&draft=${saved.id}&preview=1` });
   }
 
   const issued = await issueDraft(ctx, saved.id);
@@ -328,4 +340,126 @@ export async function issueAllEligible(batchId: string): Promise<ActionResult> {
   return done(
     `${issued} ${issued === 1 ? "certificate" : "certificates"} issued${left ? `, ${left} not issued: ${firstError}` : ""}`,
   );
+}
+
+/* =====================================================================
+ * Whole batch (Documents → Issue document → For: whole batch)
+ * One draft per enrolment, each still its own document (number, QR, revoke). Preview, then issue all.
+ * ===================================================================== */
+const BatchForm = z.object({
+  batch_id: z.string().trim().min(1, "Pick a batch").pipe(z.uuid("Pick a batch")),
+  type: z.enum(BULK_DOC_TYPES as [DocType, ...DocType[]], { error: "Pick a document that can be issued for a whole batch" }),
+});
+
+/** Which enrolments of a batch get the document (certificates: completed, and eligible for the internship certificate). */
+const BULK_STATUSES: Partial<Record<DocType, string[]>> = {
+  certificate: ["completed"],
+  course_certificate: ["completed"],
+};
+
+export async function createBatchDrafts(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
+  const ctx = await ctxAdmin();
+  const parsed = BatchForm.safeParse(formToObject(fd));
+  if (!parsed.success) return fromZod(parsed.error);
+  const { batch_id, type } = parsed.data;
+  const raw: Record<string, unknown> = {};
+  const allowed = new Set(inputsFor(type).filter((s) => !s.perStudent).map((s) => s.key));
+  for (const [k, value] of fd.entries()) if (k.startsWith("f_") && allowed.has(k.slice(2)) && typeof value === "string") raw[k.slice(2)] = value;
+  const typed = cleanInputs(type, raw);
+  if (typed.error) return fail(typed.error.message, { [`f_${typed.error.key}`]: typed.error.message });
+
+  const { data: enrolRows, error } = await ctx.supabase
+    .from("enrollments")
+    .select("id, student_id")
+    .eq("batch_id", batch_id)
+    .in("status", BULK_STATUSES[type] ?? ["assigned", "active", "completed"]);
+  if (error) return fromDb(error);
+  let enrols = (enrolRows ?? []) as { id: string; student_id: string }[];
+  if (!enrols.length) {
+    return fail(BULK_STATUSES[type] ? "No completed students in this batch yet. Mark them completed in Batch, Close." : "No students in this batch.");
+  }
+  const ids = enrols.map((e) => e.id);
+  const [docsRes, statsRes] = await Promise.all([
+    ctx.supabase.from("documents").select("enrollment_id").eq("type", type).in("enrollment_id", ids).in("status", ["draft", "issued", "accepted"]),
+    type === "certificate"
+      ? ctx.supabase.from("v_enrollment_stats").select("enrollment_id, eligible").in("enrollment_id", ids)
+      : Promise.resolve({ data: null }),
+  ]);
+  const has = new Set(((docsRes.data ?? []) as { enrollment_id: string }[]).map((d) => d.enrollment_id));
+  let notEligible = 0;
+  if (statsRes.data) {
+    const ok = new Set(((statsRes.data ?? []) as { enrollment_id: string; eligible: boolean }[]).filter((s) => s.eligible).map((s) => s.enrollment_id));
+    notEligible = enrols.filter((e) => !ok.has(e.id) && !has.has(e.id)).length;
+    enrols = enrols.filter((e) => ok.has(e.id));
+  }
+  const todo = enrols.filter((e) => !has.has(e.id));
+  const label = DOC_TYPE_LABEL[type].toLowerCase();
+  const listHref = `${DOCS}?batch=${batch_id}&status=draft`;
+  if (!todo.length) {
+    return done(`Every student already has a ${label} (or a draft of it).${notEligible ? ` ${notEligible} not eligible: issue those one by one.` : ""}`, {
+      redirectTo: listHref,
+    });
+  }
+
+  let made = 0;
+  let firstError = "";
+  for (const e of todo) {
+    const saved = await saveDraft(ctx, {
+      type,
+      studentId: e.student_id,
+      enrollmentId: e.id,
+      projectId: null,
+      body: null,
+      eventTitle: null,
+      eventDates: null,
+      issueNote: null,
+      signatoryId: null,
+      inputs: typed.inputs,
+    });
+    if (saved.ok) made++;
+    else {
+      firstError ||= saved.result && !saved.result.ok ? saved.result.message : "";
+      if (made === 0) break; // the same problem (no template, no permission) would repeat for everyone
+    }
+  }
+  refresh();
+  if (!made) return fail(firstError || "No draft could be made.");
+  const skipped = todo.length - made;
+  return done(
+    `${made} ${made === 1 ? "draft" : "drafts"} made. Open a few to check them, then issue all.${skipped ? ` ${skipped} failed: ${firstError}` : ""}${notEligible ? ` ${notEligible} not eligible: issue those one by one.` : ""}`,
+    { redirectTo: listHref },
+  );
+}
+
+/** Issues every draft of the batch's enrolments (all types), one by one; each keeps its own number and QR. */
+export async function issueBatchDrafts(batchId: string): Promise<ActionResult> {
+  const ctx = await ctxAdmin();
+  if (!uuid.safeParse(batchId).success) return fail("This batch no longer exists.");
+  const { data: enrolRows } = await ctx.supabase.from("enrollments").select("id").eq("batch_id", batchId);
+  const ids = ((enrolRows ?? []) as { id: string }[]).map((e) => e.id);
+  if (!ids.length) return fail("No students in this batch.");
+  const { data: draftRows, error } = await ctx.supabase
+    .from("documents")
+    .select("id")
+    .in("enrollment_id", ids)
+    .eq("status", "draft")
+    .order("created_at");
+  if (error) return fromDb(error);
+  const drafts = (draftRows ?? []) as { id: string }[];
+  if (!drafts.length) return done("No drafts left in this batch.");
+
+  let issued = 0;
+  let firstError = "";
+  for (const d of drafts) {
+    const r = await issueDraft(ctx, d.id);
+    if (r.ok) issued++;
+    else {
+      firstError ||= r.result && !r.result.ok ? r.result.message : "";
+      if (issued === 0) break; // missing signature or numbering: the same error would repeat for everyone
+    }
+  }
+  refresh();
+  if (!issued) return fail(firstError || "No document could be issued.");
+  const left = drafts.length - issued;
+  return done(`${issued} ${issued === 1 ? "document" : "documents"} issued${left ? `, ${left} still drafts: ${firstError}` : ""}`);
 }
