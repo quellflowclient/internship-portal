@@ -13,16 +13,16 @@ export interface SessionInfo {
 /** Current user + profile (RLS: users can always read their own profile). Cached per request. */
 export const getSession = cache(async (): Promise<SessionInfo | null> => {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
+  // getClaims() checks the token signature locally (ES256 keys, cached JWKS): no round trip to Supabase Auth per request.
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims?.sub) return null;
   const { data: profile } = await supabase
     .from("profiles")
     .select("id, role, is_owner, is_active, full_name, email, phone, created_at")
-    .eq("id", user.id)
+    .eq("id", claims.sub)
     .maybeSingle<Profile>();
-  return { userId: user.id, email: user.email ?? "", profile: profile ?? null };
+  return { userId: claims.sub, email: (claims.email as string | undefined) ?? "", profile: profile ?? null };
 });
 
 export function homeFor(role: UserRole): string {

@@ -20,7 +20,14 @@ const nextConfig: NextConfig = {
     "/api/batches/[code]/zip": ["./node_modules/.pnpm/@sparticuz+chromium@*/node_modules/@sparticuz/chromium/bin/**/*"],
   },
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    return [
+      { source: "/(.*)", headers: securityHeaders },
+      // Icons and images in /public change rarely: a day in the browser, a week on the CDN.
+      {
+        source: "/:file(favicon.ico|icon.png|apple-icon.png|logo.png|logo.svg|brand/.*)",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400" }],
+      },
+    ];
   },
 };
 

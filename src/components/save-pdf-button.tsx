@@ -147,7 +147,7 @@ export function SavePdfButton({
         );
       }
 
-      const res = await fetch(href, { credentials: "same-origin", cache: "no-store" });
+      const res = await fetch(href, { credentials: "same-origin", cache: "no-cache" }); // revalidates by ETag: an unchanged PDF is not printed again
       if (!res.ok) throw new Failed((await res.text().catch(() => "")).slice(0, 200) || "The PDF could not be made. Try again.");
       const name = nameFrom(res, fileName);
       const blob = await res.blob();

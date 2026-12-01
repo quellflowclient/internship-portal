@@ -65,6 +65,9 @@ describe("parseRoadmapJson", () => {
 
   it("4. the highest day is within the plan; past the 5-day-week count is a warning", () => {
     expect(errorsOf(doc([item(1, 31, { week: 7 })]))).toContain("Item 1: day 31 is past the 30 days of this plan");
+    const batch = { course_code: "AA", duration_days: 30, max_day: 45 };
+    expect(parseRoadmapJson(doc([item(1, 38, { week: 7, kind: "milestone", duration_min: null })]), batch).ok).toBe(true);
+    expect(errorsOf(doc([item(1, 46, { week: 8 })]), batch)).toContain("Item 1: day 46 is past the 45 days of this batch");
     const six = parseRoadmapJson(doc([item(1, 25, { week: 5, kind: "milestone", duration_min: null })]), { course_code: "AA", duration_days: 30 });
     expect(six.ok).toBe(true);
     if (six.ok) expect(six.warnings.join(" ")).toContain("Day 25 is past 22 class days");

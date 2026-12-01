@@ -70,9 +70,9 @@ export function durationText(
   return base && h ? `${base} (${h} ${h === 1 ? "hour" : "hours"})` : base;
 }
 
+/** The enrolment's own dates win (a batch may run longer than its plan, e.g. 45 days); the plan length is the fallback. */
 function durationDays(startIso: string | null | undefined, endIso: string | null | undefined, planDays?: number | null): string {
-  if (planDays && planDays > 0) return `${planDays} ${planDays === 1 ? "day" : "days"}`;
-  if (!startIso || !endIso) return "";
+  if (!startIso || !endIso) return planDays && planDays > 0 ? `${planDays} ${planDays === 1 ? "day" : "days"}` : "";
   const ms = Date.parse(`${endIso.slice(0, 10)}T00:00:00Z`) - Date.parse(`${startIso.slice(0, 10)}T00:00:00Z`);
   if (!Number.isFinite(ms) || ms < 0) return "";
   const days = Math.round(ms / 86_400_000) + 1;

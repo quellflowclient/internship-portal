@@ -81,7 +81,8 @@ function zodErrors(err: z.ZodError): string[] {
  * Parses and checks roadmap JSON: the docs/21 §2 field rules and every point of its self-check list.
  * `expect` = the plan being replaced (its course code and length must match).
  */
-export function parseRoadmapJson(text: string, expect?: { course_code: string; duration_days: number }): ParseResult {
+/** `max_day`: a batch may run longer than its plan (e.g. 45 days on a 30-day plan): its calendar days are the limit. */
+export function parseRoadmapJson(text: string, expect?: { course_code: string; duration_days: number; max_day?: number }): ParseResult {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
@@ -101,6 +102,7 @@ export function parseRoadmapJson(text: string, expect?: { course_code: string; d
   if (expect && doc.course_code !== expect.course_code) add(`course_code is ${doc.course_code}, but this roadmap is ${expect.course_code}`);
   if (expect && doc.duration_days !== expect.duration_days) add(`duration_days is ${doc.duration_days}, but this roadmap is ${expect.duration_days} days`);
   const maxDay = MAX_CLASS_DAY[doc.duration_days];
+  const dayLimit = Math.max(doc.duration_days, expect?.max_day ?? 0);
 
   let prevDay = 0;
   doc.items.forEach((it, idx) => {
@@ -116,7 +118,7 @@ export function parseRoadmapJson(text: string, expect?: { course_code: string; d
       add(`${at}: week ${it.week} does not match day ${it.day} (should be week ${week}, or ${Math.ceil(it.day / 6)} with 6 class days a week)`);
     }
     // 4. highest day within the plan length (the database rule); past the 5-day-week count is a warning below.
-    if (it.day > doc.duration_days) add(`${at}: day ${it.day} is past the ${doc.duration_days} days of this plan`);
+    if (it.day > dayLimit) add(`${at}: day ${it.day} is past the ${dayLimit} days of this ${expect?.max_day ? "batch" : "plan"}`);
     // 6. session/test have minutes; others null.
     if (TIMED.includes(it.kind) && it.duration_min === null) add(`${at}: a ${it.kind} needs duration_min`);
     if (!TIMED.includes(it.kind) && it.duration_min !== null) add(`${at}: duration_min must be null for a ${it.kind}`);

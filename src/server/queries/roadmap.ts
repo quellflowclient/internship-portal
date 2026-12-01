@@ -11,8 +11,13 @@ import type { PlanKind, PlanResource } from "@/lib/types";
 export interface CurrentRoadmap {
   course_code: string;
   duration_days: number;
+  /** Batch only: its calendar days (end − start + 1), the highest class day its roadmap may use. */
+  max_day?: number;
   items: CurrentItem[];
 }
+
+/** Calendar days of a batch, both ends included. */
+export const batchDays = (start: string, end: string) => Math.round((Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86_400_000) + 1;
 
 type TplItem = {
   seq: number;
@@ -60,8 +65,13 @@ export async function getLibraryRoadmap(supabase: SupabaseClient, coursePlanId: 
 
 /** The batch roadmap (live items), with has_history / moves per item. Admin only (get_batch_roadmap). */
 export async function getBatchRoadmap(supabase: SupabaseClient, batchId: string): Promise<CurrentRoadmap | null> {
-  const { data, error } = await supabase.rpc("get_batch_roadmap", { p_batch: batchId });
+  const [{ data, error }, { data: b }] = await Promise.all([
+    supabase.rpc("get_batch_roadmap", { p_batch: batchId }),
+    supabase.from("batches").select("start_date, end_date").eq("id", batchId).maybeSingle(),
+  ]);
   if (error || !data) return null;
   const r = data as CurrentRoadmap;
-  return { ...r, items: (r.items ?? []).map((it) => ({ ...it, resources: it.resources ?? [] })) };
+  const dates = b as { start_date: string; end_date: string } | null;
+  const max_day = dates ? batchDays(dates.start_date, dates.end_date) : undefined;
+  return { ...r, max_day, items: (r.items ?? []).map((it) => ({ ...it, resources: it.resources ?? [] })) };
 }

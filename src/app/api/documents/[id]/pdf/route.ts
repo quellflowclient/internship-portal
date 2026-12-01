@@ -39,6 +39,8 @@ type Doc = {
   verify_token: string | null;
   template_id: string;
   data: Partial<DocData>;
+  content_hash: string | null;
+  updated_at: string;
 };
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -51,12 +53,18 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const supabase = await createClient();
   const { data } = await supabase
     .from("documents")
-    .select("id, type, number, status, verify_token, template_id, data")
+    .select("id, type, number, status, verify_token, template_id, data, content_hash, updated_at")
     .eq("id", id)
     .maybeSingle();
   const doc = data as Doc | null;
   // RLS limits students to their own documents; of those, only issued or accepted ones (no drafts, revoked or replaced).
   if (!doc || (!isAdmin && doc.status !== "issued" && doc.status !== "accepted")) return text(404, "Document not found");
+
+  // Same document, same status, same content: the browser's copy is still right, skip printing it again (Chromium takes 1-5 s).
+  const etag = `"${doc.status}-${doc.content_hash ?? doc.updated_at}"`;
+  if (req.headers.get("if-none-match") === etag) {
+    return new NextResponse(null, { status: 304, headers: { ETag: etag, "Cache-Control": "private, no-cache" } });
+  }
 
   // Templates are admin-only in RLS; a student who may see the document gets its (immutable) template version here.
   const fields = "title, layout, background_path";
@@ -97,7 +105,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       headers: {
         "Content-Type": "application/pdf",
         "Content-Disposition": `${disposition}; filename="${fileName}"`,
-        "Cache-Control": "private, no-store",
+        "Cache-Control": "private, no-cache",
+        ETag: etag,
         "X-Robots-Tag": "noindex",
       },
     });

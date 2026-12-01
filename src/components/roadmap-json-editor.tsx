@@ -122,7 +122,7 @@ export function RoadmapJsonEditor({
   target: "library" | "batch";
   targetId: string;
   fileName: string;
-  current: { course_code: string; duration_days: number; items: CurrentItem[] };
+  current: { course_code: string; duration_days: number; max_day?: number; items: CurrentItem[] };
   closeHref: string;
 }) {
   const toast = useToast();
@@ -157,7 +157,7 @@ export function RoadmapJsonEditor({
   };
 
   const check = () => {
-    const res = parseRoadmapJson(text, { course_code: current.course_code, duration_days: current.duration_days });
+    const res = parseRoadmapJson(text, { course_code: current.course_code, duration_days: current.duration_days, max_day: current.max_day });
     if (!res.ok) {
       setErrors(res.errors);
       setWarnings([]);
