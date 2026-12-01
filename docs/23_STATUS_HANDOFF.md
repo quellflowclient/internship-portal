@@ -332,3 +332,24 @@ Read this first when starting a new session. It holds the context of the build c
   - The old draft (made before the HTML designs) still prints with pdfme; saving it again switches it to the design.
   - **Owner to try in real Chrome/Edge:** the folder picker (a native dialog), saving into `<year>\<code>_<Name>\`, and the auto "PDF saved" tick.
   - Other designs' page counts on Vercel are unchecked (none issued yet).
+
+## 18. Records folder, pending fixes, E2E (2 Dec)
+
+- **Records folder** (owner): `C:\Users\15ind\OneDrive\Desktop\Quellflow\docs\Hiring\`, with `README.txt` inside. Layout: `2026-27\students\<code>_<Name>\{01_application, 02_payments, 03_documents}`, plus `batches\<code>\close\`.
+  - Live Settings: `local_files_root` = that path; `documents_root` is **empty**, so PDFs go to each student's `03_documents`. Payment proof names and folders are shown in the payment form (checked live).
+- **Pending fixes:** digest toggle (Settings → Organisation), plan "New share link" (`new_plan_share_token`), project certificate track `PR`, tablet students list, `aria-describedby` on field errors. Default document role is now "`<course>` Intern". Migration `20261202000004_pending_fixes.sql`. 329 tests and the build are green; committed locally; needs the live push OK.
+- **E2E on live (dummy student QF-2627-0003 "Riya Shah", batch AA30-2612-S1):**
+  - Passed:
+    - lead → convert → student (planned program carried over);
+    - Start individually (plan, program and date prefilled) → batch + enrolment, fee ₹1,499 from Complete;
+    - roadmap v1 published;
+    - offer QF-OFR-2627-AA-0002 issued; PDF is 1 page and named `QF-OFR-2627-AA-0002_Riya-Shah.pdf`; no money in the text; `/v/<token>` shows "Valid document … Signed by Ashish Patel";
+    - fee recorded, proof path shown;
+    - Daily instruction published;
+    - working report page with roadmap fill + Issue timesheet.
+  - **Findings:**
+    1. Assigning does NOT create offer/agreement/consent drafts (docs/19 action map says it should); offers are made by hand.
+    2. The offer said "internship as AI Automation"; now fixed to "AI Automation Intern".
+    3. **`CRON_SECRET` not set**, so the daily job never runs and enrolments never become active (assigned → active needs accepted docs + cron). Completion, certificates and close are blocked until then.
+    4. The report page has two toggles with the same meaning (fill from plan / roadmap); merge them.
+  - **Not tested (needs a student login, owner):** accept offer/agreement/consent, punch, timesheet entry, student PDF download; then activation, mark completed, certificates, ZIP, archive.

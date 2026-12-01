@@ -237,7 +237,7 @@ export async function buildSnapshot(
     const course = enrol.batch?.course_plans?.courses;
     const days = enrol.batch?.course_plans?.duration_days;
     if (course) data.programme = days ? `${course.name}, ${days} days` : course.name;
-    if (course) data.role = course.name;
+    if (course) data.role = `${course.name} Intern`;
     if (enrol.batch?.code) data.batch = enrol.batch.code;
     data.start_date = enrol.start_date;
     data.end_date = enrol.end_date;

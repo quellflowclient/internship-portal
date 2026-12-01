@@ -8,6 +8,8 @@
  *   <Pager path="/admin/students" params={searchParams} total={58} page={1} show={0} />
  *
  * On phones every cell inside <Wide> is hidden and the row becomes "main + end".
+ * On tablets (768–1023px) an optional `colsMd` grid applies, and cells marked `lg` (head kind "lg"/"lg-right",
+ * <Wide lg>) are hidden too.
  */
 import * as React from "react";
 import Link from "next/link";
@@ -18,22 +20,32 @@ import { hrefWith, PAGE_SIZE, type SearchParams } from "@/lib/url";
 
 export function List({
   cols,
+  colsMd,
   head,
   empty = "Nothing matches these filters.",
   children,
 }: {
   cols: string;
-  head?: [label: string, kind?: "wide" | "wide-right"][];
+  /** Grid for tablets (768–1023px); leave out the columns marked `lg`. */
+  colsMd?: string;
+  head?: [label: string, kind?: "wide" | "wide-right" | "lg" | "lg-right"][];
   empty?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const rows = React.Children.toArray(children).filter(Boolean);
   return (
-    <div style={{ ["--cols" as string]: cols }}>
+    <div style={{ ["--cols" as string]: cols, ...(colsMd ? { ["--cols-md" as string]: colsMd } : {}) }}>
       {head ? (
         <div className="qf-list-head h-[38px] rounded-t-xl border-b border-line bg-surface-2 text-xs font-medium text-fg-3">
           {head.map(([label, kind], i) => (
-            <span key={i} className={cn(kind?.startsWith("wide") && "qf-wide", kind === "wide-right" && "justify-self-end")}>
+            <span
+              key={i}
+              className={cn(
+                kind && "qf-wide",
+                kind?.startsWith("lg") && "qf-lg",
+                kind?.endsWith("-right") && "justify-self-end",
+              )}
+            >
               {label}
             </span>
           ))}
@@ -78,8 +90,8 @@ export function MainCell({ title, sub, narrow, avatar, icon }: { title: React.Re
   );
 }
 
-export function Wide({ children, right, className }: { children: React.ReactNode; right?: boolean; className?: string }) {
-  return <span className={cn("qf-wide min-w-0 truncate text-sm", right && "justify-self-end", className)}>{children}</span>;
+export function Wide({ children, right, lg, className }: { children: React.ReactNode; right?: boolean; lg?: boolean; className?: string }) {
+  return <span className={cn("qf-wide min-w-0 truncate text-sm", right && "justify-self-end", lg && "qf-lg", className)}>{children}</span>;
 }
 
 export function End({ children }: { children: React.ReactNode }) {

@@ -73,7 +73,8 @@ export default async function BatchStudents({ params, searchParams }: { params: 
       <Card>
         <List
           cols="minmax(0,2fr) 90px 120px 96px 80px 110px 20px"
-          head={[["Student"], ["Type", "wide"], ["Status", "wide"], ["Attendance", "wide-right"], ["Tasks", "wide-right"], ["Certificate"], ["", "wide"]]}
+          colsMd="minmax(0,1fr) 112px 84px 104px 16px"
+          head={[["Student"], ["Type", "lg"], ["Status", "wide"], ["Attendance", "wide-right"], ["Tasks", "lg-right"], ["Certificate"], ["", "wide"]]}
           empty="No students in this batch yet."
         >
           {rows.map((r, i) => {
@@ -84,8 +85,21 @@ export default async function BatchStudents({ params, searchParams }: { params: 
             const name = r.student?.full_name ?? "Student";
             return (
               <ListRow key={r.id} href={r.student ? `/admin/students/${encodeURIComponent(r.student.code)}` : batchPath(b.code, "students")} i={i}>
-                <MainCell avatar={name} title={name} sub={r.student?.code} narrow={TYPE[r.type].label} />
-                <Wide>
+                <MainCell
+                  avatar={name}
+                  title={name}
+                  sub={
+                    <>
+                      {r.student?.code}
+                      <span className="qf-below-lg">
+                        {r.student?.code ? ", " : ""}
+                        {TYPE[r.type].label}
+                        {s?.tasks_pct != null ? <span className="qf-wide">, tasks {s.tasks_pct}%</span> : null}
+                      </span>
+                    </>
+                  }
+                />
+                <Wide lg>
                   <Pill tone={TYPE[r.type].tone}>{TYPE[r.type].label}</Pill>
                 </Wide>
                 <Wide>
@@ -95,7 +109,7 @@ export default async function BatchStudents({ params, searchParams }: { params: 
                   {low ? <TriangleAlert role="img" aria-label={`Below ${minAtt}%`} className="mr-1 inline size-3.5 align-[-2px]" /> : null}
                   {s?.attendance_pct != null ? `${s.attendance_pct}%` : "—"}
                 </Wide>
-                <Wide right className="font-semibold">
+                <Wide right lg className="font-semibold">
                   {s?.tasks_pct != null ? `${s.tasks_pct}%` : "—"}
                 </Wide>
                 <End>

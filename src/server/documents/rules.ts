@@ -120,7 +120,7 @@ export const SAMPLE_VALUES: Record<string, string> = {
   batch: "AA30-2612-1",
   start_date: "2026-12-01",
   end_date: "2026-12-30",
-  role: "AI Automation",
+  role: "AI Automation Intern",
   result: "Completed with distinction",
   project: "Invoice reader bot",
   event_title: "Hands-on workshop on AI agents",

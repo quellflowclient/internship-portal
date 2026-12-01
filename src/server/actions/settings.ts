@@ -64,6 +64,18 @@ export async function updateOrg(_prev: ActionResult, fd: FormData): Promise<Acti
   return done("Organisation details saved");
 }
 
+/* ---------- Daily digest email (docs/22 Step G). Goes to every active admin when RESEND_API_KEY is set. ---------- */
+export async function updateDigest(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
+  const { supabase } = await assertOwner();
+  const on = fd.get("digest_enabled") === "on";
+  const { data, error } = await supabase.from("org_settings").update({ digest_enabled: on }).eq("id", 1).select("id");
+  if (error) return fromDb(error);
+  if (!data?.length) return fail("You don’t have permission to do this.");
+  revalidatePath(PATH);
+  revalidatePath("/admin");
+  return done(on ? "Daily digest email is on" : "Daily digest email is off");
+}
+
 /* ---------- Local files and rules ---------- */
 const pct = (label: string) =>
   z.coerce.number({ message: `${label} must be a number` }).int(`${label} must be a whole number`).min(0, `${label} must be 0 to 100`).max(100, `${label} must be 0 to 100`);

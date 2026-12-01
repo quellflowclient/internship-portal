@@ -381,6 +381,20 @@ export function Field({
   className?: string;
   children: React.ReactNode;
 }) {
+  // The control (the child whose id is htmlFor) is described by the error or hint below it.
+  // <FieldError> inside an <ActionForm> adds its own id to the control when it shows (components/toast.tsx).
+  const describedBy = error ? `${htmlFor}-error` : hint ? `${htmlFor}-hint` : undefined;
+  type Ctl = { id?: string; "aria-describedby"?: string; "aria-invalid"?: boolean };
+  const kids = describedBy
+    ? React.Children.map(children, (c) =>
+        React.isValidElement<Ctl>(c) && c.props.id === htmlFor
+          ? React.cloneElement(c, {
+              "aria-describedby": [c.props["aria-describedby"], describedBy].filter(Boolean).join(" "),
+              ...(error ? { "aria-invalid": true } : {}),
+            })
+          : c,
+      )
+    : children;
   return (
     <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
       <Label htmlFor={htmlFor}>
@@ -395,13 +409,15 @@ export function Field({
           </>
         ) : null}
       </Label>
-      {children}
+      {kids}
       {error ? (
         <p id={`${htmlFor}-error`} className="text-xs text-bad">
           {error}
         </p>
       ) : hint ? (
-        <p className="text-xs text-fg-3">{hint}</p>
+        <p id={`${htmlFor}-hint`} className="text-xs text-fg-3">
+          {hint}
+        </p>
       ) : null}
     </div>
   );

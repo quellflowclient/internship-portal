@@ -231,6 +231,21 @@ h3 {
     display: none !important;
   }
 }
+/* Tablets (768–1023px): lists may give a shorter grid (--cols-md) and hide secondary cells (.qf-lg). */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .qf-list-head,
+  .qf-list-row {
+    grid-template-columns: var(--cols-md, var(--cols));
+  }
+  .qf-lg {
+    display: none !important;
+  }
+}
+@media (min-width: 1024px) {
+  .qf-below-lg {
+    display: none !important;
+  }
+}
 
 /* ---------- side panel (desktop) / bottom sheet (phone) ---------- */
 .qf-panel {

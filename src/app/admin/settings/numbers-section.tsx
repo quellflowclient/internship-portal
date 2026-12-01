@@ -25,9 +25,17 @@ function kindLabel(kind: string): string {
 /** Sample values used for the preview (docs/19 DB-2). */
 function sampleTokens(kind: string): Record<string, string> {
   if (kind === "batch" || kind === "batch:individual") return { TRACK: "AA", DUR: "30", YYMM: "2612" };
-  if (kind.startsWith("doc:")) return { TRACK: "AA" };
+  if (kind.startsWith("doc:")) return { TRACK: DOC_TRACK[kind.slice(4)] ?? "AA" };
   return {};
 }
+
+/** Fixed track codes in issue_document(); other documents use the batch's tech stack (sample AA). */
+const DOC_TRACK: Record<string, string> = {
+  project_certificate: "PR",
+  participation: "GN",
+  appreciation: "GN",
+  custom_certificate: "GN",
+};
 
 const ORDER = (k: string) => (k === "lead" ? 0 : k.startsWith("batch") ? 1 : k.startsWith("doc:") ? 2 : 3);
 
@@ -45,7 +53,8 @@ export async function NumbersSection() {
   return (
     <>
       <Notice tone="info">
-        Read-only for now. Sample values: track AA, 30 days, December 2026. Numbers are given out in order and never reused.
+        Read-only for now. Sample values: track AA, 30 days, December 2026. Project certificates use track PR; participation,
+        appreciation and custom certificates use GN. Numbers are given out in order and never reused.
       </Notice>
       <Card>
         <CardHeader title="Document numbers" info="How codes for leads, batches, documents and projects are built. {AY} is the academic year, {SEQ} the running number." />

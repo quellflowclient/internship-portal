@@ -4,6 +4,7 @@ import { Drawer } from "@/components/drawer";
 import { ActionForm, CopyButton, FieldError, SubmitButton } from "@/components/toast";
 import { ButtonLink, Checkbox, Field, IconAnchor, Notice, RadioSegment, Textarea } from "@/components/ui";
 import { updateLibraryPlan } from "@/server/actions/plan-library";
+import { NewShareLink } from "./new-share-link";
 import { plural, publicPath, USE_OPTIONS, type LibraryPlan } from "./shared";
 
 /** Plans → ?open=<course plan id>: use, public summary, share link. Items open the template editor (?tpl=). */
@@ -69,6 +70,9 @@ export function PlanPanel({
             <Printer aria-hidden />
           </IconAnchor>
           <span className="text-xs text-fg-3">No dates and no fee on this page.</span>
+        </div>
+        <div>
+          <NewShareLink key={plan.share_token} planId={plan.id} origin={origin} />
         </div>
         {!live ? (
           <Notice tone="warn" icon={<Lock aria-hidden />}>

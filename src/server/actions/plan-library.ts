@@ -43,6 +43,20 @@ export async function updateLibraryPlan(_prev: ActionResult, fd: FormData): Prom
   return done("Plan saved");
 }
 
+/** Makes a new share token for a library plan, so the old /p/<token> link stops working. */
+export async function newPlanShareLink(planId: string): Promise<{ ok: true; token: string } | { ok: false; message: string }> {
+  const { supabase } = await assertAdmin();
+  const parsed = uuid.safeParse(planId);
+  if (!parsed.success) return { ok: false, message: "This plan was not found. Reload the page." };
+  const { data, error } = await supabase.rpc("new_plan_share_token", { p_plan: parsed.data });
+  if (error || typeof data !== "string") {
+    const r = fromDb(error);
+    return { ok: false, message: error && r && !r.ok ? r.message : "Could not make a new link. Try again." };
+  }
+  refresh();
+  return { ok: true, token: data };
+}
+
 const stackSchema = z.object({
   code: z
     .string()

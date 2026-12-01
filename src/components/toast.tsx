@@ -132,12 +132,52 @@ function TooltipLayer() {
   );
 }
 
-const FieldErrors = React.createContext<Record<string, string> | undefined>(undefined);
-/** Error text for one field inside an <ActionForm> (use next to the input). */
+type FieldErrorsCtx = { errs?: Record<string, string>; scope: string; form: React.RefObject<HTMLFormElement | null> };
+const FieldErrors = React.createContext<FieldErrorsCtx | undefined>(undefined);
+
+/** Id of the error text for field `name` in the form with this scope (unique per form on the page). */
+export const fieldErrorId = (scope: string, name: string) => `${scope}-${name.replace(/[^A-Za-z0-9_-]/g, "_")}-error`;
+
+/**
+ * Error text for one field inside an <ActionForm> (use next to the input). While it shows, the form control
+ * with this name gets aria-describedby (pointing at the error) and aria-invalid; both are removed again after.
+ */
 export function FieldError({ name }: { name: string }) {
-  const errs = React.useContext(FieldErrors);
-  const msg = errs?.[name];
-  return msg ? <p className="text-xs text-bad">{msg}</p> : null;
+  const ctx = React.useContext(FieldErrors);
+  const msg = ctx?.errs?.[name];
+  const id = ctx ? fieldErrorId(ctx.scope, name) : undefined;
+  const form = ctx?.form;
+
+  React.useEffect(() => {
+    const el = form?.current;
+    if (!msg || !el || !id) return;
+    const item = el.elements.namedItem(name);
+    const controls = (item instanceof RadioNodeList ? Array.from(item) : item ? [item] : []).filter(
+      (c): c is HTMLElement => c instanceof HTMLElement && !(c instanceof HTMLInputElement && c.type === "hidden"),
+    );
+    const before = controls.map((c) => [c.getAttribute("aria-describedby"), c.getAttribute("aria-invalid")] as const);
+    for (const c of controls) {
+      const ids = new Set((c.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean));
+      ids.add(id);
+      c.setAttribute("aria-describedby", [...ids].join(" "));
+      c.setAttribute("aria-invalid", "true");
+    }
+    return () => {
+      controls.forEach((c, i) => {
+        const [desc, inv] = before[i];
+        if (desc === null) c.removeAttribute("aria-describedby");
+        else c.setAttribute("aria-describedby", desc);
+        if (inv === null) c.removeAttribute("aria-invalid");
+        else c.setAttribute("aria-invalid", inv);
+      });
+    };
+  }, [form, msg, id, name]);
+
+  return msg ? (
+    <p id={id} className="text-xs text-bad">
+      {msg}
+    </p>
+  ) : null;
 }
 
 /**
@@ -191,6 +231,11 @@ export function ActionForm({
     [action, undo, closeHref, toast, router],
   );
   const [state, formAction, isPending] = useActionState(run, null);
+  const formRef = React.useRef<HTMLFormElement>(null);
+  const reactId = React.useId();
+  const scope = `fe${reactId.replace(/[^A-Za-z0-9_-]/g, "")}`;
+  const errs = state && !state.ok ? state.fieldErrors : undefined;
+  const errCtx = React.useMemo<FieldErrorsCtx>(() => ({ errs, scope, form: formRef }), [errs, scope]);
 
   // Footer buttons outside the <form> (form="id") can't use useFormStatus – tell them here.
   React.useEffect(() => {
@@ -198,7 +243,7 @@ export function ActionForm({
   }, [id, isPending]);
 
   return (
-    <form action={formAction} className={className} id={id} noValidate>
+    <form ref={formRef} action={formAction} className={className} id={id} noValidate>
       {state && !state.ok && state.fieldErrors ? (
         <div role="alert" className="mb-3 rounded-[10px] bg-bad-soft px-3 py-2.5 text-sm text-fg">
           <b className="block text-bad">{state.message}</b>
@@ -209,7 +254,7 @@ export function ActionForm({
           </ul>
         </div>
       ) : null}
-      <FieldErrors.Provider value={state && !state.ok ? state.fieldErrors : undefined}>{children}</FieldErrors.Provider>
+      <FieldErrors.Provider value={errCtx}>{children}</FieldErrors.Provider>
     </form>
   );
 }

@@ -21,7 +21,7 @@ function ctx(over: Partial<FieldContext> = {}): FieldContext {
     org: { name: "Quellflow Technologies LLP", tagline: "Build Beyond Limits.", address: "Ahmedabad,\nGujarat", phone: null, email: "contact@quellflow.com", website: "quellflow.com" },
     student: { email: "riya@example.com", college: "LD College of Engineering", course: "Computer Engineering" },
     enrolment: { type: "stipend", startDate: "2026-12-01", endDate: "2026-12-30", early: false, durationDays: 30 },
-    role: "AI Automation",
+    role: "AI Automation Intern",
     mentor: "Ashish",
     offerNumber: "QF-OFR-2627-AA-0001",
     project: "Invoice reader bot",
