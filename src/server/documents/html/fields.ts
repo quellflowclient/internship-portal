@@ -25,7 +25,15 @@ export interface FieldContext {
   issueDate: string;
   org: OrgInfo;
   student: { email: string | null; college: string | null; course: string | null };
-  enrolment: { type: StudentType; startDate: string; endDate: string; early: boolean; durationDays: number | null } | null;
+  enrolment: {
+    type: StudentType;
+    startDate: string;
+    endDate: string;
+    early: boolean;
+    durationDays: number | null;
+    /** Planned hours of the batch roadmap (sessions and tests); offer, agreement and joining letter only. */
+    plannedHours?: number | null;
+  } | null;
   role: string | null;
   mentor: string | null;
   /** The issued offer of the enrolment (joining letter and agreement refer to it). */
@@ -47,8 +55,19 @@ export function contactLines(org: OrgInfo): [string, string] {
   return [join(org.address, org.phone), join(org.email, site)];
 }
 
-/** Calendar days from start to end, both included: "30 days" (one day: "1 day"). */
-export function durationText(startIso: string | null | undefined, endIso: string | null | undefined, planDays?: number | null): string {
+/** Calendar days from start to end, both included: "30 days" (one day: "1 day"); with planned hours "30 days (120 hours)". */
+export function durationText(
+  startIso: string | null | undefined,
+  endIso: string | null | undefined,
+  planDays?: number | null,
+  hours?: number | null,
+): string {
+  const base = durationDays(startIso, endIso, planDays);
+  const h = hours && hours > 0 ? Math.round(hours) : 0;
+  return base && h ? `${base} (${h} ${h === 1 ? "hour" : "hours"})` : base;
+}
+
+function durationDays(startIso: string | null | undefined, endIso: string | null | undefined, planDays?: number | null): string {
   if (planDays && planDays > 0) return `${planDays} ${planDays === 1 ? "day" : "days"}`;
   if (!startIso || !endIso) return "";
   const ms = Date.parse(`${endIso.slice(0, 10)}T00:00:00Z`) - Date.parse(`${startIso.slice(0, 10)}T00:00:00Z`);
@@ -119,7 +138,7 @@ export function resolveFields(ctx: FieldContext): Record<string, string> {
     role: pick("role", ctx.role ?? ""),
     startDate: p(startIso),
     endDate: p(endIso),
-    duration: durationText(startIso, endIso, en && !en.early ? en.durationDays : null),
+    duration: durationText(startIso, endIso, en && !en.early ? en.durationDays : null, en && !en.early ? en.plannedHours : null),
     issueDate: p(ctx.issueDate),
     signatoryName: sig?.name ?? "",
     signatoryTitle: sig?.title ?? "",

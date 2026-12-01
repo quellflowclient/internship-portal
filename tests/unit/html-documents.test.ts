@@ -74,6 +74,8 @@ describe("fields", () => {
     expect(durationText("2026-12-01", "2026-12-30", 30)).toBe("30 days");
     expect(durationText("2026-12-01", "2026-12-10")).toBe("10 days");
     expect(durationText("2026-12-01", "2026-12-01")).toBe("1 day");
+    expect(durationText("2026-12-01", "2026-12-30", 30, 120)).toBe("30 days (120 hours)");
+    expect(durationText("2026-12-01", "2026-12-30", 30, 0)).toBe("30 days");
     expect(resolveFields(ctx({ type: "certificate", enrolment: { ...ctx().enrolment!, endDate: "2026-12-20", early: true } })).duration).toBe("20 days");
   });
 

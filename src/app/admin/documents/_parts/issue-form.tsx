@@ -297,7 +297,7 @@ export function IssueForm({
 
       {isOwner && signatories.length ? (
         <Field label="Signed by" htmlFor="df-sig" hint="The admin who issues a document signs it. Owners can sign as another active signatory.">
-          <Select id="df-sig" name="signatory_id" defaultValue={initial.signatoryId}>
+          <Select key={initial.signatoryId} id="df-sig" name="signatory_id" defaultValue={initial.signatoryId}>
             {hasOwnSignature ? null : <option value="">Choose a signatory</option>}
             {signatories.map((s) => (
               <option key={s.id} value={s.id}>

@@ -131,6 +131,7 @@ type EnrolmentRow = {
   end_date: string;
   result_note: string | null;
   batch: {
+    id: string;
     code: string;
     coordinator: { full_name: string | null } | null;
     course_plans: { duration_days: number; courses: { code: string; name: string } | null } | null;
@@ -164,7 +165,7 @@ export async function buildSnapshot(
       ? supabase
           .from("enrollments")
           .select(
-            "id, student_id, type, status, start_date, end_date, result_note, batch:batches(code, coordinator:profiles!coordinator_id(full_name), course_plans(duration_days, courses(code, name)))",
+            "id, student_id, type, status, start_date, end_date, result_note, batch:batches(id, code, coordinator:profiles!coordinator_id(full_name), course_plans(duration_days, courses(code, name)))",
           )
           .eq("id", enrollmentId)
           .maybeSingle()
@@ -279,6 +280,19 @@ export async function buildSnapshot(
   if (design) {
     const coordinator = enrol?.batch?.coordinator;
     const inputs = extra.inputs ?? {};
+    // Planned hours (sessions and tests of the batch roadmap) for the letters written before the internship.
+    let plannedHours: number | null = null;
+    if (enrol?.batch?.id && (type === "offer" || type === "tnc" || type === "joining")) {
+      const { data: rows } = await supabase
+        .from("batch_plan_items")
+        .select("duration_min, kind, batch_plans!inner(batch_id)")
+        .eq("batch_plans.batch_id", enrol.batch.id)
+        .in("kind", ["session", "test"])
+        .is("deleted_at", null)
+        .is("skipped_at", null);
+      const mins = ((rows ?? []) as { duration_min: number | null }[]).reduce((t, r) => t + (r.duration_min ?? 0), 0);
+      plannedHours = mins > 0 ? mins / 60 : null;
+    }
     data.design = design;
     data.inputs = inputs;
     data.fields = resolveFields({
@@ -302,6 +316,7 @@ export async function buildSnapshot(
             endDate: data.end_date ?? enrol.end_date,
             early: !!data.early,
             durationDays: enrol.batch?.course_plans?.duration_days ?? null,
+            plannedHours,
           }
         : null,
       role: data.role ?? null,
