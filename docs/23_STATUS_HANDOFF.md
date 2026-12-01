@@ -326,3 +326,9 @@ Read this first when starting a new session. It holds the context of the build c
   - Save PDF on the issued offer `QF-OFR-2627-AA-0001`;
   - PDF page count per design on Vercel's Chromium;
   - Settings → Documents folder.
+- **Live test (2 Dec):**
+  - Issued offer PDF through Vercel Chromium returns 200, 1 page, file name `QF-OFR-2627-AA-0001_Test-Lead-QA.pdf`. A cold start takes about 10 s.
+  - The "Save PDF" button and Settings → "Documents folder (issued PDFs)" are present.
+  - The old draft (made before the HTML designs) still prints with pdfme; saving it again switches it to the design.
+  - **Owner to try in real Chrome/Edge:** the folder picker (a native dialog), saving into `<year>\<code>_<Name>\`, and the auto "PDF saved" tick.
+  - Other designs' page counts on Vercel are unchecked (none issued yet).
