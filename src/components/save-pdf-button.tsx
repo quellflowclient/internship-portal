@@ -134,7 +134,7 @@ export function SavePdfButton({
   };
 
   const save = async () => {
-    if (!picker()) return download("Downloading the PDF. Move it into its folder (e.g. HiringOffer Letters), then tick the box.");
+    if (!picker()) return download("Downloading the PDF. Move it into its folder (e.g. Hiring\\Offer Letters), then tick the box.");
     setBusy(true);
     try {
       // Folder and permission first: the browser only allows them right after the click.
