@@ -353,3 +353,11 @@ Read this first when starting a new session. It holds the context of the build c
     3. **`CRON_SECRET` not set**, so the daily job never runs and enrolments never become active (assigned → active needs accepted docs + cron). Completion, certificates and close are blocked until then.
     4. The report page has two toggles with the same meaning (fill from plan / roadmap); merge them.
   - **Not tested (needs a student login, owner):** accept offer/agreement/consent, punch, timesheet entry, student PDF download; then activation, mark completed, certificates, ZIP, archive.
+
+## 19. 01 Dec 2026: CRON_SECRET live, FE course, first real solo student
+
+- **CRON_SECRET** set in Vercel (production) by the owner; redeployed. `/api/cron/daily` answers 401 without the secret. First automatic run: 03:30 UTC (09:00 IST) daily.
+- **Commits:** `9da6043` roadmap JSON accepts Mon–Sat plans (week may count 5 or 6 class days; day up to the plan length; past 22/44/66 is a warning). `83486d0` offer, agreement and joining letter print planned hours from the batch roadmap ("30 days (120 hours)", sessions + tests, skipped/removed items left out); signatory select remounts on the draft's value. `c103268` "Signature: Sign by hand" input on offer, agreement, joining letter and certificate (no signature image; sign the printed copy in ink).
+- **New course FE – Frontend Development** (batches). FE 30 library roadmap v1: 24 class days × 300 min = 120 h, day 25 = final review + demo (file copy: `Hiring\2026-27\students\QF-2627-0004_…\01_application\ROADMAP_FE30-2612-S1_120h.json`).
+- **First real student QF-2627-0004** (personal details only in the portal and the local records folder, never in this public repo): free, no program, solo batch **FE30-2612-S1**, 01–30 Dec 2026, Mon–Sat, 25 Dec holiday, roadmap v1 published. Offer **QF-OFR-2627-FE-0001** issued by the owner (Dharmik Patel, accept by 02 Dec, 120 hours, with signature image). Agreement and consent are drafts. The student needs the portal invite, then accepts, punches attendance and logs EOD daily (the honest 120-hour record for college).
+- Rule: real students' names, contacts, colleges and IDs never go into the repo (it is public); refer to them by portal code.
