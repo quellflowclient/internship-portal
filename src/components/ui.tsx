@@ -509,19 +509,20 @@ export function EmptyState({ title, children, action }: { title: string; childre
 }
 
 /* ---------- brand ---------- */
+/** The official Quellflow "Q" mark (Social Media/logo/quellflow-mark-160.webp), the same one printed on documents. */
 export function Logo({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" className={cn("size-[30px] shrink-0", className)} aria-hidden>
-      <defs>
-        <linearGradient id="qf-logo-g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#4A63FF" />
-          <stop offset="1" stopColor="#8B4DFF" />
-        </linearGradient>
-      </defs>
-      <rect width="32" height="32" rx="9" fill="url(#qf-logo-g)" />
-      <circle cx="15.2" cy="14.8" r="7" fill="none" stroke="#fff" strokeWidth="3.2" />
-      <path d="M18.8 18.6 24 23.8" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" />
-    </svg>
+    // An 8 KB static mark: a plain <img> needs no image optimiser round trip.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src="/brand/quellflow-mark-160.webp"
+      alt=""
+      aria-hidden
+      width={30}
+      height={30}
+      decoding="async"
+      className={cn("size-[30px] shrink-0 object-contain", className)}
+    />
   );
 }
 
