@@ -275,11 +275,11 @@ export async function DocPanel({ id, params, isOwner, revokeMode }: { id: string
           <span className="text-xs font-semibold text-fg-2">PDF on the office PC</span>
           {d.pdf_saved ? (
             <Notice tone="success" icon={<Check aria-hidden />}>
-              Saved in the student’s documents folder.
+              Saved in its folder on the office PC.
             </Notice>
           ) : (
             <Notice tone="info" icon={<FileText aria-hidden />}>
-              Not saved yet. Save PDF puts it in the student’s documents folder.
+              Not saved yet. Save PDF puts it in its folder (e.g. HiringOffer Letters).
             </Notice>
           )}
           <SavePdfButton id={d.id} fileName={fileName} segments={folder?.segments ?? []} rootHint={folder?.root || undefined} />

@@ -13,7 +13,7 @@ export function PdfSavedToggle({ id, saved }: { id: string; saved: boolean }) {
       <input type="hidden" name="saved" value={saved ? "0" : "1"} />
       <Checkbox
         defaultChecked={saved}
-        label="I saved the PDF in the student’s folder"
+        label="I saved the PDF on the office PC"
         onChange={(e) => e.currentTarget.form?.requestSubmit()}
       />
     </ActionForm>

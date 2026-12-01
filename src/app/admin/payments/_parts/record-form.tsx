@@ -363,7 +363,7 @@ export function RecordForm({
         <Checkbox
           name="proof_saved"
           defaultChecked={initial.proof_saved}
-          label="I saved the screenshot in the student’s folder"
+          label="I saved the screenshot in Payment Proofs"
           className="md:col-span-2"
         />
       </FormGrid>
