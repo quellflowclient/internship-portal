@@ -8,9 +8,11 @@ import { KIND_VALUES } from "@/lib/plan";
 import type { PlanKind, PlanResource } from "@/lib/types";
 
 export const DURATIONS = [30, 60, 90] as const;
-/** Highest class day per plan length (5 class days a week; docs/21 §2 content rules). */
+/** Usual highest class day per plan length (5 class days a week; docs/21 §2 content rules). Past it is a warning. */
 export const MAX_CLASS_DAY: Record<(typeof DURATIONS)[number], number> = { 30: 22, 60: 44, 90: 66 };
 export const CLASS_DAYS_PER_WEEK = 5;
+/** A batch may also run 6 class days a week (Mon–Sat); `week` may follow either. */
+const WEEK_LENGTHS = [5, 6];
 export const MAX_ITEMS = 600;
 const TIMED: PlanKind[] = ["session", "test"];
 
@@ -110,9 +112,11 @@ export function parseRoadmapJson(text: string, expect?: { course_code: string; d
     if (it.day < prevDay) add(`${at}: day ${it.day} comes after day ${prevDay}; days never go down`);
     prevDay = Math.max(prevDay, it.day);
     const week = Math.ceil(it.day / CLASS_DAYS_PER_WEEK);
-    if (it.week !== week) add(`${at}: week ${it.week} does not match day ${it.day} (should be week ${week})`);
-    // 4. highest day within the limit.
-    if (it.day > maxDay) add(`${at}: day ${it.day} is past the limit of ${maxDay} class days for ${doc.duration_days} days`);
+    if (!WEEK_LENGTHS.some((n) => it.week === Math.ceil(it.day / n))) {
+      add(`${at}: week ${it.week} does not match day ${it.day} (should be week ${week}, or ${Math.ceil(it.day / 6)} with 6 class days a week)`);
+    }
+    // 4. highest day within the plan length (the database rule); past the 5-day-week count is a warning below.
+    if (it.day > doc.duration_days) add(`${at}: day ${it.day} is past the ${doc.duration_days} days of this plan`);
     // 6. session/test have minutes; others null.
     if (TIMED.includes(it.kind) && it.duration_min === null) add(`${at}: a ${it.kind} needs duration_min`);
     if (!TIMED.includes(it.kind) && it.duration_min !== null) add(`${at}: duration_min must be null for a ${it.kind}`);
@@ -143,6 +147,9 @@ export function parseRoadmapJson(text: string, expect?: { course_code: string; d
   if (bare.length) warnings.push(`No session, test or buffer on day ${bare.slice(0, 8).join(", ")}${bare.length > 8 ? " …" : ""}`);
   const doubled = [...days.entries()].filter(([, kinds]) => kinds.filter((k) => k === "session" || k === "test").length > 1).map(([d]) => d);
   if (doubled.length) warnings.push(`More than one session or test on day ${doubled.slice(0, 8).join(", ")}${doubled.length > 8 ? " …" : ""}`);
+  if (prevDay > maxDay) {
+    warnings.push(`Day ${prevDay} is past ${maxDay} class days (5 a week); fine for a batch with 6 class days a week`);
+  }
   const last = doc.items[doc.items.length - 1];
   if (last.kind !== "milestone") warnings.push("The last item is not a milestone (for example “Final project demo”)");
   return { ok: true, doc, warnings };

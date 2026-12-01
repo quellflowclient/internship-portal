@@ -59,11 +59,15 @@ describe("parseRoadmapJson", () => {
 
   it("3. day never decreases and week matches day", () => {
     expect(errorsOf(doc([item(1, 3), item(2, 2)]))).toContain("Item 2: day 2 comes after day 3; days never go down");
-    expect(errorsOf(doc([item(1, 6, { week: 1 })]))).toContain("Item 1: week 1 does not match day 6 (should be week 2)");
+    expect(errorsOf(doc([item(1, 7, { week: 1 })]))).toContain("Item 1: week 1 does not match day 7 (should be week 2, or 2 with 6 class days a week)");
+    expect(errorsOf(doc([item(1, 6, { week: 1 })]))).toEqual([]); // 6 class days a week
   });
 
-  it("4. the highest day is within the class-day limit", () => {
-    expect(errorsOf(doc([item(1, 23)]))).toContain("Item 1: day 23 is past the limit of 22 class days for 30 days");
+  it("4. the highest day is within the plan; past the 5-day-week count is a warning", () => {
+    expect(errorsOf(doc([item(1, 31, { week: 7 })]))).toContain("Item 1: day 31 is past the 30 days of this plan");
+    const six = parseRoadmapJson(doc([item(1, 25, { week: 5, kind: "milestone", duration_min: null })]), { course_code: "AA", duration_days: 30 });
+    expect(six.ok).toBe(true);
+    if (six.ok) expect(six.warnings.join(" ")).toContain("Day 25 is past 22 class days");
     expect(parseRoadmapJson(doc([item(1, 44)], { duration_days: 60 }), { course_code: "AA", duration_days: 60 }).ok).toBe(true);
   });
 

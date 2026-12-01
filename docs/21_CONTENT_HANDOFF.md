@@ -87,7 +87,7 @@ Only 30, 60 and 90 are valid durations. A new course needs a new two-letter code
 |---|---|
 | `seq` | 1, 2, 3 … with no gaps or repeats. Order in which items appear. |
 | `day` | **Class-day number**, not a calendar date. 1 = first class day of the batch. The portal turns it into a date from the batch start, its class days (e.g. Mon–Fri) and holidays. Never decreases as `seq` grows. |
-| `week` | Class week the day falls in (1, 2, 3 …). With 5 class days a week: days 1–5 = week 1, 6–10 = week 2, and so on. Must agree with `day`. |
+| `week` | Class week the day falls in (1, 2, 3 …). With 5 class days a week: days 1–5 = week 1, 6–10 = week 2, and so on. A plan for a Mon–Sat batch may count 6 a week (days 1–6 = week 1). Must agree with `day`. |
 | `kind` | One of `session` (a class), `task` (homework), `test` (assessment, attendance is taken), `milestone` (checkpoint, e.g. "Project demo"), `buffer` (catch-up day). Nothing else. |
 | `title` | Required. Plain English, at most 120 characters, no emojis, no trailing full stop. Students and parents see it. |
 | `description` | Optional (`null` if none). Plain text, at most 500 characters. No Markdown, no HTML. |
@@ -97,7 +97,7 @@ Only 30, 60 and 90 are valid durations. A new course needs a new two-letter code
 ### Content rules
 
 - Every class day has exactly one `session` or one `test`, or a `buffer`. Tasks and milestones sit on the same day as the session they belong to.
-- Class days per duration (5 class days a week): **30 days ≈ 22 class days, 60 ≈ 44, 90 ≈ 66.** Do not exceed these; leave 1–2 `buffer` days near the end.
+- Class days per duration (5 class days a week): **30 days ≈ 22 class days, 60 ≈ 44, 90 ≈ 66** (Mon–Sat batches: about 26, 52, 78; the portal warns past the 5-day count and refuses a day past the plan length). Leave 1–2 `buffer` days near the end.
 - The last item is a `milestone` such as "Final project demo".
 - No dates, weekdays, times, fees, stipend amounts, trainer phone numbers or student names anywhere.
 - Keep wording consistent across courses: "Session", "Task", "Test", not "Lecture", "Assignment", "Quiz".
@@ -107,7 +107,7 @@ Only 30, 60 and 90 are valid durations. A new course needs a new two-letter code
 For every plan file, check and report:
 1. Valid JSON; `course_code` and `duration_days` match the file name.
 2. `seq` is 1…N with no gaps.
-3. `day` never decreases; `week` matches `day` (5 class days a week).
+3. `day` never decreases; `week` matches `day` (5, or 6, class days a week).
 4. Highest `day` is within the limit above.
 5. Every `kind` is one of the five allowed values.
 6. Every `session`/`test` has `duration_min`; others have `null`.
