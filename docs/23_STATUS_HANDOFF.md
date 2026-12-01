@@ -317,3 +317,12 @@ Read this first when starting a new session. It holds the context of the build c
 - `docFileName` strips accents ("María" → "Maria").
 - **Checks:** 324 tests, tsc, eslint and build green. The PDF function with Chromium traces to 82 MB (limit 250 MB).
 - **To ship (needs OK):** `db push` (migration `20261202000003_documents_folder.sql`), git push, then live test: Settings → Documents folder; Save PDF on one issued document; page count of each design.
+
+## 17. §16 LIVE (2 Dec)
+
+- Migration `20261202000003` is applied; commit `db154b3` is deployed.
+- **First deploy failed:** "invalid deployment package … symlinked directories". Fixed by tracing Chromium from pnpm's real folder (`node_modules/.pnpm/@sparticuz+chromium@*/…/bin/**`) in `next.config.ts`. Keep this path whenever Chromium is upgraded.
+- **Not yet live-tested** (the browser pane was signed out):
+  - Save PDF on the issued offer `QF-OFR-2627-AA-0001`;
+  - PDF page count per design on Vercel's Chromium;
+  - Settings → Documents folder.
