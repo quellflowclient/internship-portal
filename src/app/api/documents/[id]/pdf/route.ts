@@ -79,7 +79,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
         ? await htmlToPdf(
             renderHtmlDocument({
               design: snap.design,
-              title: docFileName(doc.number, snap.name).replace(/\.pdf$/, ""),
+              title: docFileName(doc.number, snap.name, snap.student_code).replace(/\.pdf$/, ""),
               fields: snap.fields,
               number: doc.number,
               verifyUrl,
@@ -91,7 +91,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
             watermark: WATERMARK[doc.status] ?? null,
             origin,
           });
-    const fileName = docFileName(doc.number, snap.name);
+    const fileName = docFileName(doc.number, snap.name, snap.student_code);
     const disposition = req.nextUrl.searchParams.get("download") === "1" ? "attachment" : "inline";
     return new NextResponse(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer, {
       headers: {

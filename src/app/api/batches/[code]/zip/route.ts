@@ -96,7 +96,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ code
         const htmlOf = (d: Doc) =>
           renderHtmlDocument({
             design: d.data.design!,
-            title: docFileName(d.number, d.data.name).replace(/\.pdf$/, ""),
+            title: docFileName(d.number, d.data.name, d.data.student_code).replace(/\.pdf$/, ""),
             fields: d.data.fields!,
             number: d.number,
             verifyUrl: verifyUrlFor(base, d.verify_token),
@@ -109,7 +109,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ code
               for (const d of htmlDocs) {
                 if (Date.now() > deadline) break;
                 try {
-                  const name = docFileName(d.number, d.data.name);
+                  const name = docFileName(d.number, d.data.name, d.data.student_code);
                   addFile(zip, name, await toPdf(htmlOf(d)));
                   added.push(name);
                   done.add(d.id);
@@ -126,7 +126,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ code
           if (done.has(d.id)) continue;
           const snap = d.data ?? {};
           if (hasDesign(snap.design) && snap.fields) {
-            const name = docFileName(d.number, snap.name).replace(/\.pdf$/, ".html");
+            const name = docFileName(d.number, snap.name, snap.student_code).replace(/\.pdf$/, ".html");
             try {
               addFile(zip, name, strToU8(htmlOf(d)));
               added.push(name);

@@ -93,6 +93,7 @@ describe("year folder", () => {
 describe("docFileName", () => {
   it("is <number>_<Name>.pdf", () => {
     expect(docFileName("QF-OFR-2627-0001", "Riya Shah")).toBe("QF-OFR-2627-0001_Riya-Shah.pdf");
+    expect(docFileName("QF-OFR-2627-FE-0001", "Riya Shah", "QF-2627-0001")).toBe("QF-OFR-2627-FE-0001_QF-2627-0001_Riya-Shah.pdf");
   });
 
   it("joins spaces and symbols with one hyphen and trims the ends", () => {

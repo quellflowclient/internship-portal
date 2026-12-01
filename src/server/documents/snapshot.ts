@@ -15,6 +15,8 @@ import { resolveFields } from "./html/fields";
 /** documents.data. Dates are ISO (YYYY-MM-DD); `text` is the template wording with every placeholder filled in. */
 export interface DocData {
   name: string;
+  /** Student code (QF-2627-0001), used in the PDF file name. Missing on documents issued before 01 Dec 2026. */
+  student_code?: string;
   title: string;
   text: string;
   issue_date: string;
@@ -228,6 +230,7 @@ export async function buildSnapshot(
   const standalone = STANDALONE_DOC_TYPES.includes(type);
   const data: Omit<DocData, "text"> = {
     name: student.name_on_documents.trim(),
+    student_code: student.code,
     title: tpl.title,
     issue_date: today,
     org_name: org?.org_name || "Quellflow Technologies LLP",

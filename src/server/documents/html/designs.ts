@@ -41,11 +41,15 @@ export const isHtmlType = (t: DocType) => HTML_DOC_TYPES.includes(t);
 export const documentHref = (id: string, type: DocType, part?: "acceptance") =>
   isHtmlType(type) ? `/api/documents/${id}/view${part ? `?part=${part}` : ""}` : `/api/documents/${id}/pdf`;
 
-/** PDF file name: "QF-OFR-2627-AA-0001_Riya-Shah.pdf" (drafts: "DRAFT_Riya-Shah.pdf"). Safe on Windows. */
-export function docFileName(number: string | null | undefined, name: string | null | undefined): string {
+/**
+ * PDF file name: "QF-OFR-2627-AA-0001_QF-2627-0001_Riya-Shah.pdf" (document number, student code, name), so a search for
+ * any of the three finds it. Drafts: "DRAFT_…". Without a student code: "QF-OFR-2627-AA-0001_Riya-Shah.pdf". Safe on Windows.
+ */
+export function docFileName(number: string | null | undefined, name: string | null | undefined, studentCode?: string | null): string {
   const clean = (s: string) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9.-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
   const who = clean((name ?? "").trim());
-  return `${clean(number ?? "") || "DRAFT"}${who ? `_${who}` : ""}.pdf`;
+  const code = clean((studentCode ?? "").trim());
+  return `${clean(number ?? "") || "DRAFT"}${code ? `_${code}` : ""}${who ? `_${who}` : ""}.pdf`;
 }
 
 /** Types an admin can issue for a whole batch in one go (each document is still its own draft, number and QR). */

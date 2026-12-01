@@ -123,7 +123,7 @@ export async function DocPanel({ id, params, isOwner, revokeMode }: { id: string
         s.full_name,
       )
     : null;
-  const fileName = docFileName(d.number, dd.name ?? s?.full_name);
+  const fileName = docFileName(d.number, dd.name ?? s?.full_name, dd.student_code ?? s?.code);
   const selfHref = docHref(params, { open: d.id });
 
   const items: [React.ReactNode, React.ReactNode][] = [
