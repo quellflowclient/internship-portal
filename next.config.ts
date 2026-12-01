@@ -16,8 +16,8 @@ const nextConfig: NextConfig = {
   // Headless Chromium for PDFs of the HTML designs (docs/22 §12.5): kept out of the bundle, binary traced into the routes that print.
   serverExternalPackages: ["@sparticuz/chromium", "puppeteer-core"],
   outputFileTracingIncludes: {
-    "/api/documents/[id]/pdf": ["./node_modules/@sparticuz/chromium/bin/**/*"],
-    "/api/batches/[code]/zip": ["./node_modules/@sparticuz/chromium/bin/**/*"],
+    "/api/documents/[id]/pdf": ["./node_modules/.pnpm/@sparticuz+chromium@*/node_modules/@sparticuz/chromium/bin/**/*"],
+    "/api/batches/[code]/zip": ["./node_modules/.pnpm/@sparticuz+chromium@*/node_modules/@sparticuz/chromium/bin/**/*"],
   },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
