@@ -2,7 +2,7 @@
 
 /**
  * Save PDF (docs/23 §15). Chrome/Edge: the File System Access API writes the PDF straight into
- * <documents folder>\<year>\<code>_<Name>\ (the admin picks the documents folder once; the handle is kept in
+ * <records folder>\<type folder>\ (e.g. Hiring\Offer Letters\; the admin picks the records folder once; the handle is kept in
  * IndexedDB) and ticks "PDF saved". Other browsers, or when the admin cancels the picker: a normal download.
  */
 import * as React from "react";
@@ -51,9 +51,12 @@ const forgetRoot = () => idb("readwrite", (s) => s.delete(KEY)).catch(() => unde
 
 const picker = () => (typeof window === "undefined" ? undefined : (window as PickerWindow).showDirectoryPicker);
 
+/** At most one browser prompt (Chrome offers "Allow on every visit": choose it and later saves need no prompt). */
 async function canWrite(h: DirHandle): Promise<boolean> {
   if (!h.queryPermission || !h.requestPermission) return true;
-  if ((await h.queryPermission({ mode: "readwrite" })) === "granted") return true;
+  const now = await h.queryPermission({ mode: "readwrite" });
+  if (now === "granted") return true;
+  if (now === "denied") return false;
   return (await h.requestPermission({ mode: "readwrite" })) === "granted";
 }
 
@@ -135,14 +138,13 @@ export function SavePdfButton({
     setBusy(true);
     try {
       // Folder and permission first: the browser only allows them right after the click.
-      let root = (await loadRoot()) ?? (await pick());
+      // Picked once and kept; afterwards at most one "Allow" prompt, never a second picker.
+      const root = (await loadRoot()) ?? (await pick());
       if (!root) return download("No folder picked, so the PDF is downloading instead.");
       if (!(await canWrite(root))) {
-        await forgetRoot();
-        setRootName(null);
-        root = await pick();
-        if (!root) return download("No folder picked, so the PDF is downloading instead.");
-        if (!(await canWrite(root))) throw new Failed("The browser did not allow access to the folder. Try again and click Allow.");
+        return download(
+          "The browser did not allow the folder, so the PDF is downloading instead. Next time click Allow (Chrome: “Allow on every visit”).",
+        );
       }
 
       const res = await fetch(href, { credentials: "same-origin", cache: "no-store" });
@@ -208,7 +210,7 @@ export function SavePdfButton({
         {supported
           ? rootName
             ? `Saves into ${[rootName, ...segments].join("\\")}\\`
-            : `First time: pick the documents folder${rootHint ? ` (${rootHint})` : ""}.`
+            : `First time: pick the records folder${rootHint ? ` (${rootHint})` : ""} and click Allow (Chrome: “Allow on every visit”). After that one click saves into ${segments.join("\\")}\\.`
           : "This browser downloads the file. Chrome or Edge can save it straight into the folder."}
       </p>
     </div>

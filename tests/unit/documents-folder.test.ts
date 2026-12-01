@@ -2,69 +2,37 @@
  * Where issued PDFs are saved on the office PC (docs/20 §9, docs/23 §15): documentsFolder() and docFileName().
  */
 import { describe, expect, it } from "vitest";
-import { academicYear, documentsFolder, yearFolder } from "@/lib/files";
+import { academicYear, DOC_FOLDER, documentsFolder, paymentsFolder, studentFolder, yearFolder } from "@/lib/files";
 import { docFileName } from "@/server/documents/html/designs";
 
 const HIRING = "C:\\Users\\15ind\\OneDrive\\Desktop\\Quellflow\\docs\\Hiring\\";
-const noFallback = { patterns: null, root: null };
 
 describe("documentsFolder", () => {
-  it("puts the PDF under <root>\\<year>\\<code>_<Name>\\", () => {
-    expect(documentsFolder(HIRING, noFallback, "2026-27", "QF-2627-0016", "Riya Shah")).toEqual({
-      path: `${HIRING}2026-27\\QF-2627-0016_Riya-Shah\\`,
-      root: HIRING,
-      segments: ["2026-27", "QF-2627-0016_Riya-Shah"],
-    });
+  it("puts each document type in its own folder right under the records folder", () => {
+    expect(documentsFolder(null, HIRING, "offer")).toEqual({ path: `${HIRING}Offer Letters\\`, root: HIRING, segments: ["Offer Letters"] });
+    expect(documentsFolder(null, HIRING, "lor").segments).toEqual(["Recommendation Letters"]);
+    expect(documentsFolder(null, HIRING, "timesheet").segments).toEqual(["Timesheets"]);
   });
 
-  it("adds the missing backslash and trims the root", () => {
-    const r = documentsFolder("  D:\\Quellflow Docs  ", noFallback, "2026-27", "QF-2627-0016", "Riya Shah");
+  it("has a Windows-safe folder for every document type", () => {
+    for (const [type, folder] of Object.entries(DOC_FOLDER)) {
+      expect(folder, type).toMatch(/^[A-Za-z][A-Za-z ]+[a-z]$/);
+    }
+  });
+
+  it("prefers the documents folder, trims it and adds the backslash", () => {
+    const r = documentsFolder("  D:\\Quellflow Docs  ", HIRING, "tnc");
     expect(r.root).toBe("D:\\Quellflow Docs\\");
-    expect(r.path).toBe("D:\\Quellflow Docs\\2026-27\\QF-2627-0016_Riya-Shah\\");
+    expect(r.path).toBe("D:\\Quellflow Docs\\Agreements\\");
   });
 
-  it("keeps a root that ends with a forward slash", () => {
-    expect(documentsFolder("D:/Records/", noFallback, "2026-27", "QF-1", "Riya").path).toBe("D:/Records/2026-27\\QF-1_Riya\\");
+  it("gives a relative folder when no root is set", () => {
+    expect(documentsFolder(undefined, "  ", "consent")).toEqual({ path: "Consent Forms\\", root: "", segments: ["Consent Forms"] });
   });
 
-  it("joins extra spaces in the name with one hyphen", () => {
-    expect(documentsFolder(HIRING, noFallback, "2026-27", "QF-1", "  Riya   Kumari  Shah ").segments).toEqual(["2026-27", "QF-1_Riya-Kumari-Shah"]);
-  });
-
-  it.each([
-    ["Riya Shah/Patel", "QF-1_Riya-Shah-Patel"],
-    ['Riya "R" Shah', "QF-1_Riya-R-Shah"],
-    ["Riya: Shah?*", "QF-1_Riya-Shah"],
-    ["Riya <Shah> | Patel", "QF-1_Riya-Shah-Patel"],
-    ["Riya Shah Jr.", "QF-1_Riya-Shah-Jr"],
-    ["Riya\tShah", "QF-1_Riya-Shah"],
-    ["D'Souza & Co-op", "QF-1_D'Souza-&-Co-op"],
-  ])("makes %j a valid Windows folder name", (name, folder) => {
-    const r = documentsFolder(HIRING, noFallback, "2026-27", "QF-1", name);
-    expect(r.segments[1]).toBe(folder);
-    expect(r.segments.every((s) => !/[<>:"/\\|?*]/.test(s) && !/[. ]$/.test(s))).toBe(true);
-  });
-
-  it("falls back to the student folder + 03_documents without a documents root", () => {
-    const r = documentsFolder("   ", { patterns: null, root: "D:\\Quellflow-Records" }, "2026-27", "QF-2627-0016", "Riya Shah");
-    expect(r).toEqual({
-      path: "D:\\Quellflow-Records\\2026-27\\students\\QF-2627-0016_Riya-Shah\\03_documents\\",
-      root: "D:\\Quellflow-Records\\",
-      segments: ["2026-27", "students", "QF-2627-0016_Riya-Shah", "03_documents"],
-    });
-  });
-
-  it("follows a custom student folder pattern", () => {
-    const r = documentsFolder(null, { patterns: { student_folder: "{root}{year}\\{code}\\" }, root: "E:\\QF\\" }, "2026-27", "QF-1", "Riya Shah");
-    expect(r.path).toBe("E:\\QF\\2026-27\\QF-1\\03_documents\\");
-    expect(r.segments).toEqual(["2026-27", "QF-1", "03_documents"]);
-  });
-
-  it("gives relative sub-folders when no root is set at all", () => {
-    const r = documentsFolder(undefined, noFallback, "2026-27", "QF-1", "Riya Shah");
-    expect(r.root).toBe("");
-    expect(r.path).toBe("2026-27\\students\\QF-1_Riya-Shah\\03_documents\\");
-    expect(r.segments).toEqual(["2026-27", "students", "QF-1_Riya-Shah", "03_documents"]);
+  it("files payment proofs and applications by kind too", () => {
+    expect(paymentsFolder(HIRING)).toBe(`${HIRING}Payment Proofs\\`);
+    expect(studentFolder("D:\\Records")).toBe("D:\\Records\\Applications\\");
   });
 });
 
@@ -82,11 +50,6 @@ describe("year folder", () => {
     expect(yearFolder("2627")).toBe("2026-27");
     expect(yearFolder("2026-27")).toBe("2026-27");
     expect(yearFolder(null)).toBe("");
-  });
-
-  it("is the first sub-folder of the documents folder", () => {
-    const year = academicYear("2026-12-01T10:00:00Z", 6);
-    expect(documentsFolder(HIRING, noFallback, year, "QF-2627-0016", "Riya Shah").path).toBe(`${HIRING}2026-27\\QF-2627-0016_Riya-Shah\\`);
   });
 });
 

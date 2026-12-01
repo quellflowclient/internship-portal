@@ -9,7 +9,7 @@ import { formatPhone } from "@/lib/phone";
 import { hrefWith, paging, sp, type SearchParams } from "@/lib/url";
 import type { EnrollmentStats, StudentListRow } from "@/lib/types";
 import { restoreStudent } from "@/server/actions/students";
-import { studentFolder, yearFolder } from "@/lib/files";
+import { studentFolder } from "@/lib/files";
 import { PROGRAM_OPTION_SELECT, sortPrograms, type ProgramOption } from "@/lib/programs";
 import { STUDENTS_PATH, studentHref, type FeeBalance } from "../_parts/shared";
 import { DocumentsCard, EnrolmentCard, FilesCard, PaymentsCard, ProfileCard, TimelineCard } from "./_parts/cards";
@@ -66,7 +66,7 @@ export default async function Student360({
     .order("occurred_at", { ascending: false })
     .limit(15);
 
-  const [listRes, enrolRes, statsRes, fbRes, moneyRes, docsRes, actRes, settingsRes, ayRes] = await Promise.all([
+  const [listRes, enrolRes, statsRes, fbRes, moneyRes, docsRes, actRes, settingsRes] = await Promise.all([
     supabase.from("v_student_list").select("type, display_status").eq("id", s.id).maybeSingle(),
     supabase
       .from("enrollments")
@@ -90,7 +90,6 @@ export default async function Student360({
     supabase.from("v_document_list").select("id, type, number, display_status").eq("student_id", s.id).order("issued_at", { ascending: false, nullsFirst: true }),
     s.lead_id ? activityQuery.or(`student_id.eq.${s.id},lead_id.eq.${s.lead_id}`) : activityQuery.eq("student_id", s.id),
     supabase.from("org_settings").select("local_files_root, min_attendance_pct, min_task_pct, min_eod_pct").eq("id", 1).maybeSingle(),
-    supabase.rpc("academic_year_label", { p_at: s.created_at }),
   ]);
 
   const listRow = listRes.data as Pick<StudentListRow, "type" | "display_status"> | null;
@@ -173,8 +172,7 @@ export default async function Student360({
     }, {});
   }
 
-  // Default student_folder pattern; a custom pattern from Settings is not read on this page yet.
-  const folder = studentFolder(null, settings?.local_files_root, yearFolder(ayRes.data as string | null), s.code, s.full_name);
+  const folder = studentFolder(settings?.local_files_root);
 
   const type = listRow?.type ?? current?.type ?? s.planned_type;
   const status = listRow ? DISPLAY_STATUS[listRow.display_status] : null;

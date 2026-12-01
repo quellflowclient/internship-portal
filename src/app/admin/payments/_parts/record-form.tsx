@@ -101,15 +101,7 @@ export function RecordForm({
     month,
     amount: Number.isInteger(n) && n > 0 ? n : null,
   });
-  const folder = student
-    ? paymentsFolder(
-        patterns,
-        root,
-        student.year,
-        student.code,
-        student.full_name,
-      )
-    : null;
+  const folder = student ? paymentsFolder(root) : null;
   const fixedKind = !!editId || !!locked;
 
   return (

@@ -2,7 +2,7 @@
  * Office-PC file names and folders (org_settings.file_patterns, local_files_root) and the academic-year label
  * used in them. Pure functions, safe in server and client code. Nothing is uploaded; the portal only prints paths.
  */
-import type { MoneyCategory } from "./types";
+import type { DocType, MoneyCategory } from "./types";
 
 export interface FilePatterns {
   fee?: string;
@@ -11,17 +11,17 @@ export interface FilePatterns {
   bonus?: string;
   other_in?: string;
   other_out?: string;
+  /** Old setting, no longer used: records are filed by kind (DOC_FOLDER). */
   student_folder?: string;
 }
 
-const DEFAULT_PATTERNS: Required<FilePatterns> = {
+const DEFAULT_PATTERNS: Required<Omit<FilePatterns, "student_folder">> = {
   fee: "FEE_{code}_{date}_{amount}.jpg",
   refund: "REF_{code}_{date}_{amount}.jpg",
   stipend: "STP_{code}_{month}_{amount}.jpg",
   bonus: "BON_{code}_{date}_{amount}.jpg",
   other_in: "OIN_{code}_{date}_{amount}.jpg",
   other_out: "OUT_{code}_{date}_{amount}.jpg",
-  student_folder: "{root}{year}\\students\\{code}_{name}\\",
 };
 
 /** "2627" → "2026-27" (the folder name used on the office PC); other labels unchanged. */
@@ -58,67 +58,54 @@ export function proofFileName(
     .replaceAll("{amount}", e.amount ? String(e.amount) : "AMOUNT");
 }
 
-/** D:\Quellflow-Records\2026-27\students\QF-2627-0016_Riya-Shah\ (always ends with a backslash). */
-export function studentFolder(
-  patterns: FilePatterns | null | undefined,
-  root: string | null | undefined,
-  year: string,
-  code: string,
-  fullName: string,
-): string {
-  const r = root ? (/[\\/]$/.test(root) ? root : `${root}\\`) : "";
-  const name = fullName.trim().split(/\s+/).join("-");
-  const folder = (patterns?.student_folder || DEFAULT_PATTERNS.student_folder)
-    .replaceAll("{root}", r)
-    .replaceAll("{year}", year)
-    .replaceAll("{code}", code)
-    .replaceAll("{name}", name);
-  return /[\\/]$/.test(folder) ? folder : `${folder}\\`;
-}
+/* ---------- office-PC folders (docs/23 §19): one folder per kind of record, right under the records folder ---------- */
 
-/** D:\Quellflow-Records\2026-27\students\QF-2627-0016_Riya-Shah\02_payments\ */
-export function paymentsFolder(
-  patterns: FilePatterns | null | undefined,
-  root: string | null | undefined,
-  year: string,
-  code: string,
-  fullName: string,
-): string {
-  return `${studentFolder(patterns, root, year, code, fullName)}02_payments\\`;
-}
+/** Sub-folder of the records folder for each issued document type. File names carry number, student code and name. */
+export const DOC_FOLDER: Record<DocType, string> = {
+  offer: "Offer Letters",
+  tnc: "Agreements",
+  consent: "Consent Forms",
+  joining: "Joining Letters",
+  certificate: "Internship Certificates",
+  course_certificate: "Course Certificates",
+  project_certificate: "Project Certificates",
+  participation: "Participation Certificates",
+  appreciation: "Appreciation Certificates",
+  custom_certificate: "Other Certificates",
+  experience: "Experience Letters",
+  lor: "Recommendation Letters",
+  kpi_assessment: "KPI Assessments",
+  project_submission: "Project Submissions",
+  timesheet: "Timesheets",
+};
+/** Payment screenshots (FEE_/REF_/STP_… file names). */
+export const PAYMENTS_FOLDER = "Payment Proofs";
+/** CV, ID copy, marksheet, form copy: filed by hand as <TYPE>_<student code>_<Name>.<ext>. */
+export const APPLICATIONS_FOLDER = "Applications";
 
 const withSlash = (p: string) => (/[\\/]$/.test(p) ? p : `${p}\\`);
+const rootOf = (root: string | null | undefined) => (root?.trim() ? withSlash(root.trim()) : "");
 
-/** Safe as one Windows folder name: no \ / : * ? " < > | or control characters, no trailing dots or spaces. */
-const folderSafe = (s: string) =>
-  s
-    .replace(/[<>:"/\\|?*\u0000-\u001f]+/g, " ")
-    .trim()
-    .replace(/[. ]+$/, "");
+/** <records folder>\Applications\ */
+export function studentFolder(root: string | null | undefined): string {
+  return `${rootOf(root)}${APPLICATIONS_FOLDER}\\`;
+}
+
+/** <records folder>\Payment Proofs\ */
+export function paymentsFolder(root: string | null | undefined): string {
+  return `${rootOf(root)}${PAYMENTS_FOLDER}\\`;
+}
 
 /**
- * Where an issued document's PDF is saved (docs/20 §9). With org_settings.documents_root:
- * <root>2026-27\QF-2627-0016_Riya-Shah\ ; without it the student folder + 03_documents\.
- * `segments` are the sub-folders under `root` (the browser creates them inside the folder the admin picked).
- * Characters Windows does not allow in a folder name are dropped from the name.
+ * Where an issued document's PDF is saved: <documents folder, else records folder>\<type folder>\ .
+ * `segments` are the sub-folders the browser creates inside the folder the admin picked once.
  */
 export function documentsFolder(
   documentsRoot: string | null | undefined,
-  fallback: { patterns: FilePatterns | null | undefined; root: string | null | undefined },
-  year: string,
-  code: string,
-  fullName: string,
+  recordsRoot: string | null | undefined,
+  type: DocType,
 ): { path: string; root: string; segments: string[] } {
-  const name = folderSafe(fullName);
-  const docsRoot = documentsRoot?.trim();
-  if (docsRoot) {
-    const root = withSlash(docsRoot);
-    const segments = [folderSafe(year), `${folderSafe(code)}_${name.split(/\s+/).join("-")}`];
-    return { path: `${root}${segments.join("\\")}\\`, root, segments };
-  }
-  const fbRoot = fallback.root?.trim() || "";
-  const path = `${studentFolder(fallback.patterns, fbRoot, year, code, name)}03_documents\\`;
-  const root = fbRoot ? withSlash(fbRoot) : "";
-  const rest = root && path.startsWith(root) ? path.slice(root.length) : path;
-  return { path, root, segments: rest.split(/[\\/]+/).filter(Boolean) };
+  const root = rootOf(documentsRoot) || rootOf(recordsRoot);
+  const segments = [DOC_FOLDER[type] ?? "Other Documents"];
+  return { path: `${root}${segments.join("\\")}\\`, root, segments };
 }

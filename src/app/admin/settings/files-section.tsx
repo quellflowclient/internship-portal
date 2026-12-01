@@ -34,7 +34,7 @@ export async function FilesSection({ canEdit }: { canEdit: boolean }) {
         <Field
           label="Root folder on the office PC"
           htmlFor="local_files_root"
-          hint="Sync this folder to OneDrive or Google Drive for backup. The portal only prints file names inside it."
+          hint="For example C:\Users\…\Quellflow\docs\Hiring. Inside it: Offer Letters, Agreements, … Payment Proofs, Applications. Sync it to OneDrive for backup; nothing is uploaded."
           required
         >
           <Input id="local_files_root" name="local_files_root" defaultValue={r.local_files_root} disabled={!canEdit} spellCheck={false} />
@@ -43,7 +43,7 @@ export async function FilesSection({ canEdit }: { canEdit: boolean }) {
         <Field
           label="Documents folder (issued PDFs)"
           htmlFor="documents_root"
-          hint="Each PDF goes in <this folder>\<year>\<code>_<Name>\. In Chrome or Edge, “Save PDF” asks for this folder once and then saves into it. Empty: the student folder under the root, in 03_documents."
+          hint="Leave empty to use the root folder. Each PDF goes in a folder per type (Offer Letters, Agreements, Recommendation Letters …), named <number>_<student code>_<Name>.pdf. In Chrome or Edge, “Save PDF” asks for the folder once, then saves with one click."
         >
           <Input
             id="documents_root"

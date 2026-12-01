@@ -29,7 +29,7 @@ import { createClient } from "@/lib/supabase/server";
 import { modeLabel, MONEY_CATEGORY_LABEL } from "@/lib/labels";
 import { cn, formatDate, formatDateTime, formatDay, inr } from "@/lib/utils";
 import { hrefWith, PANEL_PARAMS, type SearchParams } from "@/lib/url";
-import { academicYear, paymentsFolder, proofFileName } from "@/lib/files";
+import { paymentsFolder, proofFileName } from "@/lib/files";
 import { restoreEntry, voidEntry } from "@/server/actions/payments";
 import { ProofToggle } from "./proof-toggle";
 import {
@@ -124,19 +124,7 @@ export async function EntryPanel({
     month: e.period_month,
     amount: e.amount_inr,
   });
-  const folder = s
-    ? paymentsFolder(
-        settings?.file_patterns,
-        settings?.local_files_root,
-        academicYear(
-          s.created_at,
-          settings?.academic_year_start_month ?? 6,
-          settings?.academic_year_label_override,
-        ),
-        s.code,
-        s.full_name,
-      )
-    : null;
+  const folder = s ? paymentsFolder(settings?.local_files_root) : null;
   const editHref = hrefWith(PAYMENTS_PATH, params, {
     ...PANEL_PARAMS,
     new: 1,
@@ -338,7 +326,7 @@ export async function EntryPanel({
           </span>
           {e.proof_saved ? (
             <Notice tone="success" icon={<Check aria-hidden />}>
-              Saved in the student’s payments folder.
+              Saved in the Payment Proofs folder.
             </Notice>
           ) : (
             <Notice tone="error" icon={<TriangleAlert aria-hidden />}>

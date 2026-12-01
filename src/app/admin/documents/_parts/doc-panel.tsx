@@ -8,7 +8,7 @@ import { ActionButton, ActionForm, CopyButton, FieldError, SubmitButton } from "
 import { ButtonLink, DL, Field, IconAnchor, Notice, Pill, Textarea } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import { DOC_DISPLAY, DOC_TYPE_LABEL } from "@/lib/labels";
-import { academicYear, documentsFolder, type FilePatterns } from "@/lib/files";
+import { documentsFolder, type FilePatterns } from "@/lib/files";
 import type { DocStatus, DocType } from "@/lib/types";
 import type { SearchParams } from "@/lib/url";
 import { formatDateTime } from "@/lib/utils";
@@ -114,15 +114,7 @@ export async function DocPanel({ id, params, isOwner, revokeMode }: { id: string
     verifyUrl && s?.phone
       ? waLink(s.phone, `Hi ${s.full_name.split(/\s+/)[0]}, your ${label.toLowerCase()} ${d.number} from Quellflow is ready. Check it here: ${verifyUrl}`)
       : undefined;
-  const folder = s
-    ? documentsFolder(
-        settings?.documents_root,
-        { patterns: settings?.file_patterns, root: settings?.local_files_root },
-        academicYear(s.created_at, settings?.academic_year_start_month ?? 6, settings?.academic_year_label_override),
-        s.code,
-        s.full_name,
-      )
-    : null;
+  const folder = documentsFolder(settings?.documents_root, settings?.local_files_root, d.type);
   const fileName = docFileName(d.number, dd.name ?? s?.full_name, dd.student_code ?? s?.code);
   const selfHref = docHref(params, { open: d.id });
 
