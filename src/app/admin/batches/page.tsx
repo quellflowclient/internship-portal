@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Plus } from "lucide-react";
+import { runDays } from "@/lib/plan";
 import { ButtonLink, Card, EmptyState, PageHeader, Pill, Segmented, Toolbar } from "@/components/ui";
 import { Chevron, End, List, ListRow, MainCell, Pager, Wide } from "@/components/list";
 import { createClient } from "@/lib/supabase/server";
@@ -44,7 +45,7 @@ type BatchListRow = {
 type PlanState = Pick<BatchPlan, "batch_id" | "published_version" | "has_unpublished_changes">;
 
 const SELECT = "id, code, kind, status, start_date, end_date, schedule_days, session_time, capacity, course_plans(duration_days, courses(name))";
-const titleOf = (b: BatchListRow) => `${b.course_plans?.courses?.name ?? "Course"}, ${b.course_plans?.duration_days ?? "?"} days`;
+const titleOf = (b: BatchListRow) => `${b.course_plans?.courses?.name ?? "Course"}, ${runDays(b.start_date, b.end_date, b.course_plans?.duration_days) ?? "?"} days`;
 
 const EMPTY: Record<Tab, { title: string; body: string }> = {
   running: { title: "No batch is running", body: "A planned batch starts running on its start date." },

@@ -8,6 +8,7 @@
  * Never shows fees, stipend amounts or the student type (D-04).
  */
 import type { Metadata } from "next";
+import { runDays } from "@/lib/plan";
 import Link from "next/link";
 import { ChevronRight, CircleCheck, PenLine } from "lucide-react";
 import { Card, CardHeader, DL, EmptyState, InfoTip, Kpi, Meta, PageHeader, Pill } from "@/components/ui";
@@ -109,7 +110,7 @@ export default async function StudentHome({ searchParams }: { searchParams: Prom
     <>
       <PageHeader
         title={`Hi ${firstName}`}
-        description={first ? <Meta items={[`${first.course_name}, ${first.duration_days} days`, dayOf(first, today)]} /> : "Your batch, plan and documents appear here."}
+        description={first ? <Meta items={[`${first.course_name}, ${runDays(first.start_date, first.end_date, first.duration_days)} days`, dayOf(first, today)]} /> : "Your batch, plan and documents appear here."}
       />
 
       <Card>
@@ -172,7 +173,7 @@ export default async function StudentHome({ searchParams }: { searchParams: Prom
           return (
             <Card key={r.enrollment_id} aria-label={`${r.course_name}, batch ${r.batch_code}`}>
               <CardHeader
-                title={`${r.course_name}, ${r.duration_days} days`}
+                title={`${r.course_name}, ${runDays(r.start_date, r.end_date, r.duration_days)} days`}
                 actions={
                   <Pill tone={ENROLLMENT_STATUS[r.status].tone} dot>
                     {ENROLLMENT_STATUS[r.status].label}

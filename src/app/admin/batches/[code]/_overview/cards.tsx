@@ -1,5 +1,6 @@
 /** Batch → Overview cards. Details and Tools and links own their data (pen opens the panel); Next up links to Live track. */
 import type { ReactNode } from "react";
+import { runDays } from "@/lib/plan";
 import { CircleCheck, FolderGit2, GraduationCap, HardDrive, ListVideo, Pen, Play, Video, XCircle, type LucideIcon } from "lucide-react";
 import { WhatsAppIcon } from "@/components/icons";
 import { ActionButton } from "@/components/toast";
@@ -138,7 +139,12 @@ export function DetailsCard({
       <div className="p-4">
         <DL
           items={[
-            ["Course plan", `${b.course_plans.courses.name}, ${b.course_plans.duration_days} days`],
+            [
+              "Course plan",
+              runDays(b.start_date, b.end_date) === b.course_plans.duration_days
+                ? `${b.course_plans.courses.name}, ${b.course_plans.duration_days} days`
+                : `${b.course_plans.courses.name}, ${runDays(b.start_date, b.end_date)} days (from the ${b.course_plans.duration_days}-day plan)`,
+            ],
             ["Dates", `${formatDate(b.start_date)} to ${formatDate(b.end_date)}`],
             ["Schedule", `${scheduleLabel(b.schedule_days)}${b.session_time ? `, ${b.session_time}` : ""}`],
             ["Seats", `${seatsTaken} of ${b.capacity} taken`],

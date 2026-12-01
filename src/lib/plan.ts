@@ -111,3 +111,15 @@ export const itemContentSchema = z.object({
     .transform((v) => parseResources(v)),
   duration_min: optionalWholeNumber("Duration", 600),
 });
+
+/**
+ * Days a batch or enrolment runs, both ends included ("45" for 01 Dec–14 Jan). A batch may run longer than its
+ * course plan, so labels shown for a batch use this, not the plan length; the plan length is the fallback.
+ */
+export function runDays(start: string | null | undefined, end: string | null | undefined, fallback?: number | null): number | null {
+  if (start && end) {
+    const n = Math.round((Date.parse(`${end.slice(0, 10)}T00:00:00Z`) - Date.parse(`${start.slice(0, 10)}T00:00:00Z`)) / 86_400_000) + 1;
+    if (Number.isFinite(n) && n > 0) return n;
+  }
+  return fallback ?? null;
+}

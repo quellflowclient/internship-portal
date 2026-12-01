@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/utils";
 import { sp, type SearchParams } from "@/lib/url";
 import type { PlanKind } from "@/lib/types";
-import { groupByWeek, safeHref } from "@/lib/plan";
+import { groupByWeek, safeHref, runDays } from "@/lib/plan";
 import { DoneMark, KindLegend, PLAN_ROW, PlanDate, PlanTitle, WeekCard } from "@/components/plan";
 import { PrintButton } from "./print-button";
 
@@ -91,7 +91,7 @@ export default async function SharedPlanPage({ params, searchParams }: { params:
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h1 className="text-lg font-bold md:text-xl">
-              {plan.course}, {plan.duration_days}-day plan
+              {plan.course}, {runDays(plan.start_date, plan.end_date, plan.duration_days)}-day plan
             </h1>
             <div className="mt-1 text-sm text-fg-2">
               <Meta items={[`Batch ${plan.batch}`, `${formatDate(plan.start_date)} to ${formatDate(plan.end_date)}`, plan.session_time]} />
