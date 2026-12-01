@@ -10,6 +10,7 @@ import type { DocType } from "@/lib/types";
 import { fail, fromDb, type ActionResult } from "@/server/result";
 import { allowsEnrolment, BODY_TYPES, needsEnrolment, PROJECT_OPTIONAL, PROJECT_REQUIRED } from "./rules";
 import { missingInputs } from "./html/designs";
+import { missingData, missingDataMessage } from "./html/required";
 import { buildSnapshot, contentHash, resolveSignatory, type DocData } from "./snapshot";
 
 export interface IssueCtx {
@@ -37,7 +38,8 @@ export interface DraftFields {
 export const NO_SIGNATURE =
   "No signature is linked to your account. An owner can add it in Settings, Signatories.";
 
-type Outcome<T> = ({ ok: true } & T) | { ok: false; result: ActionResult };
+/** `perStudent`: the problem is this student's data only, so a batch run carries on with the others. */
+type Outcome<T> = ({ ok: true } & T) | { ok: false; result: ActionResult; perStudent?: boolean };
 const no = (message: string, field?: string): { ok: false; result: ActionResult } => ({
   ok: false,
   result: fail(message, field ? { [field]: message } : undefined),
@@ -199,6 +201,14 @@ export async function issueDraft(ctx: IssueCtx, id: string): Promise<Outcome<{ n
   const { data: fresh } = await ctx.supabase.from("documents").select("data").eq("id", id).maybeSingle();
   const frozen = (fresh as { data: DocData } | null)?.data;
   if (!frozen) return no("This document no longer exists.");
+  // Every value the design prints from the records must be there (student profile, enrolment, signatory, offer).
+  if (frozen.design && frozen.fields) {
+    const gaps = missingData(frozen.design, frozen.fields);
+    if (gaps.length) {
+      const who = frozen.name ? `${frozen.name}: ` : "";
+      return { ok: false, result: fail(`${who}${missingDataMessage(gaps)}`), perStudent: true };
+    }
+  }
 
   const { data: res, error } = await ctx.supabase.rpc("issue_document", {
     p_document: id,

@@ -8,6 +8,7 @@ import { cleanInputs, designKey, HTML_DOC_TYPES, inputsFor, missingInputs } from
 import { compensationFor, contactLines, durationText, kpiScores, resolveFields, type FieldContext } from "@/server/documents/html/fields";
 import { designFields, escapeHtml, fillFields, FIT_LENGTHS, fitClass, renderHtmlDocument } from "@/server/documents/html/render";
 import { HTML_TEMPLATES } from "@/server/documents/html/templates.generated";
+import { missingData, RECORD_FIELDS } from "@/server/documents/html/required";
 import { buildSource } from "../../scripts/build-html-templates.mjs";
 
 const printDate = (iso: string | null | undefined) => (iso ? `P(${iso})` : "");
@@ -211,5 +212,32 @@ describe("render", () => {
     });
     expect(html).not.toContain("javascript:");
     expect(html).toContain("Accepted online by Riya &lt;Shah&gt;<br>on 02 Dec 2026");
+  });
+});
+
+describe("required record data", () => {
+  it("a full record leaves nothing missing on any design", () => {
+    for (const type of HTML_DOC_TYPES) {
+      for (const stipend of [false, true]) {
+        const key = designKey(type, stipend)!;
+        const inputs = { workSummary: "w", projectTitle: "p", achievementExample: "a", strengths: "s", evidenceExample: "e", recommendationPurpose: "r" };
+        expect(missingData(key, resolveFields(ctx({ type, inputs }))), key).toEqual([]);
+      }
+    }
+  });
+
+  it("blocks a missing college, course and dates, and says where to fill them", () => {
+    const fields = resolveFields(ctx({ student: { email: "r@example.com", college: null, course: null }, enrolment: null }));
+    const gaps = missingData("offer_letter", fields).map((g) => g.field);
+    expect(gaps).toEqual(expect.arrayContaining(["college", "branch", "startDate", "endDate"]));
+    expect(gaps).not.toContain("offerId"); // the offer prints its own number
+    expect(RECORD_FIELDS.college[1]).toContain("Students");
+  });
+
+  it("an agreement or joining letter needs the issued offer first", () => {
+    for (const type of ["tnc", "joining"] as const) {
+      const gaps = missingData(designKey(type, false)!, resolveFields(ctx({ type, offerNumber: null })));
+      expect(gaps.map((g) => g.field)).toContain("offerId");
+    }
   });
 });

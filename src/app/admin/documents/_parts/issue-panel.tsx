@@ -10,6 +10,7 @@ import type { BatchStatus, DocType, EnrollmentStatus, Profile } from "@/lib/type
 import { sp, type SearchParams } from "@/lib/url";
 import { DOC_TYPES } from "@/server/documents/rules";
 import { documentHref } from "@/server/documents/html/designs";
+import { missingData } from "@/server/documents/html/required";
 import type { DocData } from "@/server/documents/snapshot";
 import { IssueForm } from "./issue-form";
 import { BatchIssueForm, type BatchChoice } from "./batch-issue";
@@ -131,6 +132,8 @@ export async function IssuePanel({ params, profile, closeHref }: { params: Searc
   };
   const supersedes = (supRes.data as { number: string | null } | null)?.number ?? null;
   const previewHref = draft ? documentHref(draft.id, draft.type) : null;
+  // Record data the design prints that is still empty (as of the last save / preview); Issue refuses until it is there.
+  const gaps = draft?.data?.design && draft.data.fields ? missingData(draft.data.design, draft.data.fields) : [];
 
   return (
     <Drawer
@@ -161,6 +164,19 @@ export async function IssuePanel({ params, profile, closeHref }: { params: Searc
             Open the preview
           </a>{" "}
           to check it before you issue.
+        </Notice>
+      ) : null}
+      {gaps.length ? (
+        <Notice tone="warn">
+          <strong>Cannot issue yet. Missing:</strong>
+          <ul className="mt-1 list-disc pl-5">
+            {gaps.map((g) => (
+              <li key={g.field}>
+                {g.label}: {g.fix}
+              </li>
+            ))}
+          </ul>
+          Fill them in, then press Preview again.
         </Notice>
       ) : null}
       <IssueForm

@@ -293,7 +293,7 @@ Read this first when starting a new session. It holds the context of the build c
 - **Owner to do:**
   1. Settings → Signatories: upload the signatures. Transparent, trimmed PNGs were made from the files in the repo folder (those files are git-ignored, never committed).
   2. Settings → Organisation: check **Address** (the footer prints it; the designs said Ahmedabad, the saved one is Surendranagar), add **Phone on documents**.
-  3. Fill **course** (branch) in student records, or type the branch when issuing; otherwise "their course" is printed.
+  3. Fill **course** (branch) in student records, or type the branch when issuing; a document is not issued without it.
 - **Not click-tested live:** issue → preview → issue for each type, whole-batch drafts + Issue all, student view and acceptance letter, ZIP with HTML files.
 
 ## 15. PAUSED (1 Dec, night) – Download PDF + documents folder, half built, NOT committed
@@ -361,3 +361,4 @@ Read this first when starting a new session. It holds the context of the build c
 - **New course FE – Frontend Development** (batches). FE 30 library roadmap v1: 24 class days × 300 min = 120 h, day 25 = final review + demo (file copy: `Hiring\2026-27\students\QF-2627-0004_…\01_application\ROADMAP_FE30-2612-S1_120h.json`).
 - **First real student QF-2627-0004** (personal details only in the portal and the local records folder, never in this public repo): free, no program, solo batch **FE30-2612-S1**, 01–30 Dec 2026, Mon–Sat, 25 Dec holiday, roadmap v1 published. Offer **QF-OFR-2627-FE-0001** issued by the owner (Dharmik Patel, accept by 02 Dec, 120 hours, with signature image). Agreement and consent are drafts. The student needs the portal invite, then accepts, punches attendance and logs EOD daily (the honest 120-hour record for college).
 - Rule: real students' names, contacts, colleges and IDs never go into the repo (it is public); refer to them by portal code.
+- **Required record data (src/server/documents/html/required.ts):** every value a design prints from the records (student name, email, college, course/branch, role, dates, duration, signatory, mentor, project title, and for the agreement/joining letter the issued offer number) must be filled, or Issue refuses with "Fill in before issuing: … (where to fill it)". The draft panel lists the gaps. Batch "Issue all" skips a student with gaps and carries on. Typed fields stay checked by `missingInputs()`. Documents never print the office address (footer: email · website, phone).

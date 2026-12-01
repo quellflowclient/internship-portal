@@ -136,7 +136,7 @@ export function resolveFields(ctx: FieldContext): Record<string, string> {
     candidateName: ctx.name,
     candidateEmail: ctx.student.email ?? "",
     college: ctx.student.college ?? "",
-    branch: pick("branch", ctx.student.course?.trim() || "their course"),
+    branch: pick("branch", ctx.student.course?.trim() ?? ""), // empty blocks issuing (required.ts)
     role: pick("role", ctx.role ?? ""),
     startDate: p(startIso),
     endDate: p(endIso),

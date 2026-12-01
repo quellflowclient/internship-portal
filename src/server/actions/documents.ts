@@ -336,8 +336,8 @@ export async function issueAllEligible(batchId: string): Promise<ActionResult> {
     else {
       firstError ||= r.result && !r.result.ok ? r.result.message : "";
       if (created) await supabase.from("documents").delete().eq("id", id).eq("status", "draft");
-      // Missing signature or numbering: the same error would repeat for everyone.
-      if (issued === 0) break;
+      // Missing signature or numbering: the same error would repeat for everyone (one student's missing data does not).
+      if (issued === 0 && !r.perStudent) break;
     }
   }
   refresh();
@@ -461,7 +461,7 @@ export async function issueBatchDrafts(batchId: string): Promise<ActionResult> {
     if (r.ok) issued++;
     else {
       firstError ||= r.result && !r.result.ok ? r.result.message : "";
-      if (issued === 0) break; // missing signature or numbering: the same error would repeat for everyone
+      if (issued === 0 && !r.perStudent) break; // missing signature or numbering would repeat for everyone
     }
   }
   refresh();
