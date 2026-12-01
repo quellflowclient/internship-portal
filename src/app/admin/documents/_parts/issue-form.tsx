@@ -17,7 +17,7 @@ import {
   PROJECT_REQUIRED,
 } from "@/server/documents/rules";
 import { isHtmlType } from "@/server/documents/html/designs";
-import { DesignFields } from "./design-fields";
+import { DesignFields, KeptSelect } from "./design-fields";
 import type { IssueInitial, SignatoryChoice, StudentChoice, TemplateChoice } from "./shared";
 
 /** Which enrolments make sense for a type. */
@@ -297,14 +297,14 @@ export function IssueForm({
 
       {isOwner && signatories.length ? (
         <Field label="Signed by" htmlFor="df-sig" hint="The admin who issues a document signs it. Owners can sign as another active signatory.">
-          <Select key={initial.signatoryId} id="df-sig" name="signatory_id" defaultValue={initial.signatoryId}>
+          <KeptSelect id="df-sig" name="signatory_id" defaultValue={initial.signatoryId}>
             {hasOwnSignature ? null : <option value="">Choose a signatory</option>}
             {signatories.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.label}
               </option>
             ))}
-          </Select>
+          </KeptSelect>
           <FieldError name="signatory_id" />
         </Field>
       ) : hasOwnSignature ? (

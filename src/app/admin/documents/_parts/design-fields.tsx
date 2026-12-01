@@ -1,5 +1,7 @@
 "use client";
 
+import * as React from "react";
+
 /**
  * The fields an HTML design asks for when issuing (docs/22 §12.5). Posted as f_<key>; cleaned by cleanInputs.
  * Everything else on the design is filled from the student, enrolment, signatory and Settings.
@@ -39,6 +41,33 @@ export function DesignFields({
   );
 }
 
+/**
+ * A select that keeps its value. React resets a form after its server action (Preview saves the draft), and a
+ * native reset puts an uncontrolled select back on its first option, so "Sign by hand" or the signatory was lost.
+ * Controlled, re-synced when the saved value changes, and re-applied after a form reset.
+ */
+export function KeptSelect({ defaultValue, ...props }: Omit<React.ComponentProps<typeof Select>, "value" | "defaultValue"> & { defaultValue: string }) {
+  const [value, setValue] = React.useState(defaultValue);
+  const [saved, setSaved] = React.useState(defaultValue);
+  if (saved !== defaultValue) {
+    setSaved(defaultValue);
+    setValue(defaultValue);
+  }
+  const ref = React.useRef<HTMLSelectElement>(null);
+  const current = React.useRef(value);
+  current.current = value;
+  React.useEffect(() => {
+    const form = ref.current?.form;
+    if (!form) return;
+    const keep = () => setTimeout(() => {
+      if (ref.current) ref.current.value = current.current;
+    });
+    form.addEventListener("reset", keep);
+    return () => form.removeEventListener("reset", keep);
+  }, []);
+  return <Select {...props} ref={ref} value={value} onChange={(e) => setValue(e.target.value)} />;
+}
+
 function DesignField({ spec, value }: { spec: DesignInput; value: string }) {
   const id = `df-f-${spec.key}`;
   const name = `f_${spec.key}`;
@@ -50,14 +79,14 @@ function DesignField({ spec, value }: { spec: DesignInput; value: string }) {
   } else if (spec.kind === "rating" || spec.kind === "select") {
     const options = spec.kind === "rating" ? RATING_VALUES : (spec.options ?? []);
     control = (
-      <Select id={id} name={name} defaultValue={value}>
+      <KeptSelect id={id} name={name} defaultValue={value}>
         <option value="">{spec.kind === "rating" ? "Rate 0 to 5" : "Choose"}</option>
         {options.map((o) => (
           <option key={o} value={o}>
             {spec.kind === "rating" ? `${o} / 5` : o}
           </option>
         ))}
-      </Select>
+      </KeptSelect>
     );
   } else {
     control = <Input id={id} name={name} defaultValue={value} maxLength={spec.max} autoComplete="off" />;
