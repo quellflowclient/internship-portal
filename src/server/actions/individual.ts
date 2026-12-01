@@ -8,6 +8,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { assertAdmin } from "@/server/guard";
+import { makeOnboardingDrafts, onboardingNote } from "@/server/documents/onboarding";
 import { done, fail, fromDb, fromZod, type ActionResult } from "@/server/result";
 import { formToObject, optionalText, uuid } from "@/lib/validators";
 
@@ -43,7 +44,7 @@ const StartForm = z
   });
 
 export async function startIndividual(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
-  const { supabase } = await assertAdmin();
+  const { supabase, profile } = await assertAdmin();
   const parsed = StartForm.safeParse({ ...formToObject(fd), days: fd.getAll("days").map(String) });
   if (!parsed.success) return fromZod(parsed.error);
   const v = parsed.data;
@@ -62,11 +63,13 @@ export async function startIndividual(_prev: ActionResult, fd: FormData): Promis
     return fromDb(error);
   }
   const code = (data as { batch_code?: string } | null)?.batch_code;
+  const made = await makeOnboardingDrafts({ supabase, userId: profile.id, isOwner: profile.is_owner }, v.student_id);
   revalidatePath(`/admin/students/${encodeURIComponent(v.code)}`);
   revalidatePath("/admin/batches");
   revalidatePath("/admin");
+  revalidatePath("/admin/documents");
   return done(
-    `Started in ${code ?? "a new individual batch"}. Its plan is a draft – review and publish it.`,
+    `Started in ${code ?? "a new individual batch"}. Its plan is a draft – review and publish it.${onboardingNote(made)}`,
     code ? { redirectTo: `/admin/batches/${encodeURIComponent(code)}/plan` } : {},
   );
 }

@@ -8,6 +8,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { assertAdmin } from "@/server/guard";
+import { makeOnboardingDrafts, onboardingNote } from "@/server/documents/onboarding";
 import { done, fail, fromDb, fromZod, type ActionResult } from "@/server/result";
 import {
   emailSchema,
@@ -266,7 +267,7 @@ const AssignForm = z
   });
 
 export async function assignStudent(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
-  const { supabase } = await assertAdmin();
+  const { supabase, profile } = await assertAdmin();
   const parsed = AssignForm.safeParse(formToObject(fd));
   if (!parsed.success) return fromZod(parsed.error);
   const v = parsed.data;
@@ -297,7 +298,9 @@ export async function assignStudent(_prev: ActionResult, fd: FormData): Promise<
   const { data: b } = await supabase.from("batches").select("code").eq("id", v.batch_id).maybeSingle();
   refresh(v.code);
   revalidatePath("/admin/batches");
-  return done(`Assigned to ${(b as { code: string } | null)?.code ?? "the batch"}`);
+  const made = await makeOnboardingDrafts({ supabase, userId: profile.id, isOwner: profile.is_owner }, v.student_id);
+  if (made) revalidatePath("/admin/documents");
+  return done(`Assigned to ${(b as { code: string } | null)?.code ?? "the batch"}.${onboardingNote(made)}`);
 }
 
 const ChangeForm = z

@@ -107,11 +107,11 @@ export default async function AdminWorkReportPage({
         <Card className="p-4">
           <form method="get" action={base} className="flex flex-col gap-3">
             <input type="hidden" name="e" value={target.id} />
-            <Checkbox name="fill" value="1" defaultChecked={wantFill} label="Fill missing days from the plan" />
+            <Checkbox name="fill" value="1" defaultChecked={wantFill} label="Fill days without a daily log from the roadmap" />
             <Field
               label="Reason"
               htmlFor="wr-reason"
-              hint="Needed to fill days. Saved in the student's timeline with your name."
+              hint="Needed to fill days. Used for the preview, the timesheet PDF and the Excel copy; saved in the student's timeline with your name."
             >
               <Input id="wr-reason" name="reason" maxLength={300} defaultValue={reason} placeholder="College asks for a full day-by-day log" />
             </Field>

@@ -1,6 +1,6 @@
 import { FileSpreadsheet } from "lucide-react";
 import { ActionForm, FieldError, SubmitButton } from "@/components/toast";
-import { Card, CardHeader, Checkbox, Field, Input } from "@/components/ui";
+import { Card, CardHeader } from "@/components/ui";
 import { TIMESHEET_DOC_SELECT, TimesheetList, type TimesheetDocRow } from "@/components/timesheet-list";
 import { createClient } from "@/lib/supabase/server";
 import { issueTimesheet } from "@/server/actions/timesheet";
@@ -43,11 +43,15 @@ export async function TimesheetCard({ enrollmentId, fill, reason }: { enrollment
       <div className="flex flex-col gap-3 p-4">
         <ActionForm key={`${enrollmentId}-${fill}-${reason}`} action={issueTimesheet} className="flex flex-col gap-3">
           <input type="hidden" name="enrollment_id" value={enrollmentId} />
-          <Checkbox name="fill" value="1" defaultChecked={fill} label="Fill days without a daily log from the roadmap" />
-          <Field label="Reason" htmlFor="ts-reason" hint="Needed to fill from the roadmap. Saved with the document and in the student's timeline.">
-            <Input id="ts-reason" name="reason" maxLength={300} defaultValue={reason} placeholder="Student did not log; college needs a timesheet" />
-            <FieldError name="reason" />
-          </Field>
+          {/* One control for the whole page: the "Fill days … from the roadmap" choice and reason above. */}
+          {fill ? <input type="hidden" name="fill" value="1" /> : null}
+          <input type="hidden" name="reason" value={reason} />
+          <p className="text-sm text-fg-2">
+            {fill && reason
+              ? "Days without a daily log are filled from the roadmap, as chosen above, and labelled so."
+              : "Uses the student's daily log only. To fill missing days from the roadmap, tick it above and give a reason."}
+          </p>
+          <FieldError name="reason" />
           <div>
             <SubmitButton pendingText="Issuing…">Issue timesheet (PDF)</SubmitButton>
           </div>
