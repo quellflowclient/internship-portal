@@ -2,6 +2,8 @@
  * GET /api/documents/<id>/pdf – the PDF, made on demand and never stored (docs/19 P6).
  * Access is decided by RLS on documents: admins see every document, students only their own issued ones.
  * Drafts (admins only) carry a "DRAFT – not valid" watermark.
+ * HTML designs (docs/22 §12.5) are printed by headless Chromium, exactly like "Save as PDF" in the browser.
+ * ?download=1 sends it as a file named "<number>_<Name>.pdf".
  */
 import { NextResponse, type NextRequest } from "next/server";
 import { getSession } from "@/lib/auth/session";
@@ -11,9 +13,13 @@ import type { DocStatus, DocType } from "@/lib/types";
 import { renderPdf, type PdfTemplate } from "@/server/documents/pdf";
 import { verifyBase, verifyUrlFor } from "@/server/documents/links";
 import type { DocData } from "@/server/documents/snapshot";
+import { docFileName } from "@/server/documents/html/designs";
+import { hasDesign, renderHtmlDocument } from "@/server/documents/html/render";
+import { htmlToPdf } from "@/server/documents/html/pdf-browser";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const WATERMARK: Partial<Record<DocStatus, string>> = {
@@ -49,7 +55,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     .eq("id", id)
     .maybeSingle();
   const doc = data as Doc | null;
-  if (!doc || (doc.status === "draft" && !isAdmin)) return text(404, "Document not found");
+  // RLS limits students to their own documents; of those, only issued or accepted ones (no drafts, revoked or replaced).
+  if (!doc || (!isAdmin && doc.status !== "issued" && doc.status !== "accepted")) return text(404, "Document not found");
 
   // Templates are admin-only in RLS; a student who may see the document gets its (immutable) template version here.
   const fields = "title, layout, background_path";
@@ -65,16 +72,31 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const origin = req.nextUrl.origin;
   const verifyUrl = verifyUrlFor(verifyBase((org as { verify_base_url: string | null } | null)?.verify_base_url, origin), doc.verify_token);
 
+  const snap = doc.data ?? {};
   try {
-    const bytes = await renderPdf({ type: doc.type, number: doc.number, data: doc.data ?? {} }, tpl, null, verifyUrl, {
-      watermark: WATERMARK[doc.status] ?? null,
-      origin,
-    });
-    const fileName = `${(doc.number ?? "draft").replace(/[^A-Za-z0-9._-]/g, "_")}.pdf`;
+    const bytes =
+      hasDesign(snap.design) && snap.fields
+        ? await htmlToPdf(
+            renderHtmlDocument({
+              design: snap.design,
+              title: docFileName(doc.number, snap.name).replace(/\.pdf$/, ""),
+              fields: snap.fields,
+              number: doc.number,
+              verifyUrl,
+              signature: snap.signature ?? null,
+              watermark: WATERMARK[doc.status] ?? null,
+            }),
+          )
+        : await renderPdf({ type: doc.type, number: doc.number, data: snap }, tpl, null, verifyUrl, {
+            watermark: WATERMARK[doc.status] ?? null,
+            origin,
+          });
+    const fileName = docFileName(doc.number, snap.name);
+    const disposition = req.nextUrl.searchParams.get("download") === "1" ? "attachment" : "inline";
     return new NextResponse(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer, {
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": `inline; filename="${fileName}"`,
+        "Content-Disposition": `${disposition}; filename="${fileName}"`,
         "Cache-Control": "private, no-store",
         "X-Robots-Tag": "noindex",
       },

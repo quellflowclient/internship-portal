@@ -4,13 +4,13 @@ import { createClient } from "@/lib/supabase/server";
 import type { OrgSettings } from "@/lib/types";
 import { updateRules } from "@/server/actions/settings";
 
-type Rules = Pick<OrgSettings, "local_files_root" | "min_attendance_pct" | "min_task_pct" | "min_eod_pct" | "stipend_pay_by_day" | "holidays">;
+type Rules = Pick<OrgSettings, "local_files_root" | "documents_root" | "min_attendance_pct" | "min_task_pct" | "min_eod_pct" | "stipend_pay_by_day" | "holidays">;
 
 export async function FilesSection({ canEdit }: { canEdit: boolean }) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("org_settings")
-    .select("local_files_root, min_attendance_pct, min_task_pct, min_eod_pct, stipend_pay_by_day, holidays")
+    .select("local_files_root, documents_root, min_attendance_pct, min_task_pct, min_eod_pct, stipend_pay_by_day, holidays")
     .eq("id", 1)
     .maybeSingle();
   const r = data as Rules | null;
@@ -39,6 +39,21 @@ export async function FilesSection({ canEdit }: { canEdit: boolean }) {
         >
           <Input id="local_files_root" name="local_files_root" defaultValue={r.local_files_root} disabled={!canEdit} spellCheck={false} />
           <FieldError name="local_files_root" />
+        </Field>
+        <Field
+          label="Documents folder (issued PDFs)"
+          htmlFor="documents_root"
+          hint="Each PDF goes in <this folder>\<year>\<code>_<Name>\. In Chrome or Edge, “Save PDF” asks for this folder once and then saves into it. Empty: the student folder under the root, in 03_documents."
+        >
+          <Input
+            id="documents_root"
+            name="documents_root"
+            defaultValue={r.documents_root ?? ""}
+            disabled={!canEdit}
+            spellCheck={false}
+            placeholder="C:\Users\…\Quellflow\docs\Hiring\"
+          />
+          <FieldError name="documents_root" />
         </Field>
 
         <FormGrid className="md:grid-cols-2 lg:grid-cols-4">

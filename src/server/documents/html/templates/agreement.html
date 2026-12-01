@@ -45,37 +45,47 @@ h2 { margin:0 0 2.2mm; font-size:10pt; color:var(--navy); font-weight:700; lette
 @media screen { .sheet { margin:20px auto; box-shadow:0 9px 32px #14263e20; } }
 @media print { body { background:white; } .sheet { margin:0; box-shadow:none; } }
 
-.sheet { break-after:page; }
-.sheet:last-child { break-after:auto; }
-.meta { justify-content:space-between; align-items:baseline; flex-wrap:wrap; }
-.footer { justify-content:space-between; align-items:center; }
-.letter { margin-top:5.5mm; font-size:10.5pt; line-height:1.48; }
-.letter p { margin-bottom:3.5mm; }
-.signatures { margin-top:5mm; }
-.sign { min-width:0; }
-.sign.single { width:80mm; }
-.sign-caption { font-size:8.5pt; }
-.section { margin-top:4mm; }
-.section h2 { font-size:10.5pt; margin-bottom:1.5mm; }
-.section p { margin-bottom:2.6mm; }
-.compact { font-size:10pt; line-height:1.42; }
-.compact p { margin-bottom:2.8mm; }
-.compact .section { margin-top:3.5mm; }
-.compact .section h2 { font-size:10pt; }
-.record { font-size:9.5pt; line-height:1.34; margin-top:4mm; }
-.record .section { margin-top:2.5mm; }
-.record p { margin-bottom:1.7mm; }
-.record .signatures { margin-top:2.5mm; }
-.record .sign-space { height:9mm; }
-.record table { border-collapse:collapse; width:100%; margin:2.5mm 0; table-layout:fixed; font-size:9pt; line-height:1.33; }
-.record th { text-align:left; font-size:8.2pt; color:white; background:#203653; padding:2mm 2mm; }
-.record td { padding:1.4mm 2mm; border-bottom:.2mm solid #d9e2ec; vertical-align:top; overflow-wrap:anywhere; }
-.record tbody tr:nth-child(even) { background:#f5f8fc; }
-.record .total td { font-weight:700; color:var(--navy); background:#edf3fa; border-top:.3mm solid #bbcce0; }
-.record .num { text-align:center; }
-.record .smallnote { color:var(--muted); font-size:8pt; margin:1.2mm 0 2mm; }
-.record .rule { border-top:.2mm solid var(--line); padding-top:2.5mm; }
-.page-index { font-size:8pt; color:var(--muted); }
+
+/* One A4 page (owner, 1 Dec): tighter type, clauses in two columns. body.fit-1 / fit-2 are set by render.ts for long typed text. */
+.sheet { overflow:hidden; break-after:auto; break-inside:avoid; page-break-after:auto; page-break-inside:avoid; }
+.header { margin:0 16mm; padding:10mm 0 3.5mm; }
+.brand img { width:13mm; height:13mm; }
+.wordmark { font-size:11pt; }
+.tagline { font-size:8pt; margin-top:.6mm; }
+main { margin:0 16mm; padding-top:4mm; }
+.kicker { font-size:7.5pt; margin-bottom:1mm; }
+h1 { font-size:19pt; margin:0 0 2.5mm; letter-spacing:-.5pt; }
+.meta { justify-content:space-between; align-items:baseline; flex-wrap:wrap; padding:1.8mm 0; font-size:8.5pt; }
+.letter { margin-top:3mm; font-size:9.4pt; line-height:1.4; }
+.letter p { margin:0 0 2mm; }
+.clauses { column-count:2; column-gap:7mm; column-rule:.2mm solid var(--line); margin-top:2.5mm; }
+.section { break-inside:avoid; page-break-inside:avoid; margin:0 0 2.2mm; }
+.section h2 { font-size:9.4pt; margin:0 0 .7mm; }
+.section p { margin:0; }
+.signatures { display:flex; gap:12mm; margin-top:3mm; padding-top:2.5mm; border-top:.2mm solid var(--line); break-inside:avoid; page-break-inside:avoid; }
+.sign { width:50%; min-width:0; }
+.sign-heading { font-size:8.3pt; }
+.sign-space { height:11mm; }
+.sign-space img { max-height:10mm; }
+.sign-name { font-size:9.5pt; margin-top:1.2mm; }
+.sign-caption { font-size:8.5pt; line-height:1.35; }
+.footer { left:16mm; right:16mm; bottom:11mm; padding-top:2.5mm; justify-content:space-between; align-items:center; }
+.footer-info { font-size:8.3pt; line-height:1.5; }
+.footer-info b { font-size:9.5pt; }
+.qr { width:22mm; }
+.qr-space { width:19mm; height:19mm; }
+body.fit-1 .letter { font-size:9pt; line-height:1.37; }
+body.fit-1 .section h2 { font-size:9pt; }
+body.fit-2 .header { padding-top:8.5mm; }
+body.fit-2 main { padding-top:3mm; }
+body.fit-2 h1 { font-size:17pt; margin-bottom:2mm; }
+body.fit-2 .letter { font-size:8.6pt; line-height:1.34; }
+body.fit-2 .letter p { margin-bottom:1.5mm; }
+body.fit-2 .clauses { column-gap:6mm; }
+body.fit-2 .section { margin-bottom:1.6mm; }
+body.fit-2 .section h2 { font-size:8.6pt; margin-bottom:.4mm; }
+body.fit-2 .signatures { margin-top:2mm; padding-top:2mm; }
+body.fit-2 .sign-space { height:10mm; }
 [data-field] { overflow-wrap:anywhere; }
 </style></head><body><article class="sheet" aria-label="Internship Agreement"><svg class="art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" aria-hidden="true">
  <defs><linearGradient id="brand" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#6543bc"/><stop offset=".55" stop-color="#2467cb"/><stop offset="1" stop-color="#04b5d7"/></linearGradient></defs>
@@ -94,27 +104,7 @@ h2 { margin:0 0 2.2mm; font-size:10pt; color:var(--navy); font-weight:700; lette
 </svg><header class="header">
  <div class="brand"><img src="{{logo}}" alt="Quellflow official logo"><div class="brand-text"><div class="wordmark"><span data-field="orgName">Quellflow Technologies LLP</span></div><div class="tagline" data-field="orgTagline">Build Beyond Limits.</div></div></div>
  
-</header><main><div class="kicker">Terms of engagement</div><h1>Internship Agreement</h1><div class="meta"><span>Reference no. &nbsp; <b data-field="documentId">[Document ID]</b></span><span>Issue Date &nbsp; <b data-field="issueDate">[Issue Date]</b></span><span class="page-index">Page 1 of 2</span></div><section class="letter compact"><p>This Internship Agreement is entered into on <strong data-field="agreementDate">[Agreement Date]</strong> between <strong><span data-field="orgName">Quellflow Technologies LLP</span></strong> (the Company) and <strong data-field="candidateName">[Intern Full Name]</strong> (the Intern), a student of <span data-field="branch">[Branch / Department]</span> at <span data-field="college">[College / University Name]</span>. It records the terms of the internship under offer reference <strong data-field="offerId">[Offer Letter ID]</strong>.</p><section class="section"><h2>1. Appointment and duration</h2><p>The Intern is engaged as <strong data-field="role">[Internship Role]</strong> for <strong data-field="startDate">[Start Date]</strong> to <strong data-field="endDate">[End Date]</strong> (<strong data-field="duration">[Duration]</strong>), subject to the agreed terms. Any extension or change shall be recorded in writing by both parties.</p></section><section class="section"><h2>2. Responsibilities and supervision</h2><p>The Intern will undertake <span data-field="scope">[Agreed Responsibilities / Project Scope]</span> under the supervision of <span data-field="mentorName">[Reporting Manager / Mentor]</span>. The Company will provide reasonable guidance and communicate applicable deliverables.</p></section><section class="section"><h2>3. Working arrangements</h2><p>Working arrangements: <span data-field="workArrangement">[Agreed work location / mode and schedule]</span>. Attendance, leave and communication will follow the agreed arrangements and applicable company policies.</p></section><section class="section"><h2>4. Stipend and expenses</h2><p>Compensation terms: <strong data-field="compensationTerms">[Agreed paid or unpaid terms, amount and payment schedule]</strong>. Reimbursement of expenses, if any, requires prior written approval and supporting records.</p></section><section class="section"><h2>5. Professional conduct</h2><p>The Intern will act professionally, comply with applicable policies and use Company systems and resources only for authorized purposes. The Company will communicate the applicable policies and provide a channel for concerns.</p></section></section></main><footer class="footer">
- <div class="footer-info"><b><span data-field="orgName">Quellflow Technologies LLP</span></b><span data-field="orgContactLine1">[Address · Phone]</span><br><span data-field="orgContactLine2">[Email · Website]</span></div>
- <div class="qr"><div class="qr-space" data-field="verificationQr">QR code</div><div class="qr-label">Scan to verify</div></div>
-</footer></article><article class="sheet" aria-label="Internship Agreement"><svg class="art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" aria-hidden="true">
- <defs><linearGradient id="brand" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#6543bc"/><stop offset=".55" stop-color="#2467cb"/><stop offset="1" stop-color="#04b5d7"/></linearGradient></defs>
- <rect x="0" y="0" width="210" height="1.7" fill="url(#brand)"/>
- <path d="M163 1.7H210V32L190 15Z" fill="#eff4fb"/>
- <path d="M180 1.7H210V17Z" fill="#dce9f8"/>
- <path d="M194 1.7H210V10Z" fill="#8c79d0"/>
- <path d="M201 1.7H210V6.8Z" fill="#06b0d6"/>
- <path d="M162 1.7L210 29" stroke="#d4deef" stroke-width=".35" fill="none"/>
- <path d="M9 11V286M201 35V286" stroke="#dce4ed" stroke-width=".22"/>
- <path d="M9 22V9H22M188 286H201V273" stroke="#253e62" stroke-width=".55" fill="none"/>
- <path d="M11 18V11H18M192 284H199V277" stroke="#6543bc" stroke-width=".3" fill="none"/>
- <path d="M0 297V278L31 297Z" fill="#eff4fb"/>
- <path d="M0 297V287L17 297Z" fill="#dce9f8"/>
- <rect x="0" y="295.3" width="210" height="1.7" fill="url(#brand)"/>
-</svg><header class="header">
- <div class="brand"><img src="{{logo}}" alt="Quellflow official logo"><div class="brand-text"><div class="wordmark"><span data-field="orgName">Quellflow Technologies LLP</span></div><div class="tagline" data-field="orgTagline">Build Beyond Limits.</div></div></div>
- 
-</header><main><div class="kicker">Terms of engagement · continued</div><h1>Internship Agreement</h1><div class="meta"><span>Reference no. &nbsp; <b data-field="documentId">[Document ID]</b></span><span>Issue Date &nbsp; <b data-field="issueDate">[Issue Date]</b></span><span class="page-index">Page 2 of 2</span></div><section class="letter compact"><section class="section"><h2>6. Confidentiality and data protection</h2><p>Both parties will handle confidential and personal information responsibly. The Intern will not disclose or misuse non-public Company or client information, except with authorization or as required by law. This obligation continues after the internship; it does not restrict lawful reporting or information already public through no breach.</p></section><section class="section"><h2>7. Intellectual property and work product</h2><p>To the extent permitted by applicable law, deliverables specifically created for the Company as part of assigned work shall belong to the Company, subject to agreed written terms. Pre-existing materials remain with their respective owners; third-party and open-source materials must comply with their licences.</p></section><section class="section"><h2>8. Completion and early termination</h2><p>Either party may end the engagement in accordance with <span data-field="noticeTerms">[Agreed notice and termination terms]</span> and applicable law. The Intern will return Company property and complete an agreed handover. Any earned payments remain subject to the agreed terms and applicable law. Completion documentation is subject to satisfactory fulfilment of requirements.</p></section><section class="section"><h2>9. Nature of engagement and acceptance</h2><p>This internship does not itself guarantee a future employment offer. Changes to this agreement must be documented in writing. Nothing in this agreement excludes rights or obligations that cannot lawfully be waived. By signing below, both parties acknowledge that they have read and agreed to these terms.</p></section><div class="signatures"><div class="sign"><div class="sign-heading">For <span data-field="orgName">Quellflow Technologies LLP</span></div><div class="sign-space" data-field="authorizedSignature" aria-label="Signature space"></div><div class="sign-name" data-field="signatoryName">[Signatory name]</div><div class="sign-caption"><span data-field="signatoryTitle">[Signatory title]</span><br>Authorized Signatory</div></div><div class="sign"><div class="sign-heading">Agreed and accepted</div><div class="sign-space" data-field="candidateSignature" aria-label="Signature space"></div><div class="sign-name">Intern signature</div><div class="sign-caption">Date: ____________________</div></div></div></section></main><footer class="footer">
+</header><main><div class="kicker">Terms of engagement</div><h1>Internship Agreement</h1><div class="meta"><span>Reference no. &nbsp; <b data-field="documentId">[Document ID]</b></span><span>Issue Date &nbsp; <b data-field="issueDate">[Issue Date]</b></span></div><section class="letter compact"><p>This Internship Agreement is entered into on <strong data-field="agreementDate">[Agreement Date]</strong> between <strong><span data-field="orgName">Quellflow Technologies LLP</span></strong> (the Company) and <strong data-field="candidateName">[Intern Full Name]</strong> (the Intern), a student of <span data-field="branch">[Branch / Department]</span> at <span data-field="college">[College / University Name]</span>. It records the terms of the internship under offer reference <strong data-field="offerId">[Offer Letter ID]</strong>.</p><div class="clauses"><section class="section"><h2>1. Appointment and duration</h2><p>The Intern is engaged as <strong data-field="role">[Internship Role]</strong> for <strong data-field="startDate">[Start Date]</strong> to <strong data-field="endDate">[End Date]</strong> (<strong data-field="duration">[Duration]</strong>), subject to the agreed terms. Any extension or change shall be recorded in writing by both parties.</p></section><section class="section"><h2>2. Responsibilities and supervision</h2><p>The Intern will undertake <span data-field="scope">[Agreed Responsibilities / Project Scope]</span> under the supervision of <span data-field="mentorName">[Reporting Manager / Mentor]</span>. The Company will provide reasonable guidance and communicate applicable deliverables.</p></section><section class="section"><h2>3. Working arrangements</h2><p>Working arrangements: <span data-field="workArrangement">[Agreed work location / mode and schedule]</span>. Attendance, leave and communication will follow the agreed arrangements and applicable company policies.</p></section><section class="section"><h2>4. Stipend and expenses</h2><p>Compensation terms: <strong data-field="compensationTerms">[Agreed paid or unpaid terms, amount and payment schedule]</strong>. Reimbursement of expenses, if any, requires prior written approval and supporting records.</p></section><section class="section"><h2>5. Professional conduct</h2><p>The Intern will act professionally, comply with applicable policies and use Company systems and resources only for authorized purposes. The Company will communicate the applicable policies and provide a channel for concerns.</p></section><section class="section"><h2>6. Confidentiality and data protection</h2><p>Both parties will handle confidential and personal information responsibly. The Intern will not disclose or misuse non-public Company or client information, except with authorization or as required by law. This obligation continues after the internship; it does not restrict lawful reporting or information already public through no breach.</p></section><section class="section"><h2>7. Intellectual property and work product</h2><p>To the extent permitted by applicable law, deliverables specifically created for the Company as part of assigned work shall belong to the Company, subject to agreed written terms. Pre-existing materials remain with their respective owners; third-party and open-source materials must comply with their licences.</p></section><section class="section"><h2>8. Completion and early termination</h2><p>Either party may end the engagement in accordance with <span data-field="noticeTerms">[Agreed notice and termination terms]</span> and applicable law. The Intern will return Company property and complete an agreed handover. Any earned payments remain subject to the agreed terms and applicable law. Completion documentation is subject to satisfactory fulfilment of requirements.</p></section><section class="section"><h2>9. Nature of engagement and acceptance</h2><p>This internship does not itself guarantee a future employment offer. Changes to this agreement must be documented in writing. Nothing in this agreement excludes rights or obligations that cannot lawfully be waived. By signing below, both parties acknowledge that they have read and agreed to these terms.</p></section></div><div class="signatures"><div class="sign"><div class="sign-heading">For <span data-field="orgName">Quellflow Technologies LLP</span></div><div class="sign-space" data-field="authorizedSignature" aria-label="Signature space"></div><div class="sign-name" data-field="signatoryName">[Signatory name]</div><div class="sign-caption"><span data-field="signatoryTitle">[Signatory title]</span><br>Authorized Signatory</div></div><div class="sign"><div class="sign-heading">Agreed and accepted</div><div class="sign-space" data-field="candidateSignature" aria-label="Signature space"></div><div class="sign-name">Intern signature</div><div class="sign-caption">Date: ____________________</div></div></div></section></main><footer class="footer">
  <div class="footer-info"><b><span data-field="orgName">Quellflow Technologies LLP</span></b><span data-field="orgContactLine1">[Address · Phone]</span><br><span data-field="orgContactLine2">[Email · Website]</span></div>
  <div class="qr"><div class="qr-space" data-field="verificationQr">QR code</div><div class="qr-label">Scan to verify</div></div>
 </footer></article></body></html>

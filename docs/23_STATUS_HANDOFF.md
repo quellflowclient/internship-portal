@@ -295,3 +295,25 @@ Read this first when starting a new session. It holds the context of the build c
   2. Settings → Organisation: check **Address** (the footer prints it; the designs said Ahmedabad, the saved one is Surendranagar), add **Phone on documents**.
   3. Fill **course** (branch) in student records, or type the branch when issuing; otherwise "their course" is printed.
 - **Not click-tested live:** issue → preview → issue for each type, whole-batch drafts + Issue all, student view and acceptance letter, ZIP with HTML files.
+
+## 15. PAUSED (1 Dec, night) – Download PDF + documents folder, half built, NOT committed
+
+**Live:** commit `0df7e8d` (HTML designs) + migrations up to `20261202000002`.
+
+**Local, uncommitted (resume here):**
+- Done: `@sparticuz/chromium@158` + `puppeteer-core@25.19` added; `src/server/documents/html/pdf-browser.ts` (local Chrome/Edge or CHROME_PATH, Vercel chromium); PDF route prints HTML designs via Chromium (`?download=1` = attachment, name `<number>_<Name>.pdf` from `docFileName`); batch ZIP prints PDFs (40 s budget, rest as .html); `next.config.ts` serverExternalPackages + outputFileTracingIncludes; migration `20261202000003_documents_folder.sql` (`org_settings.documents_root`); `documentsFolder()` in `src/lib/files.ts`; Settings → Local files "Documents folder" field + action.
+- Owner decisions: folder = `<documents_root>\<year>\<code>_<Name>\` (root to set in Settings: `C:\Users\15ind\OneDrive\Desktop\Quellflow\docs\Hiring\`); Chrome/Edge save **straight into the folder** (File System Access API: pick once, handle in IndexedDB, auto-tick "PDF saved"); other browsers = normal download.
+- **To do:** (1) client `SavePdfButton` (folder save + download fallback + "Change folder") in the admin doc panel, replacing the file name / folder copy block, and a plain "Download PDF" on the student page; server action `markPdfSavedById(id)`; (2) **every PDF must fit on ONE page** (owner, 1 Dec): the agreement design is 2 pages, so compact it to one A4 page (and check long typed fields on other designs: cap lengths or shrink); (3) tests for `documentsFolder`/`docFileName`, tsc, eslint, vitest, build; (4) check Vercel function size with Chromium, commit, `db push`, push, live test of Download PDF.
+- **Owner e2e test (next day):** full flow with realistic dummy data: lead → student → batch → offer (preview, issue, student accepts, acceptance letter) → agreement → joining → daily/attendance → KPI → project submission → complete → certificate → whole-batch drafts + Issue all → verify QR → ZIP. Signatories: link Dharmik to his admin account, fix titles ("founder").
+
+## 16. §15 finished (2 Dec) – Download PDF + documents folder + one-page designs
+
+- **Save PDF** (`src/components/save-pdf-button.tsx`):
+  - In Chrome/Edge, the admin picks the documents root once (handle kept in IndexedDB). PDFs save into `<year>\<code>_<Name>\` and "PDF saved" is ticked automatically (`markPdfSavedById`).
+  - "Change folder" link; other browsers download normally.
+  - Students get "Download PDF" for their own issued or accepted documents only (route checked).
+- **All 11 designs fit one A4 page** at worst-case field lengths, checked with local Chrome. The agreement is 2 columns with every clause kept; long text switches to the `fit-1`/`fit-2` styles; max lengths are tightened in `designs.ts`.
+  - **Recheck page counts on Vercel**, because its Chromium fonts differ.
+- `docFileName` strips accents ("María" → "Maria").
+- **Checks:** 324 tests, tsc, eslint and build green. The PDF function with Chromium traces to 82 MB (limit 250 MB).
+- **To ship (needs OK):** `db push` (migration `20261202000003_documents_folder.sql`), git push, then live test: Settings → Documents folder; Save PDF on one issued document; page count of each design.

@@ -6,7 +6,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { cleanInputs, designKey, HTML_DOC_TYPES, inputsFor, missingInputs } from "@/server/documents/html/designs";
 import { compensationFor, contactLines, durationText, kpiScores, resolveFields, type FieldContext } from "@/server/documents/html/fields";
-import { designFields, escapeHtml, fillFields, renderHtmlDocument } from "@/server/documents/html/render";
+import { designFields, escapeHtml, fillFields, FIT_LENGTHS, fitClass, renderHtmlDocument } from "@/server/documents/html/render";
 import { HTML_TEMPLATES } from "@/server/documents/html/templates.generated";
 import { buildSource } from "../../scripts/build-html-templates.mjs";
 
@@ -107,6 +107,20 @@ describe("typed inputs", () => {
     expect(cleanInputs("tnc", { scope: "x".repeat(601) }).error?.key).toBe("scope");
   });
 
+  it("caps every free-text field so the worst case still prints on one A4 page", () => {
+    const LIMIT = { text: 120, textarea: 400 } as const;
+    for (const type of HTML_DOC_TYPES) {
+      for (const spec of inputsFor(type)) {
+        if (spec.kind !== "text" && spec.kind !== "textarea") continue;
+        const where = `${type}.${spec.key}`;
+        expect(spec.max, where).toBeGreaterThan(0);
+        expect(spec.max!, where).toBeLessThanOrEqual(LIMIT[spec.kind]);
+        expect(cleanInputs(type, { [spec.key]: "a".repeat(spec.max!) }).error, where).toBeNull();
+        expect(cleanInputs(type, { [spec.key]: "a".repeat(spec.max! + 1) }).error?.key, where).toBe(spec.key);
+      }
+    }
+  });
+
   it("refuses amounts", () => {
     for (const v of ["₹5,000 per month", "Rs. 5000", "Rs 5000", "INR 5000", "5000/-"]) {
       expect(cleanInputs("tnc", { compensationTerms: v }).error?.key, v).toBe("compensationTerms");
@@ -155,6 +169,29 @@ describe("render", () => {
     expect(html).toContain("DRAFT – not valid");
     expect(html).toContain("Save as PDF");
     expect(html).not.toMatch(/\[(Candidate Full Name|Internship Role|Signatory name|Stipend Details)\]/);
+  });
+
+  it("every design is one A4 sheet; long text is set tighter (fit-1, fit-2)", () => {
+    for (const [key, html] of Object.entries(HTML_TEMPLATES)) {
+      expect(html.match(/<article class="sheet"/g)?.length, key).toBe(1);
+      expect(html, key).toContain("@page { size: A4; margin: 0; }");
+    }
+    for (const key of Object.keys(FIT_LENGTHS)) expect(HTML_TEMPLATES[key], key).toContain("body.fit-2");
+
+    const render = (inputs: Record<string, string>, name = "Riya Shah") =>
+      renderHtmlDocument({
+        design: "agreement",
+        title: "t",
+        fields: resolveFields(ctx({ type: "tnc", name, inputs })),
+        number: "QF-TNC-1",
+        verifyUrl: "https://x/v/1",
+        toolbar: true,
+      });
+    expect(render({})).toMatch(/<body><div class="qf-bar"/);
+    const long = Object.fromEntries(inputsFor("tnc").map((s) => [s.key, "word ".repeat(200).slice(0, s.max).trim()]));
+    expect(render(long, "Venkata Subramanian Lakshminarayanan Krishnamurthy")).toMatch(/<body class="fit-2"><div class="qf-bar"/);
+    expect(fitClass("agreement", { scope: "x".repeat(FIT_LENGTHS.agreement[0] + 1) })).toBe("fit-1");
+    expect(fitClass("joining", { scope: "x".repeat(5000) })).toBe("");
   });
 
   it("ignores a signature that is not a PNG data URL and prints the online acceptance", () => {

@@ -1,13 +1,14 @@
 import Link from "next/link";
-import { documentHref, isHtmlType } from "@/server/documents/html/designs";
+import { docFileName, documentHref, isHtmlType } from "@/server/documents/html/designs";
 import { Check, FileText, Pencil, QrCode, RefreshCw, Trash2, TriangleAlert } from "lucide-react";
 import { Drawer } from "@/components/drawer";
 import { WhatsAppIcon, waLink } from "@/components/icons";
+import { SavePdfButton } from "@/components/save-pdf-button";
 import { ActionButton, ActionForm, CopyButton, FieldError, SubmitButton } from "@/components/toast";
 import { ButtonLink, DL, Field, IconAnchor, Notice, Pill, Textarea } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import { DOC_DISPLAY, DOC_TYPE_LABEL } from "@/lib/labels";
-import { academicYear, studentFolder, type FilePatterns } from "@/lib/files";
+import { academicYear, documentsFolder, type FilePatterns } from "@/lib/files";
 import type { DocStatus, DocType } from "@/lib/types";
 import type { SearchParams } from "@/lib/url";
 import { formatDateTime } from "@/lib/utils";
@@ -73,7 +74,7 @@ export async function DocPanel({ id, params, isOwner, revokeMode }: { id: string
     supabase.from("verification_scans").select("id, at, method, result").eq("document_id", d.id).order("at", { ascending: false }).limit(5),
     supabase
       .from("org_settings")
-      .select("verify_base_url, local_files_root, file_patterns, academic_year_start_month, academic_year_label_override")
+      .select("verify_base_url, local_files_root, documents_root, file_patterns, academic_year_start_month, academic_year_label_override")
       .eq("id", 1)
       .maybeSingle(),
     supabase
@@ -92,6 +93,7 @@ export async function DocPanel({ id, params, isOwner, revokeMode }: { id: string
   const settings = settingsRes.data as {
     verify_base_url: string | null;
     local_files_root: string | null;
+    documents_root: string | null;
     file_patterns: FilePatterns | null;
     academic_year_start_month: number | null;
     academic_year_label_override: string | null;
@@ -113,15 +115,15 @@ export async function DocPanel({ id, params, isOwner, revokeMode }: { id: string
       ? waLink(s.phone, `Hi ${s.full_name.split(/\s+/)[0]}, your ${label.toLowerCase()} ${d.number} from Quellflow is ready. Check it here: ${verifyUrl}`)
       : undefined;
   const folder = s
-    ? `${studentFolder(
-        settings?.file_patterns,
-        settings?.local_files_root,
+    ? documentsFolder(
+        settings?.documents_root,
+        { patterns: settings?.file_patterns, root: settings?.local_files_root },
         academicYear(s.created_at, settings?.academic_year_start_month ?? 6, settings?.academic_year_label_override),
         s.code,
         s.full_name,
-      )}03_documents\\`
+      )
     : null;
-  const fileName = `${d.number ?? "draft"}.pdf`;
+  const fileName = docFileName(d.number, dd.name ?? s?.full_name);
   const selfHref = docHref(params, { open: d.id });
 
   const items: [React.ReactNode, React.ReactNode][] = [
@@ -285,19 +287,10 @@ export async function DocPanel({ id, params, isOwner, revokeMode }: { id: string
             </Notice>
           ) : (
             <Notice tone="info" icon={<FileText aria-hidden />}>
-              Open the PDF, save it with this name in this folder, then tick the box.
+              Not saved yet. Save PDF puts it in the student’s documents folder.
             </Notice>
           )}
-          <div className="flex items-center gap-2 rounded-lg border border-line bg-surface-2 py-1 pr-1 pl-3">
-            <code className="min-w-0 flex-1 text-xs break-all">{fileName}</code>
-            <CopyButton text={fileName} label="Copy file name" small />
-          </div>
-          {folder ? (
-            <div className="flex items-center gap-2 rounded-lg border border-line bg-surface-2 py-1 pr-1 pl-3">
-              <code className="min-w-0 flex-1 text-xs break-all text-fg-2">{folder}</code>
-              <CopyButton text={folder} label="Copy folder path" small />
-            </div>
-          ) : null}
+          <SavePdfButton id={d.id} fileName={fileName} segments={folder?.segments ?? []} rootHint={folder?.root || undefined} />
           <PdfSavedToggle id={d.id} saved={d.pdf_saved} />
           <SharedViaSelect id={d.id} via={d.shared_via} />
         </div>

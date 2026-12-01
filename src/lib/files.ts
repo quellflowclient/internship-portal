@@ -86,3 +86,39 @@ export function paymentsFolder(
 ): string {
   return `${studentFolder(patterns, root, year, code, fullName)}02_payments\\`;
 }
+
+const withSlash = (p: string) => (/[\\/]$/.test(p) ? p : `${p}\\`);
+
+/** Safe as one Windows folder name: no \ / : * ? " < > | or control characters, no trailing dots or spaces. */
+const folderSafe = (s: string) =>
+  s
+    .replace(/[<>:"/\\|?*\u0000-\u001f]+/g, " ")
+    .trim()
+    .replace(/[. ]+$/, "");
+
+/**
+ * Where an issued document's PDF is saved (docs/20 §9). With org_settings.documents_root:
+ * <root>2026-27\QF-2627-0016_Riya-Shah\ ; without it the student folder + 03_documents\.
+ * `segments` are the sub-folders under `root` (the browser creates them inside the folder the admin picked).
+ * Characters Windows does not allow in a folder name are dropped from the name.
+ */
+export function documentsFolder(
+  documentsRoot: string | null | undefined,
+  fallback: { patterns: FilePatterns | null | undefined; root: string | null | undefined },
+  year: string,
+  code: string,
+  fullName: string,
+): { path: string; root: string; segments: string[] } {
+  const name = folderSafe(fullName);
+  const docsRoot = documentsRoot?.trim();
+  if (docsRoot) {
+    const root = withSlash(docsRoot);
+    const segments = [folderSafe(year), `${folderSafe(code)}_${name.split(/\s+/).join("-")}`];
+    return { path: `${root}${segments.join("\\")}\\`, root, segments };
+  }
+  const fbRoot = fallback.root?.trim() || "";
+  const path = `${studentFolder(fallback.patterns, fbRoot, year, code, name)}03_documents\\`;
+  const root = fbRoot ? withSlash(fbRoot) : "";
+  const rest = root && path.startsWith(root) ? path.slice(root.length) : path;
+  return { path, root, segments: rest.split(/[\\/]+/).filter(Boolean) };
+}

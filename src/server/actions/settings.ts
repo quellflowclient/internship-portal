@@ -70,6 +70,7 @@ const pct = (label: string) =>
 
 const rulesSchema = z.object({
   local_files_root: requiredText(300, "Root folder"),
+  documents_root: optionalText(300),
   min_attendance_pct: pct("Minimum attendance"),
   min_task_pct: pct("Minimum tasks done"),
   min_eod_pct: pct("Minimum daily reports"),
@@ -110,6 +111,7 @@ export async function updateRules(_prev: ActionResult, fd: FormData): Promise<Ac
     .from("org_settings")
     .update({
       local_files_root: v.local_files_root,
+      documents_root: v.documents_root ?? null,
       min_attendance_pct: v.min_attendance_pct,
       min_task_pct: v.min_task_pct,
       min_eod_pct: v.min_eod_pct,

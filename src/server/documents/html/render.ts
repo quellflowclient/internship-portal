@@ -92,6 +92,34 @@ const TOOLBAR_HTML =
   '<div class="qf-bar" role="region" aria-label="Document actions"><button type="button" onclick="window.print()">Save as PDF</button>' +
   "<small>In the print window choose “Save as PDF”, paper A4, margins none, background graphics on.</small></div>";
 
+/**
+ * Every document prints on ONE A4 page (owner, 1 Dec). A design whose printed text is long is set tighter:
+ * above the first length `fit-1` goes on <body>, above the second `fit-2` (each design styles both).
+ * Calibrated with worst-case data (long name and college, every typed field at its max length in designs.ts),
+ * so even the longest allowed text stays on one page.
+ */
+export const FIT_LENGTHS: Record<string, readonly [number, number]> = {
+  agreement: [750, 1050],
+  lor: [1400, 1900],
+  kpi_assessment: [580, 950],
+  project_submission: [750, 1350],
+  offer_acceptance: [480, 2000],
+  offer_acceptance_stipend: [480, 2000],
+};
+
+/** Characters printed by the data fields of a design (each field once). */
+export function fitLength(design: string, values: Record<string, string | null | undefined>): number {
+  return designFields(design).reduce((n, k) => n + (values[k]?.length ?? 0), 0);
+}
+
+/** "fit-1" / "fit-2" for long text, "" otherwise. */
+export function fitClass(design: string, values: Record<string, string | null | undefined>): string {
+  const limits = FIT_LENGTHS[design];
+  if (!limits) return "";
+  const n = fitLength(design, values);
+  return n > limits[1] ? "fit-2" : n > limits[0] ? "fit-1" : "";
+}
+
 export function renderHtmlDocument(input: HtmlRenderInput): string {
   const tpl = HTML_TEMPLATES[input.design];
   if (!tpl) throw new Error(`Unknown document design: ${input.design}`);
@@ -127,6 +155,8 @@ export function renderHtmlDocument(input: HtmlRenderInput): string {
     const wm = `<div class="qf-wm" aria-hidden="true"><span>${escapeHtml(input.watermark)}</span></div>`;
     out = out.replace(/(<article class="sheet"[^>]*>)/g, `$1${wm}`);
   }
+  const fit = fitClass(input.design, values);
+  if (fit) out = out.replace(/<body(?![^>]*\bclass=)([^>]*)>/, `<body class="${fit}"$1>`);
   if (input.toolbar) out = out.replace(/<body([^>]*)>/, `<body$1>${TOOLBAR_HTML}`);
   return out;
 }

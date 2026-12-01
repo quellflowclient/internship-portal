@@ -12,6 +12,8 @@ import type { DocType } from "@/lib/types";
 import { renderPdf, type PdfTemplate } from "@/server/documents/pdf";
 import { verifyBase, verifyUrlFor } from "@/server/documents/links";
 import { hasDesign, renderHtmlDocument } from "@/server/documents/html/render";
+import { docFileName } from "@/server/documents/html/designs";
+import { withPdfBrowser } from "@/server/documents/html/pdf-browser";
 import type { DocData } from "@/server/documents/snapshot";
 
 export const runtime = "nodejs";
@@ -87,21 +89,46 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ code
       void (async () => {
         const added: string[] = [];
         const failed: string[] = [];
+        // HTML designs (docs/22 §12.5) are printed to PDF by one shared headless Chromium, within a time budget;
+        // past it (or if Chromium cannot start) the rest go in as self-contained .html pages ("Save as PDF" in the browser).
+        const htmlDocs = docs.filter((d) => hasDesign(d.data?.design) && d.data?.fields);
+        const deadline = Date.now() + 40_000;
+        const htmlOf = (d: Doc) =>
+          renderHtmlDocument({
+            design: d.data.design!,
+            title: docFileName(d.number, d.data.name).replace(/\.pdf$/, ""),
+            fields: d.data.fields!,
+            number: d.number,
+            verifyUrl: verifyUrlFor(base, d.verify_token),
+            signature: d.data.signature ?? null,
+          });
+        const done = new Set<string>();
+        if (htmlDocs.length) {
+          try {
+            await withPdfBrowser(async (toPdf) => {
+              for (const d of htmlDocs) {
+                if (Date.now() > deadline) break;
+                try {
+                  const name = docFileName(d.number, d.data.name);
+                  addFile(zip, name, await toPdf(htmlOf(d)));
+                  added.push(name);
+                  done.add(d.id);
+                } catch (e) {
+                  console.error("ZIP: PDF print failed", d.id, e);
+                }
+              }
+            });
+          } catch (e) {
+            console.error("ZIP: Chromium did not start", e);
+          }
+        }
         for (const d of docs) {
+          if (done.has(d.id)) continue;
           const snap = d.data ?? {};
-          // HTML designs (docs/22 §12.5) go in as one self-contained .html page each: open it and "Save as PDF".
           if (hasDesign(snap.design) && snap.fields) {
-            const name = `${safeName(d.number!)}.html`;
+            const name = docFileName(d.number, snap.name).replace(/\.pdf$/, ".html");
             try {
-              const html = renderHtmlDocument({
-                design: snap.design,
-                title: `${d.number} · ${snap.name ?? ""}`,
-                fields: snap.fields,
-                number: d.number,
-                verifyUrl: verifyUrlFor(base, d.verify_token),
-                signature: snap.signature ?? null,
-              });
-              addFile(zip, name, strToU8(html));
+              addFile(zip, name, strToU8(htmlOf(d)));
               added.push(name);
             } catch (e) {
               console.error("ZIP: HTML render failed", d.id, e);

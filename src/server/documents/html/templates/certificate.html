@@ -6,6 +6,7 @@
 html,body { margin:0; padding:0; }
 body { background:#e9edf3; color:#243247; font-family:Arial,sans-serif; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
 .sheet { overflow:hidden; width:210mm; height:297mm; position:relative; margin:0 auto; background:white; isolation:isolate; }
+.sheet { break-inside:avoid; page-break-inside:avoid; } /* one A4 page (owner, 1 Dec) */
 .art,.frame { position:absolute; inset:0; width:210mm; height:297mm; pointer-events:none; }
 .art { z-index:0; } .sheet > .watermark { position:absolute; left:64mm; top:129mm; width:82mm; height:82mm; object-fit:contain; opacity:.065; z-index:1 !important; pointer-events:none; } .frame { z-index:1; } .sheet > :not(.art):not(.frame) { z-index:2; }
 .brand { position:absolute; top:17mm; left:0; right:0; display:flex; align-items:center; justify-content:center; gap:3.4mm; }

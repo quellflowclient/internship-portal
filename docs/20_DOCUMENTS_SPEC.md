@@ -72,7 +72,7 @@ The owner sent 11 HTML designs (original logo inside). They are now the design o
 |---|---|---|
 | `offer` | `offer_letter.html`, `offer_letter_stipend.html` (stipend enrolments) | Accept-by date, branch |
 | offer acceptance | `offer_acceptance.html`, `…_stipend.html`: opens from an **accepted** offer (`/api/documents/<id>/view?part=acceptance`), same number and QR, the student's typed name and date in the signature box | – |
-| `tnc` (now labelled **Internship agreement**) | `agreement.html` (2 pages) | Branch, mentor, scope, work arrangement, stipend/fee terms (no amounts), notice |
+| `tnc` (now labelled **Internship agreement**) | `agreement.html` (one page, clauses in two columns) | Branch, mentor, scope, work arrangement, stipend/fee terms (no amounts), notice |
 | `joining` (Joining confirmation letter) | `joining.html` | Joining date, department, mentor, branch |
 | `certificate` | `certificate.html` | Branch |
 | `experience` | `experience.html` | Department, mentor, work summary*, skills*, performance* |
@@ -89,5 +89,6 @@ The owner sent 11 HTML designs (original logo inside). They are now the design o
 - Nothing hard-coded: signer = issuing admin's signatory; organisation details = Settings. The designs no longer contain a name, address, phone or email.
 - Rendering: `/api/documents/<id>/view` returns one self-contained HTML page (logo and signature inline, QR as SVG, strict CSP) with a **Save as PDF** bar; drafts, revoked and replaced documents carry a watermark. The batch ZIP adds `<number>.html` files for these types. No headless Chromium (yet).
 - **Flow:** Issue document → One student / Whole batch. One student: fields → **Preview** (saves the draft, opens the watermarked page) → Issue. Whole batch (offer, agreement, consent, joining, certificate, course certificate): batch + shared fields → **Make drafts** (one per student who has none; certificates only for completed and eligible) → list filtered to the batch → preview any → **Issue all**. Each document keeps its own number, QR and revoke.
+- **One A4 page per document** (owner, 1 Dec): typed fields have max lengths in `designs.ts` (checked with a long name and college and every field full); `render.ts` adds `body.fit-1` / `fit-2` (tighter type, min about 8.6pt) when the printed text is longer than `FIT_LENGTHS` for that design. After changing a design or a max length, re-check the worst case prints on one page.
 - Editing a design: change the `.html`, run `pnpm templates:build` (bundles designs + `public/brand/quellflow-logo.png` into `templates.generated.ts`; a unit test fails when it is stale).
 - Signatures stay in the database (Settings, Signatories), never in the repo (`.gitignore`: `*sign*.png`).

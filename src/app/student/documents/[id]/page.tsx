@@ -5,7 +5,7 @@
  */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CircleCheck, Info } from "lucide-react";
+import { CircleCheck, Download, Info } from "lucide-react";
 import { buttonClass, Card, CardHeader, Crumbs, DL, Notice } from "@/components/ui";
 import { requireRole } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -121,9 +121,13 @@ export default async function StudentDocumentPage({ params }: { params: Promise<
               Acceptance letter
             </a>
           ) : null}
+          <a href={`/api/documents/${doc.id}/pdf?download=1`} download className={buttonClass("secondary", "md", "w-full no-underline md:w-fit")}>
+            <Download aria-hidden />
+            Download PDF
+          </a>
         </div>
       ) : null}
-      {canView && html ? <p className="text-xs text-fg-3">The document opens in a new tab. Use “Save as PDF” there to keep a copy.</p> : null}
+      {canView && html ? <p className="text-xs text-fg-3">The document opens in a new tab. Download PDF keeps a copy on your device.</p> : null}
 
       {doc.status === "revoked" ? (
         <Notice tone="error" icon={<Info aria-hidden />}>

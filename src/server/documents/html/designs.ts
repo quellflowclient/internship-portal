@@ -41,6 +41,13 @@ export const isHtmlType = (t: DocType) => HTML_DOC_TYPES.includes(t);
 export const documentHref = (id: string, type: DocType, part?: "acceptance") =>
   isHtmlType(type) ? `/api/documents/${id}/view${part ? `?part=${part}` : ""}` : `/api/documents/${id}/pdf`;
 
+/** PDF file name: "QF-OFR-2627-AA-0001_Riya-Shah.pdf" (drafts: "DRAFT_Riya-Shah.pdf"). Safe on Windows. */
+export function docFileName(number: string | null | undefined, name: string | null | undefined): string {
+  const clean = (s: string) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9.-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+  const who = clean((name ?? "").trim());
+  return `${clean(number ?? "") || "DRAFT"}${who ? `_${who}` : ""}.pdf`;
+}
+
 /** Types an admin can issue for a whole batch in one go (each document is still its own draft, number and QR). */
 export const BULK_DOC_TYPES: DocType[] = ["offer", "tnc", "consent", "joining", "certificate", "course_certificate"];
 
@@ -71,15 +78,20 @@ export function designKey(type: DocType, stipend = false): string | null {
 /** The acceptance letter printed from an accepted offer (same number and QR as the offer). */
 export const acceptanceDesignKey = (stipend: boolean) => (stipend ? "offer_acceptance_stipend" : "offer_acceptance");
 
-const LONG = 600;
-const SHORT = 160;
-const MENTOR: DesignInput = { key: "mentorName", label: "Reporting mentor", kind: "text", max: 100, hint: "Empty: the batch coordinator" };
-const DEPARTMENT: DesignInput = { key: "department", label: "Department", kind: "text", max: 80, hint: "Empty: Technology" };
+/**
+ * Max lengths: every document prints on ONE A4 page (owner, 1 Dec). These caps are the worst case the designs were
+ * checked with (long name and college, every field full); render.ts sets long text tighter (FIT_LENGTHS).
+ */
+const LONG = 400;
+const MEDIUM = 300;
+const SHORT = 120;
+const MENTOR: DesignInput = { key: "mentorName", label: "Reporting mentor", kind: "text", max: 60, hint: "Empty: the batch coordinator" };
+const DEPARTMENT: DesignInput = { key: "department", label: "Department", kind: "text", max: 60, hint: "Empty: Technology" };
 const BRANCH: DesignInput = {
   key: "branch",
   label: "Branch or department of study",
   kind: "text",
-  max: 100,
+  max: 80,
   perStudent: true,
   hint: "Empty: the course in the student's record",
 };
@@ -114,7 +126,7 @@ const INPUTS: Partial<Record<DocType, DesignInput[]>> = {
       key: "compensationTerms",
       label: "Stipend or fee terms (no amounts)",
       kind: "textarea",
-      max: 300,
+      max: 200,
       hint: "Empty: worded from the enrolment type. Amounts are never printed.",
     },
     { key: "noticeTerms", label: "Notice and termination", kind: "text", max: SHORT, hint: "Empty: 7 days' written notice by either party" },
@@ -130,7 +142,7 @@ const INPUTS: Partial<Record<DocType, DesignInput[]>> = {
     DEPARTMENT,
     MENTOR,
     { key: "workSummary", label: "Projects and responsibilities", kind: "textarea", required: true, max: LONG, perStudent: true },
-    { key: "skills", label: "Skills, tools and areas of work", kind: "textarea", required: true, max: 300, perStudent: true },
+    { key: "skills", label: "Skills, tools and areas of work", kind: "textarea", required: true, max: 200, perStudent: true },
     {
       key: "performanceSummary",
       label: "Performance and conduct",
@@ -142,7 +154,7 @@ const INPUTS: Partial<Record<DocType, DesignInput[]>> = {
     },
   ],
   lor: [
-    { key: "relationship", label: "Your role towards the intern", kind: "text", max: 80, hint: "Empty: Mentor" },
+    { key: "relationship", label: "Your role towards the intern", kind: "text", max: 60, hint: "Empty: Mentor" },
     { key: "workSummary", label: "Assignments or projects you observed", kind: "textarea", required: true, max: LONG, perStudent: true },
     {
       key: "achievementExample",
@@ -153,7 +165,7 @@ const INPUTS: Partial<Record<DocType, DesignInput[]>> = {
       perStudent: true,
       hint: "Continues “In particular, …”",
     },
-    { key: "strengths", label: "Strengths observed", kind: "textarea", required: true, max: 300, perStudent: true },
+    { key: "strengths", label: "Strengths observed", kind: "textarea", required: true, max: 200, perStudent: true },
     {
       key: "evidenceExample",
       label: "Example that shows these strengths",
@@ -172,8 +184,8 @@ const INPUTS: Partial<Record<DocType, DesignInput[]>> = {
       perStudent: true,
       hint: "e.g. a full-time role in software development",
     },
-    { key: "recommenderEmail", label: "Your official email", kind: "text", max: 120, hint: "Empty: the support email in Settings" },
-    { key: "role", label: "Role (only without an enrolment)", kind: "text", max: 100, perStudent: true },
+    { key: "recommenderEmail", label: "Your official email", kind: "text", max: 80, hint: "Empty: the support email in Settings" },
+    { key: "role", label: "Role (only without an enrolment)", kind: "text", max: 60, perStudent: true },
     { key: "startDate", label: "Start date (only without an enrolment)", kind: "date", perStudent: true },
     { key: "endDate", label: "End date (only without an enrolment)", kind: "date", perStudent: true },
   ],
@@ -184,24 +196,24 @@ const INPUTS: Partial<Record<DocType, DesignInput[]>> = {
     ...KPI_LABELS.map(
       (label, i): DesignInput => ({ key: `kpi${i + 1}Rating`, label: `${label} (${KPI_WEIGHTS[i]}%)`, kind: "rating", required: true, perStudent: true }),
     ),
-    { key: "achievements", label: "Key achievements", kind: "textarea", required: true, max: 400, perStudent: true },
-    { key: "improvementAreas", label: "Improvement areas", kind: "textarea", required: true, max: 400, perStudent: true },
-    { key: "nextTargets", label: "Next actions and targets", kind: "textarea", required: true, max: 400, perStudent: true },
-    { key: "reviewOutcome", label: "Review outcome", kind: "text", max: 100, perStudent: true, hint: "Empty: worded from the overall score" },
+    { key: "achievements", label: "Key achievements", kind: "textarea", required: true, max: MEDIUM, perStudent: true },
+    { key: "improvementAreas", label: "Improvement areas", kind: "textarea", required: true, max: MEDIUM, perStudent: true },
+    { key: "nextTargets", label: "Next actions and targets", kind: "textarea", required: true, max: MEDIUM, perStudent: true },
+    { key: "reviewOutcome", label: "Review outcome", kind: "text", max: 60, perStudent: true, hint: "Empty: worded from the overall score" },
   ],
   project_submission: [
     { key: "submissionDate", label: "Submission date", kind: "date", hint: "Empty: the issue date" },
-    { key: "projectTitle", label: "Project title", kind: "text", max: 150, perStudent: true, hint: "Empty: the chosen project" },
-    { key: "projectId", label: "Project ID", kind: "text", max: 60, perStudent: true, hint: "Empty: the document number" },
+    { key: "projectTitle", label: "Project title", kind: "text", max: 100, perStudent: true, hint: "Empty: the chosen project" },
+    { key: "projectId", label: "Project ID", kind: "text", max: 40, perStudent: true, hint: "Empty: the document number" },
     MENTOR,
     { key: "projectSummary", label: "Project summary", kind: "textarea", required: true, max: LONG, perStudent: true },
     ...[1, 2, 3, 4].flatMap((n): DesignInput[] => [
-      { key: `deliverable${n}`, label: `Deliverable ${n}`, kind: "text", max: 80, perStudent: true, hint: `Empty: ${DEFAULT_DELIVERABLES[n - 1]}` },
-      { key: `deliverableRef${n}`, label: `Deliverable ${n}: link or reference`, kind: "text", max: 200, perStudent: true },
+      { key: `deliverable${n}`, label: `Deliverable ${n}`, kind: "text", max: 60, perStudent: true, hint: `Empty: ${DEFAULT_DELIVERABLES[n - 1]}` },
+      { key: `deliverableRef${n}`, label: `Deliverable ${n}: link or reference`, kind: "text", max: SHORT, perStudent: true },
       { key: `deliverableStatus${n}`, label: `Deliverable ${n}: status`, kind: "select", options: DELIVERABLE_STATUS, perStudent: true },
     ]),
-    { key: "projectResults", label: "Results", kind: "textarea", required: true, max: 400, perStudent: true },
-    { key: "openItems", label: "Open items and handover", kind: "textarea", max: 400, perStudent: true, hint: "Empty: None" },
+    { key: "projectResults", label: "Results", kind: "textarea", required: true, max: MEDIUM, perStudent: true },
+    { key: "openItems", label: "Open items and handover", kind: "textarea", max: 200, perStudent: true, hint: "Empty: None" },
     {
       key: "submissionStatus",
       label: "Review status",
@@ -210,7 +222,7 @@ const INPUTS: Partial<Record<DocType, DesignInput[]>> = {
       perStudent: true,
       hint: "Empty: Accepted",
     },
-    { key: "reviewRemarks", label: "Reviewer remarks", kind: "textarea", required: true, max: 400, perStudent: true },
+    { key: "reviewRemarks", label: "Reviewer remarks", kind: "textarea", required: true, max: MEDIUM, perStudent: true },
   ],
 };
 

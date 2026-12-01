@@ -50,6 +50,36 @@ h2 { margin:0 0 2.2mm; font-size:10pt; color:var(--navy); font-weight:700; lette
 .qr-label { font-size:7pt; color:var(--muted); margin-top:1.1mm; }
 @media screen { .sheet { margin:20px auto; box-shadow:0 9px 32px #14263e20; } }
 @media print { body { background:white; } .sheet { margin:0; box-shadow:none; } }
+/* One A4 page (owner, 1 Dec): render.ts adds body.fit-1 / fit-2 when the printed text is long. */
+.sheet { break-inside:avoid; page-break-inside:avoid; }
+body.fit-1 .header { padding:10mm 0 5mm; }
+body.fit-1 main { padding-top:5.5mm; }
+body.fit-1 h1 { font-size:22pt; margin-bottom:3mm; }
+body.fit-1 .letter { margin-top:4.5mm; font-size:10pt; line-height:1.45; }
+body.fit-1 p { margin-bottom:2.8mm; }
+body.fit-1 .terms { margin:3.5mm 0 3mm; }
+body.fit-1 .terms li { margin-bottom:1mm; }
+body.fit-1 .recipient { margin-bottom:4mm; font-size:9.5pt; line-height:1.45; }
+body.fit-1 .signatures { margin-top:4mm; }
+body.fit-1 .accept-sign { margin-top:4mm; }
+body.fit-1 .accept-sign .sign-space { height:15mm; }
+body.fit-2 .header { margin:0 15mm; padding:8mm 0 3.5mm; }
+body.fit-2 .brand img { width:13mm; height:13mm; }
+body.fit-2 main { margin:0 15mm; padding-top:4mm; }
+body.fit-2 .kicker { margin-bottom:1mm; }
+body.fit-2 h1 { font-size:19pt; margin-bottom:2.5mm; }
+body.fit-2 .meta { padding:1.8mm 0; font-size:8.6pt; }
+body.fit-2 .letter { margin-top:3.5mm; font-size:9.4pt; line-height:1.4; }
+body.fit-2 p { margin-bottom:2mm; }
+body.fit-2 .terms { margin:2.5mm 0 2mm; }
+body.fit-2 .terms li { margin-bottom:.6mm; }
+body.fit-2 .recipient { margin-bottom:3mm; font-size:9pt; line-height:1.4; }
+body.fit-2 .signatures { margin-top:3mm; }
+body.fit-2 .sign-space { height:10mm; }
+body.fit-2 .accept-sign { margin-top:3mm; }
+body.fit-2 .accept-sign .sign-space { height:13mm; }
+body.fit-2 .footer { left:15mm; right:15mm; bottom:10mm; padding-top:2.5mm; }
+body.fit-2 .footer-info { font-size:8pt; line-height:1.5; }
 </style>
 </head>
 <body>

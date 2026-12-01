@@ -157,21 +157,27 @@ export async function newVersion(id: string): Promise<ActionResult> {
  * ===================================================================== */
 const SavedForm = z.object({ id: uuid, saved: z.enum(["0", "1"]) });
 
-export async function markPdfSaved(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
+async function setPdfSaved(id: string, saved: boolean): Promise<ActionResult> {
   const { supabase } = await assertAdmin();
-  const parsed = SavedForm.safeParse(formToObject(fd));
-  if (!parsed.success) return fail("Something went wrong. Reload and try again.");
-  const saved = parsed.data.saved === "1";
-  const { data, error } = await supabase
-    .from("documents")
-    .update({ pdf_saved: saved })
-    .eq("id", parsed.data.id)
-    .neq("status", "draft")
-    .select("id");
+  const { data, error } = await supabase.from("documents").update({ pdf_saved: saved }).eq("id", id).neq("status", "draft").select("id");
   if (error) return fromDb(error);
   if (!data?.length) return fail("Issue the document first.");
   refresh();
   return done(saved ? "PDF marked as saved" : "PDF marked as not saved");
+}
+
+export async function markPdfSaved(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
+  await assertAdmin();
+  const parsed = SavedForm.safeParse(formToObject(fd));
+  if (!parsed.success) return fail("Something went wrong. Reload and try again.");
+  return setPdfSaved(parsed.data.id, parsed.data.saved === "1");
+}
+
+/** Save PDF button: the PDF was written into the documents folder, so tick "PDF saved". Admins only. */
+export async function markPdfSavedById(id: string): Promise<ActionResult> {
+  await assertAdmin();
+  if (!uuid.safeParse(id).success) return fail("This document no longer exists.");
+  return setPdfSaved(id, true);
 }
 
 const SharedForm = z.object({ id: uuid, via: z.enum(["", "whatsapp", "email", "in_person"]) });

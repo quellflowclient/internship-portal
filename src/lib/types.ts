@@ -279,6 +279,7 @@ export interface OrgSettings {
   contact_email: string | null;
   contact_phone: string | null;
   tagline: string | null;
+  documents_root: string | null;
   support_whatsapp: string | null;
   verify_base_url: string | null;
   local_files_root: string;
