@@ -95,6 +95,15 @@ const BRANCH: DesignInput = {
   perStudent: true,
   hint: "Empty: the course in the student's record",
 };
+/** "Sign by hand": the signature image is left out so the printed copy is signed in ink. */
+export const HAND_SIGN = "Sign by hand";
+const SIGNING: DesignInput = {
+  key: "signing",
+  label: "Signature",
+  kind: "select",
+  options: ["Signature image", HAND_SIGN],
+  hint: "Empty: the signatory's signature image",
+};
 const DELIVERABLE_STATUS = ["Submitted", "Accepted", "Pending", "Not applicable"];
 
 export const DEFAULT_DELIVERABLES = ["Final report and documentation", "Source code and work product", "Demo or presentation", "Testing and review evidence"];
@@ -104,9 +113,10 @@ export const KPI_WEIGHTS = [25, 25, 20, 15, 15] as const;
 export const KPI_LABELS = ["Delivery and timeliness", "Quality of work", "Learning and initiative", "Communication", "Professional conduct"];
 
 const INPUTS: Partial<Record<DocType, DesignInput[]>> = {
-  offer: [{ key: "acceptanceDeadline", label: "Accept by", kind: "date", hint: "Empty: 7 days after the issue date" }, BRANCH],
+  offer: [{ key: "acceptanceDeadline", label: "Accept by", kind: "date", hint: "Empty: 7 days after the issue date" }, BRANCH, SIGNING],
   tnc: [
     BRANCH,
+    SIGNING,
     MENTOR,
     {
       key: "scope",
@@ -132,12 +142,13 @@ const INPUTS: Partial<Record<DocType, DesignInput[]>> = {
     { key: "noticeTerms", label: "Notice and termination", kind: "text", max: SHORT, hint: "Empty: 7 days' written notice by either party" },
   ],
   joining: [
+    SIGNING,
     { key: "joiningDate", label: "Actual joining date", kind: "date", hint: "Empty: the start date of the enrolment" },
     DEPARTMENT,
     MENTOR,
     BRANCH,
   ],
-  certificate: [BRANCH],
+  certificate: [BRANCH, SIGNING],
   experience: [
     DEPARTMENT,
     MENTOR,

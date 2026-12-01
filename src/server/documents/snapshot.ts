@@ -9,7 +9,7 @@ import { STANDALONE_DOC_TYPES } from "@/lib/labels";
 import type { DocType, EnrollmentStatus, StudentType } from "@/lib/types";
 import { formatDate, todayIST } from "@/lib/utils";
 import { formatPhone } from "@/lib/phone";
-import { designKey } from "./html/designs";
+import { designKey, HAND_SIGN } from "./html/designs";
 import { resolveFields } from "./html/fields";
 
 /** documents.data. Dates are ISO (YYYY-MM-DD); `text` is the template wording with every placeholder filled in. */
@@ -265,7 +265,7 @@ export async function buildSnapshot(
   if (sig) {
     data.signatory = sig.name;
     data.signatory_title = sig.title_on_docs?.trim() || sig.title;
-    if (sig.signature_data) data.signature = sig.signature_data;
+    if (sig.signature_data && extra.inputs?.signing !== HAND_SIGN) data.signature = sig.signature_data;
   }
 
   const text = renderPlaceholders(
