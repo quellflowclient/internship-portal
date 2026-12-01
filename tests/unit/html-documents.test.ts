@@ -56,17 +56,20 @@ describe("generated templates", () => {
         const fields = resolveFields(ctx({ type }));
         const missing = designFields(key).filter((f) => !renderTime.has(f) && !(f in fields));
         expect(missing, key).toEqual([]);
+        const html = renderHtmlDocument({ design: key, title: "t", fields, number: "N-1", verifyUrl: "https://x.test/v/1", signature: null });
+        expect(html.includes("Ahmedabad") || html.includes("Gujarat"), `${key} prints the office address`).toBe(false);
+        expect(/data-field="[A-Za-z0-9]+"[^>]*>\[[^\]<]+\]</.test(html), `${key} has an unfilled [placeholder]`).toBe(false);
       }
     }
   });
 });
 
 describe("fields", () => {
-  it("joins the contact lines and leaves empty parts out", () => {
-    expect(contactLines(ctx().org)).toEqual(["Ahmedabad, Gujarat", "contact@quellflow.com · quellflow.com"]);
+  it("joins the contact lines, leaves empty parts out and never prints the address", () => {
+    expect(contactLines(ctx().org)).toEqual(["contact@quellflow.com · quellflow.com", ""]);
     expect(contactLines({ ...ctx().org, website: "https://quellflow.com/", phone: "+91 81607 81716" })).toEqual([
-      "Ahmedabad, Gujarat · +91 81607 81716",
       "contact@quellflow.com · quellflow.com",
+      "+91 81607 81716",
     ]);
   });
 

@@ -48,11 +48,14 @@ const STIPEND_TEXT = "as per the agreed terms";
 /** A multi-line address on one line: "Ahmedabad,⏎Gujarat" → "Ahmedabad, Gujarat". */
 const oneLine = (v: string | null | undefined) => (v ?? "").replace(/,?\s*\n\s*/g, ", ").trim();
 
-/** "Ahmedabad, Gujarat, India · +91 81607 81716" and "contact@quellflow.com · quellflow.com" (empty parts left out). */
+/**
+ * Footer lines: "contact@quellflow.com · quellflow.com" and the phone (empty parts left out).
+ * The office address is never printed on documents (owner decision, 01 Dec 2026).
+ */
 export function contactLines(org: OrgInfo): [string, string] {
   const join = (...parts: (string | null)[]) => parts.map(oneLine).filter(Boolean).join(" · ");
   const site = org.website ? org.website.replace(/^https?:\/\//i, "").replace(/\/+$/, "") : null;
-  return [join(org.address, org.phone), join(org.email, site)];
+  return [join(org.email, site), join(org.phone)];
 }
 
 /** Calendar days from start to end, both included: "30 days" (one day: "1 day"); with planned hours "30 days (120 hours)". */
@@ -128,7 +131,6 @@ export function resolveFields(ctx: FieldContext): Record<string, string> {
   const f: Record<string, string> = {
     orgName: ctx.org.name,
     orgTagline: ctx.org.tagline ?? "",
-    orgAddress: oneLine(ctx.org.address),
     orgContactLine1: line1,
     orgContactLine2: line2,
     candidateName: ctx.name,
