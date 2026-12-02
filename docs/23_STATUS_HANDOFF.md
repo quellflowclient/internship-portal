@@ -381,3 +381,9 @@ Read this first when starting a new session. It holds the context of the build c
 - **Live reset (2 Dec):** deleted all documents, QR scans and acceptances; the old batch FE30-2612-S1 with its enrolment and roadmap; all old course plans and library roadmaps; courses DA, DO, ML, QA; document and batch number counters. Kept: student QF-2627-0001, lead, programs, signatories, settings, admins, audit log.
 - **Created:** 6 library plans with roadmaps v1; batch **FE45-2612-1** (group, 07 Dec 2026 – 20 Jan 2027, Mon–Sat, 38 class days, punch 09:00–11:00, capacity 20), roadmap v1 published; QF-2627-0001 assigned (free, "Referred by a friend; no fee").
 - **Not done (owner):** offer, agreement and consent were not drafted (assignment ran in SQL, not through the app): Documents → Issue document → Whole batch → FE45-2612-1 → Offer letter → Make drafts → preview → Issue all; same for the agreement. Consent wording still pending. Student portal invite not sent yet. Plan summaries (public share page text) are empty.
+
+## 21. Google Sheet records backup (2 Dec)
+
+- `GET /api/export/records` (Bearer `RECORDS_EXPORT_SECRET`, 16+ chars, owner sets it in Vercel): students, latest enrolment, issued documents (number, status, verify link, PDF saved) and batches. No money, no ID copies. 401 without the secret.
+- `scripts/apps-script/records_sync.gs`: paste into the Google Sheet's Apps Script, set Script properties `RECORDS_URL` and `RECORDS_SECRET`, run `setupRecordsSync` once: sheets Students / Documents / Batches are rewritten every 15 minutes, plus a "Quellflow > Sync from portal now" menu. Other sheets (notes, attendance log) are never touched.
+- Local Excel `Hiring\Quellflow_Internship_Records.xlsx` stays as the offline copy.
