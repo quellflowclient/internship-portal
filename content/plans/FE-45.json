@@ -1,0 +1,772 @@
+{
+  "course_code": "FE",
+  "duration_days": 45,
+  "version_note": "Standard plan: explore, intermediate, project (Mon-Sat, 4-hour class days)",
+  "items": [
+    {
+      "seq": 1,
+      "week": 1,
+      "day": 1,
+      "kind": "session",
+      "title": "Kick-off: how the internship works",
+      "description": "Explore phase. Course map, daily rhythm (session, practice, daily report), attendance punch and timesheet in the portal. Install VS Code, Git and Chrome.",
+      "duration_min": null,
+      "resources": [
+        {
+          "label": "MDN Learn web development",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development"
+        }
+      ]
+    },
+    {
+      "seq": 2,
+      "week": 1,
+      "day": 1,
+      "kind": "task",
+      "title": "Install the tools and post a screenshot of VS Code and Git version",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 3,
+      "week": 1,
+      "day": 2,
+      "kind": "session",
+      "title": "How the web works and your first HTML page",
+      "description": "Explore phase. Browser, server, URL, HTML document structure, headings, paragraphs, links and images.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 4,
+      "week": 1,
+      "day": 2,
+      "kind": "task",
+      "title": "Make a one-page About Me in HTML",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 5,
+      "week": 1,
+      "day": 3,
+      "kind": "session",
+      "title": "HTML forms, tables and semantic tags",
+      "description": "Explore phase. Forms and inputs, tables, header, nav, main, section, footer, and why semantic markup matters.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 6,
+      "week": 1,
+      "day": 3,
+      "kind": "task",
+      "title": "Build a student registration form page",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 7,
+      "week": 1,
+      "day": 4,
+      "kind": "session",
+      "title": "CSS basics: selectors, colours, fonts and the box model",
+      "description": "Explore phase. Linking CSS, selectors, specificity, margin, border, padding, units.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 8,
+      "week": 1,
+      "day": 4,
+      "kind": "task",
+      "title": "Style your About Me page",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 9,
+      "week": 1,
+      "day": 5,
+      "kind": "session",
+      "title": "CSS layout with Flexbox",
+      "description": "Explore phase. Flex container and items, alignment, wrapping, building a navbar and a card row.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 10,
+      "week": 1,
+      "day": 5,
+      "kind": "task",
+      "title": "Build a navbar and three feature cards with Flexbox",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 11,
+      "week": 1,
+      "day": 6,
+      "kind": "test",
+      "title": "Test: HTML and CSS basics",
+      "description": "Short quiz and a small layout task. Review of the week and doubts.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 12,
+      "week": 2,
+      "day": 7,
+      "kind": "session",
+      "title": "CSS Grid and responsive design",
+      "description": "Explore phase. Grid basics, media queries, mobile-first thinking, testing in DevTools device mode.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 13,
+      "week": 2,
+      "day": 7,
+      "kind": "task",
+      "title": "Make the cards and gallery responsive for phone and desktop",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 14,
+      "week": 2,
+      "day": 8,
+      "kind": "session",
+      "title": "Git and GitHub: commit, push and GitHub Pages",
+      "description": "Explore phase. init, add, commit, push, branches in brief, publishing a static site.",
+      "duration_min": null,
+      "resources": [
+        {
+          "label": "Pro Git book",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "seq": 15,
+      "week": 2,
+      "day": 8,
+      "kind": "task",
+      "title": "Publish your About Me page on GitHub Pages and share the link",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 16,
+      "week": 2,
+      "day": 8,
+      "kind": "milestone",
+      "title": "Explore phase complete",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 17,
+      "week": 2,
+      "day": 9,
+      "kind": "session",
+      "title": "JavaScript basics: variables, types and operators",
+      "description": "Intermediate phase. Running JS in the browser, let and const, strings, numbers, booleans, console.",
+      "duration_min": null,
+      "resources": [
+        {
+          "label": "javascript.info",
+          "url": "https://javascript.info/"
+        }
+      ]
+    },
+    {
+      "seq": 18,
+      "week": 2,
+      "day": 9,
+      "kind": "task",
+      "title": "Solve 10 small variable and operator exercises",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 19,
+      "week": 2,
+      "day": 10,
+      "kind": "session",
+      "title": "Conditions, loops and functions",
+      "description": "Intermediate phase. if/else, switch, for and while loops, function declarations and parameters.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 20,
+      "week": 2,
+      "day": 10,
+      "kind": "task",
+      "title": "Write a grade calculator and a times-table generator",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 21,
+      "week": 2,
+      "day": 11,
+      "kind": "session",
+      "title": "Arrays and objects",
+      "description": "Intermediate phase. Array methods map, filter, find, reduce; objects, nested data, looping over objects.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 22,
+      "week": 2,
+      "day": 11,
+      "kind": "task",
+      "title": "Process a list of products: filter, sort and total",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 23,
+      "week": 2,
+      "day": 12,
+      "kind": "test",
+      "title": "Test: JavaScript basics",
+      "description": "Quiz on syntax, conditions, loops, functions, arrays and objects. Review of the week.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 24,
+      "week": 3,
+      "day": 13,
+      "kind": "session",
+      "title": "The DOM: selecting elements and handling events",
+      "description": "Intermediate phase. querySelector, changing text and classes, click and input events.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 25,
+      "week": 3,
+      "day": 13,
+      "kind": "task",
+      "title": "Build a to-do list in plain JavaScript",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 26,
+      "week": 3,
+      "day": 14,
+      "kind": "session",
+      "title": "Form validation and localStorage",
+      "description": "Intermediate phase. Validating inputs, showing errors, saving and loading data from localStorage.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 27,
+      "week": 3,
+      "day": 14,
+      "kind": "task",
+      "title": "Save the to-do list so it survives a page reload",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 28,
+      "week": 3,
+      "day": 15,
+      "kind": "session",
+      "title": "Modern JavaScript: ES6 and modules",
+      "description": "Intermediate phase. Arrow functions, template strings, destructuring, spread, import and export.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 29,
+      "week": 3,
+      "day": 15,
+      "kind": "task",
+      "title": "Refactor the to-do app into modules",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 30,
+      "week": 3,
+      "day": 16,
+      "kind": "session",
+      "title": "Async JavaScript: promises, fetch and async/await",
+      "description": "Intermediate phase. How requests work, JSON, fetch with async/await, handling errors.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 31,
+      "week": 3,
+      "day": 16,
+      "kind": "task",
+      "title": "Build a small app that shows data from a public API",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 32,
+      "week": 3,
+      "day": 17,
+      "kind": "session",
+      "title": "Loading states, errors and working with JSON",
+      "description": "Intermediate phase. Spinners, empty and error states, simple search and filter on fetched data.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 33,
+      "week": 3,
+      "day": 17,
+      "kind": "task",
+      "title": "Add search, loading and error states to the API app",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 34,
+      "week": 3,
+      "day": 18,
+      "kind": "test",
+      "title": "Test: DOM and async JavaScript",
+      "description": "Quiz and review of the plain JavaScript mini app.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 35,
+      "week": 3,
+      "day": 18,
+      "kind": "milestone",
+      "title": "Plain JavaScript mini app reviewed",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 36,
+      "week": 4,
+      "day": 19,
+      "kind": "session",
+      "title": "React introduction: Vite, components and JSX",
+      "description": "Intermediate phase. Why React, creating a project with Vite, components, JSX rules.",
+      "duration_min": null,
+      "resources": [
+        {
+          "label": "React docs: Learn",
+          "url": "https://react.dev/learn"
+        }
+      ]
+    },
+    {
+      "seq": 37,
+      "week": 4,
+      "day": 19,
+      "kind": "task",
+      "title": "Create a React app with Header, Card and Footer components",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 38,
+      "week": 4,
+      "day": 20,
+      "kind": "session",
+      "title": "Props, state and events in React",
+      "description": "Intermediate phase. Passing props, useState, handling clicks and inputs.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 39,
+      "week": 4,
+      "day": 20,
+      "kind": "task",
+      "title": "Build a counter and a product card list driven by props",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 40,
+      "week": 4,
+      "day": 21,
+      "kind": "session",
+      "title": "Lists, conditional rendering and forms in React",
+      "description": "Intermediate phase. Rendering lists with keys, conditional UI, controlled form inputs.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 41,
+      "week": 4,
+      "day": 21,
+      "kind": "task",
+      "title": "Rebuild the to-do list in React",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 42,
+      "week": 4,
+      "day": 22,
+      "kind": "session",
+      "title": "useEffect and fetching data in React",
+      "description": "Intermediate phase. Side effects, fetching on load, cleanup, dependency array.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 43,
+      "week": 4,
+      "day": 22,
+      "kind": "task",
+      "title": "Show API data in React with loading and error states",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 44,
+      "week": 4,
+      "day": 23,
+      "kind": "session",
+      "title": "React Router: pages and navigation",
+      "description": "Project phase starts. Routes, links, URL parameters, a not-found page.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 45,
+      "week": 4,
+      "day": 23,
+      "kind": "task",
+      "title": "Add Home, List and Detail pages to your React app",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 46,
+      "week": 4,
+      "day": 24,
+      "kind": "test",
+      "title": "Test: React fundamentals",
+      "description": "Quiz on components, props, state, effects and routing.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 47,
+      "week": 5,
+      "day": 25,
+      "kind": "session",
+      "title": "Styling with Tailwind CSS",
+      "description": "Project phase. Utility classes, responsive prefixes, reusable component styles.",
+      "duration_min": null,
+      "resources": [
+        {
+          "label": "Tailwind CSS docs",
+          "url": "https://tailwindcss.com/docs"
+        }
+      ]
+    },
+    {
+      "seq": 48,
+      "week": 5,
+      "day": 25,
+      "kind": "task",
+      "title": "Restyle your React pages with Tailwind",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 49,
+      "week": 5,
+      "day": 26,
+      "kind": "session",
+      "title": "Project kick-off: requirements and wireframe",
+      "description": "Project phase. Pick the project, list features, sketch screens, plan the folder structure.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 50,
+      "week": 5,
+      "day": 26,
+      "kind": "task",
+      "title": "Write the feature list and share a wireframe",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 51,
+      "week": 5,
+      "day": 26,
+      "kind": "milestone",
+      "title": "Project plan approved",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 52,
+      "week": 5,
+      "day": 27,
+      "kind": "session",
+      "title": "Project: layout, routing and reusable components",
+      "description": "Project phase. Build the app shell, navigation and shared components.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 53,
+      "week": 5,
+      "day": 27,
+      "kind": "task",
+      "title": "Push the app shell to GitHub",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 54,
+      "week": 5,
+      "day": 28,
+      "kind": "session",
+      "title": "Project: data and API integration",
+      "description": "Project phase. Connect the app to an API or a JSON data source, map data to screens.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 55,
+      "week": 5,
+      "day": 28,
+      "kind": "task",
+      "title": "Show real data on the main screens",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 56,
+      "week": 5,
+      "day": 29,
+      "kind": "session",
+      "title": "Project: forms, validation and shared state",
+      "description": "Project phase. Forms with validation, React Context for shared state.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 57,
+      "week": 5,
+      "day": 29,
+      "kind": "task",
+      "title": "Finish the add and edit flows",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 58,
+      "week": 5,
+      "day": 30,
+      "kind": "session",
+      "title": "Review: mid-project demo",
+      "description": "Project phase. Show progress, get feedback, fix the plan for the remaining days.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 59,
+      "week": 5,
+      "day": 30,
+      "kind": "task",
+      "title": "Note the feedback and the fixes you will make",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 60,
+      "week": 5,
+      "day": 30,
+      "kind": "milestone",
+      "title": "Mid-project review",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 61,
+      "week": 6,
+      "day": 31,
+      "kind": "session",
+      "title": "Project: responsive design and accessibility",
+      "description": "Project phase. Mobile layout, keyboard use, labels, colour contrast.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 62,
+      "week": 6,
+      "day": 31,
+      "kind": "task",
+      "title": "Make every screen work on a phone",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 63,
+      "week": 6,
+      "day": 32,
+      "kind": "session",
+      "title": "Project: loading, empty and error states",
+      "description": "Project phase. Handle slow and failed requests and empty lists everywhere.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 64,
+      "week": 6,
+      "day": 32,
+      "kind": "task",
+      "title": "Cover every screen with loading, empty and error states",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 65,
+      "week": 6,
+      "day": 33,
+      "kind": "session",
+      "title": "Code quality: ESLint, structure and refactoring",
+      "description": "Project phase. Linting, naming, splitting large components, removing repeated code.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 66,
+      "week": 6,
+      "day": 33,
+      "kind": "task",
+      "title": "Fix all lint warnings and refactor two large components",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 67,
+      "week": 6,
+      "day": 34,
+      "kind": "session",
+      "title": "Performance basics and a Lighthouse check",
+      "description": "Project phase. Image sizes, lazy loading, Lighthouse scores and how to improve them.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 68,
+      "week": 6,
+      "day": 34,
+      "kind": "task",
+      "title": "Reach a Lighthouse score above 80 and note what you changed",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 69,
+      "week": 6,
+      "day": 35,
+      "kind": "session",
+      "title": "Deploy and write the README",
+      "description": "Project phase. Deploy to Vercel or Netlify, environment settings, a clear README with screenshots.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 70,
+      "week": 6,
+      "day": 35,
+      "kind": "task",
+      "title": "Share the live link and the README",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 71,
+      "week": 6,
+      "day": 36,
+      "kind": "test",
+      "title": "Test: final assessment",
+      "description": "Written and practical questions across HTML, CSS, JavaScript and React.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 72,
+      "week": 7,
+      "day": 37,
+      "kind": "buffer",
+      "title": "Buffer: catch-up and polish",
+      "description": "Finish pending tasks, fix review comments, prepare the demo and the internship report.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 73,
+      "week": 7,
+      "day": 38,
+      "kind": "session",
+      "title": "Final project demo and report",
+      "description": "Present the project, walk through the code, submit the internship report.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 74,
+      "week": 7,
+      "day": 38,
+      "kind": "milestone",
+      "title": "Final project demo",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    }
+  ]
+}

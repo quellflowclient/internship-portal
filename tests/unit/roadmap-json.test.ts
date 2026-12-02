@@ -50,7 +50,7 @@ describe("parseRoadmapJson", () => {
     const errs = errorsOf(doc(valid, { course_code: "FS", duration_days: 60 }));
     expect(errs).toContain("course_code is FS, but this roadmap is AA");
     expect(errs).toContain("duration_days is 60, but this roadmap is 30 days");
-    expect(errorsOf(doc(valid, { duration_days: 45 }))[0]).toMatch(/duration_days must be 30, 60 or 90/);
+    expect(errorsOf(doc(valid, { duration_days: 40 }))[0]).toMatch(/duration_days must be 30, 45, 60 or 90/);
   });
 
   it("2. seq is 1…N with no gaps", () => {
@@ -75,7 +75,7 @@ describe("parseRoadmapJson", () => {
   });
 
   it("6. sessions and tests have minutes; other kinds have null", () => {
-    expect(errorsOf(doc([item(1, 1, { duration_min: null })]))).toContain("Item 1: a session needs duration_min");
+    expect(errorsOf(doc([item(1, 1, { duration_min: null })]))).not.toContain("Item 1: a session needs duration_min");
     expect(errorsOf(doc([item(1, 1, { kind: "task" })]))).toContain("Item 1: duration_min must be null for a task");
   });
 

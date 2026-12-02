@@ -216,7 +216,7 @@ describe("add_tech_stack", () => {
     const rows = await as<{ duration_days: number; fee_inr: number; batch_use: string; share_token: string; code: string; name: string }>(u.owner,
       "select p.duration_days, p.fee_inr, p.batch_use, p.share_token, c.code, c.name from public.course_plans p join public.courses c on c.id = p.course_id where c.id = $1 order by p.duration_days",
       [course]);
-    expect(rows.map((r) => r.duration_days)).toEqual([30, 60, 90]);
+    expect(rows.map((r) => r.duration_days)).toEqual([45, 90]);
     expect(rows.every((r) => r.fee_inr === 0 && r.batch_use === "reference" && r.code === "CY" && r.name === "Cyber Security")).toBe(true);
     expect(rows.every((r) => /^[0-9a-f]{32}$/.test(r.share_token))).toBe(true);
   });

@@ -59,7 +59,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
     <div className="flex flex-col gap-4 md:gap-5">
       <PageHeader
         title="Plans"
-        info="A plan is a tech stack and a length (30, 60 or 90 days). New batches copy its items; a batch then edits its own copy. The library plan never changes from a batch."
+        info="A plan is a tech stack and a length (45 or 90 days). New batches copy its items; a batch then edits its own copy. The library plan never changes from a batch."
         description="The library of course plans. Share a plan with anyone who asks what is covered."
         actions={
           <ButtonLink variant="primary" href={hrefWith(PLANS_PATH, params, { ...PANEL_PARAMS, new: 1 })} scroll={false}>
@@ -112,7 +112,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
             <Pager path={PLANS_PATH} params={params} total={rows.length} page={pg.page} show={pg.show} />
           </>
         ) : (
-          <EmptyState title="No plans yet">Add a tech stack to create its 30, 60 and 90 day plans.</EmptyState>
+          <EmptyState title="No plans yet">Add a tech stack to create its 45 and 90 day plans.</EmptyState>
         )}
       </Card>
 

@@ -43,3 +43,7 @@ desktop.ini
 # --- Signature images (upload in Settings, Signatories; never commit to the public repo) ---
 *sign*.png
 *signature*.png
+
+.vercel
+.env*
+!.env.example

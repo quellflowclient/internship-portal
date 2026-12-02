@@ -1,0 +1,762 @@
+{
+  "course_code": "AA",
+  "duration_days": 45,
+  "version_note": "Standard plan: explore, intermediate, project (Mon-Sat, 4-hour class days)",
+  "items": [
+    {
+      "seq": 1,
+      "week": 1,
+      "day": 1,
+      "kind": "session",
+      "title": "Kick-off: what AI automation is",
+      "description": "Explore phase. Course map, daily rhythm, portal attendance and timesheet. Where automation saves time in a business.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 2,
+      "week": 1,
+      "day": 1,
+      "kind": "task",
+      "title": "List five tasks at a shop or office that could be automated",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 3,
+      "week": 1,
+      "day": 2,
+      "kind": "session",
+      "title": "Tools setup: n8n, Google account and an AI API key",
+      "description": "Explore phase. n8n cloud or self-hosted, Google Sheets, getting a test API key safely.",
+      "duration_min": null,
+      "resources": [
+        {
+          "label": "n8n docs",
+          "url": "https://docs.n8n.io/"
+        }
+      ]
+    },
+    {
+      "seq": 4,
+      "week": 1,
+      "day": 2,
+      "kind": "task",
+      "title": "Set up n8n and run the first sample workflow",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 5,
+      "week": 1,
+      "day": 3,
+      "kind": "session",
+      "title": "n8n basics: nodes, triggers and executions",
+      "description": "Explore phase. Manual and schedule triggers, reading execution data.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 6,
+      "week": 1,
+      "day": 3,
+      "kind": "task",
+      "title": "Build a workflow that runs every hour and logs the time",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 7,
+      "week": 1,
+      "day": 4,
+      "kind": "session",
+      "title": "Working with data: JSON, items and expressions",
+      "description": "Explore phase. How n8n passes items, expressions, Set and Edit nodes.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 8,
+      "week": 1,
+      "day": 4,
+      "kind": "task",
+      "title": "Transform a list of contacts into a clean format",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 9,
+      "week": 1,
+      "day": 5,
+      "kind": "session",
+      "title": "Google Sheets automation",
+      "description": "Explore phase. Read, append and update rows.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 10,
+      "week": 1,
+      "day": 5,
+      "kind": "task",
+      "title": "Save form-like data into a Google Sheet",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 11,
+      "week": 1,
+      "day": 6,
+      "kind": "test",
+      "title": "Test: n8n basics",
+      "description": "Quiz and a small workflow task. Review of the week.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 12,
+      "week": 2,
+      "day": 7,
+      "kind": "session",
+      "title": "APIs explained: requests, keys and webhooks",
+      "description": "Explore phase. HTTP methods, headers, JSON, API keys, webhooks.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 13,
+      "week": 2,
+      "day": 7,
+      "kind": "task",
+      "title": "Call a public API with the HTTP Request node",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 14,
+      "week": 2,
+      "day": 8,
+      "kind": "session",
+      "title": "Webhooks in n8n",
+      "description": "Explore phase. Receiving data from forms and other apps.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 15,
+      "week": 2,
+      "day": 8,
+      "kind": "task",
+      "title": "Build a webhook that saves incoming data to a sheet",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 16,
+      "week": 2,
+      "day": 8,
+      "kind": "milestone",
+      "title": "Explore phase complete",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 17,
+      "week": 2,
+      "day": 9,
+      "kind": "session",
+      "title": "Logic in workflows: IF, Switch, Merge and loops",
+      "description": "Intermediate phase. Branching, merging data, looping over items.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 18,
+      "week": 2,
+      "day": 9,
+      "kind": "task",
+      "title": "Route leads to different sheets by city",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 19,
+      "week": 2,
+      "day": 10,
+      "kind": "session",
+      "title": "Email automation",
+      "description": "Intermediate phase. Gmail or SMTP nodes, templates, attachments.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 20,
+      "week": 2,
+      "day": 10,
+      "kind": "task",
+      "title": "Send a personalised email for each new row",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 21,
+      "week": 2,
+      "day": 11,
+      "kind": "session",
+      "title": "Large language models: how they work and their limits",
+      "description": "Intermediate phase. Tokens, context, cost, hallucinations, safe use of data.",
+      "duration_min": null,
+      "resources": [
+        {
+          "label": "Claude API docs",
+          "url": "https://docs.anthropic.com/"
+        }
+      ]
+    },
+    {
+      "seq": 22,
+      "week": 2,
+      "day": 11,
+      "kind": "task",
+      "title": "Compare answers from two prompts and note the differences",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 23,
+      "week": 2,
+      "day": 12,
+      "kind": "test",
+      "title": "Test: logic, APIs and email",
+      "description": "Quiz on branching, webhooks and email automation.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 24,
+      "week": 3,
+      "day": 13,
+      "kind": "session",
+      "title": "Prompt design for business tasks",
+      "description": "Intermediate phase. Roles, instructions, examples, output formats.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 25,
+      "week": 3,
+      "day": 13,
+      "kind": "task",
+      "title": "Write prompts that classify customer messages",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 26,
+      "week": 3,
+      "day": 14,
+      "kind": "session",
+      "title": "Calling an LLM from n8n",
+      "description": "Intermediate phase. AI nodes and the HTTP Request node, keys in credentials.",
+      "duration_min": null,
+      "resources": [
+        {
+          "label": "OpenAI API docs",
+          "url": "https://platform.openai.com/docs"
+        }
+      ]
+    },
+    {
+      "seq": 27,
+      "week": 3,
+      "day": 14,
+      "kind": "task",
+      "title": "Summarise new sheet rows with an LLM",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 28,
+      "week": 3,
+      "day": 15,
+      "kind": "session",
+      "title": "Structured output: extracting fields as JSON",
+      "description": "Intermediate phase. Asking for JSON, validating it, handling bad output.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 29,
+      "week": 3,
+      "day": 15,
+      "kind": "task",
+      "title": "Extract name, phone and need from free text",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 30,
+      "week": 3,
+      "day": 16,
+      "kind": "session",
+      "title": "Document and invoice reading",
+      "description": "Intermediate phase. PDFs and images to text, extracting fields.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 31,
+      "week": 3,
+      "day": 16,
+      "kind": "task",
+      "title": "Read three sample invoices into a sheet",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 32,
+      "week": 3,
+      "day": 17,
+      "kind": "session",
+      "title": "Chat automation: WhatsApp and Telegram basics",
+      "description": "Intermediate phase. Bot setup, receiving and replying, rate limits.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 33,
+      "week": 3,
+      "day": 17,
+      "kind": "task",
+      "title": "Build a Telegram bot that answers FAQs",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 34,
+      "week": 3,
+      "day": 18,
+      "kind": "test",
+      "title": "Test: LLMs in workflows",
+      "description": "Quiz and review of the AI workflows.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 35,
+      "week": 3,
+      "day": 18,
+      "kind": "milestone",
+      "title": "AI workflows reviewed",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 36,
+      "week": 4,
+      "day": 19,
+      "kind": "session",
+      "title": "AI agents in n8n: tools and memory",
+      "description": "Intermediate phase. Agent node, tools, memory, when agents are the wrong choice.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 37,
+      "week": 4,
+      "day": 19,
+      "kind": "task",
+      "title": "Build an agent that looks up data in a sheet",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 38,
+      "week": 4,
+      "day": 20,
+      "kind": "session",
+      "title": "Knowledge base answers (RAG) basics",
+      "description": "Intermediate phase. Splitting documents, embeddings, vector store, retrieval.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 39,
+      "week": 4,
+      "day": 20,
+      "kind": "task",
+      "title": "Answer questions from a small FAQ document",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 40,
+      "week": 4,
+      "day": 21,
+      "kind": "session",
+      "title": "Error handling, retries and alerts",
+      "description": "Intermediate phase. Error workflows, retries, notifications.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 41,
+      "week": 4,
+      "day": 21,
+      "kind": "task",
+      "title": "Add an error workflow that emails you on failure",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 42,
+      "week": 4,
+      "day": 22,
+      "kind": "session",
+      "title": "Security and data privacy in automation",
+      "description": "Intermediate phase. Credentials, personal data, logs, what never to send to an AI.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 43,
+      "week": 4,
+      "day": 22,
+      "kind": "task",
+      "title": "Review your workflows against the checklist",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 44,
+      "week": 4,
+      "day": 23,
+      "kind": "session",
+      "title": "Project kick-off: choose a business process",
+      "description": "Project phase starts. Pick a real process, map steps, inputs and outputs.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 45,
+      "week": 4,
+      "day": 23,
+      "kind": "task",
+      "title": "Share the process map",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 46,
+      "week": 4,
+      "day": 23,
+      "kind": "milestone",
+      "title": "Project plan approved",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 47,
+      "week": 4,
+      "day": 24,
+      "kind": "test",
+      "title": "Test: agents, RAG and safety",
+      "description": "Quiz across the intermediate phase.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 48,
+      "week": 5,
+      "day": 25,
+      "kind": "session",
+      "title": "Project: data sources and triggers",
+      "description": "Project phase. Forms, sheets, email or webhooks as inputs.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 49,
+      "week": 5,
+      "day": 25,
+      "kind": "task",
+      "title": "Finish the input side",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 50,
+      "week": 5,
+      "day": 26,
+      "kind": "session",
+      "title": "Project: core workflow",
+      "description": "Project phase. Main steps and branching.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 51,
+      "week": 5,
+      "day": 26,
+      "kind": "task",
+      "title": "Finish the main workflow",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 52,
+      "week": 5,
+      "day": 27,
+      "kind": "session",
+      "title": "Project: AI step",
+      "description": "Project phase. Prompting, structured output, validation.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 53,
+      "week": 5,
+      "day": 27,
+      "kind": "task",
+      "title": "Finish the AI step with checks",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 54,
+      "week": 5,
+      "day": 28,
+      "kind": "session",
+      "title": "Project: notifications and outputs",
+      "description": "Project phase. Email, chat or sheet outputs for the users.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 55,
+      "week": 5,
+      "day": 28,
+      "kind": "task",
+      "title": "Finish the outputs",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 56,
+      "week": 5,
+      "day": 29,
+      "kind": "session",
+      "title": "Project: error handling and logs",
+      "description": "Project phase. Failures, retries, alerts, run logs.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 57,
+      "week": 5,
+      "day": 29,
+      "kind": "task",
+      "title": "Finish error handling",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 58,
+      "week": 5,
+      "day": 30,
+      "kind": "session",
+      "title": "Review: mid-project demo",
+      "description": "Project phase. Show progress, get feedback.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 59,
+      "week": 5,
+      "day": 30,
+      "kind": "task",
+      "title": "Note the feedback and the fixes",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 60,
+      "week": 5,
+      "day": 30,
+      "kind": "milestone",
+      "title": "Mid-project review",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 61,
+      "week": 6,
+      "day": 31,
+      "kind": "session",
+      "title": "Project: testing with real-looking data",
+      "description": "Project phase. Edge cases, bad inputs, volume.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 62,
+      "week": 6,
+      "day": 31,
+      "kind": "task",
+      "title": "Run 20 test cases and record the results",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 63,
+      "week": 6,
+      "day": 32,
+      "kind": "session",
+      "title": "Project: cost and speed",
+      "description": "Project phase. Token use, caching, batching, choosing the right model.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 64,
+      "week": 6,
+      "day": 32,
+      "kind": "task",
+      "title": "Estimate the monthly cost and reduce it",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 65,
+      "week": 6,
+      "day": 33,
+      "kind": "session",
+      "title": "Project: a simple dashboard",
+      "description": "Project phase. Sheet or Looker Studio report of runs and results.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 66,
+      "week": 6,
+      "day": 33,
+      "kind": "task",
+      "title": "Build a results dashboard",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 67,
+      "week": 6,
+      "day": 34,
+      "kind": "session",
+      "title": "Project: documentation and handover",
+      "description": "Project phase. How to run, change and support the workflow.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 68,
+      "week": 6,
+      "day": 34,
+      "kind": "task",
+      "title": "Write the handover document",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 69,
+      "week": 6,
+      "day": 35,
+      "kind": "session",
+      "title": "Project: final fixes",
+      "description": "Project phase. Bugs and review comments.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 70,
+      "week": 6,
+      "day": 35,
+      "kind": "task",
+      "title": "Close the open issues",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 71,
+      "week": 6,
+      "day": 36,
+      "kind": "test",
+      "title": "Test: final assessment",
+      "description": "Written and practical questions across the course.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 72,
+      "week": 7,
+      "day": 37,
+      "kind": "buffer",
+      "title": "Buffer: catch-up and polish",
+      "description": "Finish pending tasks and prepare the demo.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 73,
+      "week": 7,
+      "day": 38,
+      "kind": "session",
+      "title": "Final project demo and report",
+      "description": "Present the automation, show live runs, submit the report.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 74,
+      "week": 7,
+      "day": 38,
+      "kind": "milestone",
+      "title": "Final project demo",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    }
+  ]
+}

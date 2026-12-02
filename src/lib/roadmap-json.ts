@@ -7,9 +7,9 @@ import { z } from "zod";
 import { KIND_VALUES } from "@/lib/plan";
 import type { PlanKind, PlanResource } from "@/lib/types";
 
-export const DURATIONS = [30, 60, 90] as const;
+export const DURATIONS = [30, 45, 60, 90] as const;
 /** Usual highest class day per plan length (5 class days a week; docs/21 §2 content rules). Past it is a warning. */
-export const MAX_CLASS_DAY: Record<(typeof DURATIONS)[number], number> = { 30: 22, 60: 44, 90: 66 };
+export const MAX_CLASS_DAY: Record<(typeof DURATIONS)[number], number> = { 30: 22, 45: 33, 60: 44, 90: 66 };
 export const CLASS_DAYS_PER_WEEK = 5;
 /** A batch may also run 6 class days a week (Mon–Sat); `week` may follow either. */
 const WEEK_LENGTHS = [5, 6];
@@ -42,7 +42,7 @@ const itemSchema = z.strictObject({
 
 const docSchema = z.strictObject({
   course_code: z.string(req("course_code", "must be text")).regex(/^[A-Z]{2}$/, "course_code must be 2 capital letters, for example AA"),
-  duration_days: z.union([z.literal(30), z.literal(60), z.literal(90)], req("duration_days", "must be 30, 60 or 90")),
+  duration_days: z.union([z.literal(30), z.literal(45), z.literal(60), z.literal(90)], req("duration_days", "must be 30, 45, 60 or 90")),
   version_note: z.string("version_note must be text or null").max(200, "version_note is longer than 200 characters").nullish(),
   items: z
     .array(itemSchema, req("items", "must be a list"))
@@ -119,8 +119,7 @@ export function parseRoadmapJson(text: string, expect?: { course_code: string; d
     }
     // 4. highest day within the plan length (the database rule); past the 5-day-week count is a warning below.
     if (it.day > dayLimit) add(`${at}: day ${it.day} is past the ${dayLimit} days of this ${expect?.max_day ? "batch" : "plan"}`);
-    // 6. session/test have minutes; others null.
-    if (TIMED.includes(it.kind) && it.duration_min === null) add(`${at}: a ${it.kind} needs duration_min`);
+    // 6. minutes only on a session or test, and optional there (the owner may leave hours out of a roadmap).
     if (!TIMED.includes(it.kind) && it.duration_min !== null) add(`${at}: duration_min must be null for a ${it.kind}`);
     // 8. title: not empty, at most 120 characters (+ the field rules: no emojis, no trailing full stop).
     const title = it.title.trim();

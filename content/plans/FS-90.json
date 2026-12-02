@@ -1,0 +1,1502 @@
+{
+  "course_code": "FS",
+  "duration_days": 90,
+  "version_note": "Standard plan: explore, intermediate, project (Mon-Sat, 4-hour class days)",
+  "items": [
+    {
+      "seq": 1,
+      "week": 1,
+      "day": 1,
+      "kind": "session",
+      "title": "Kick-off: how the internship works",
+      "description": "Explore phase. Course map, daily rhythm, portal attendance and timesheet. Install VS Code, Git, Node.js and MongoDB Compass.",
+      "duration_min": null,
+      "resources": [
+        {
+          "label": "Node.js: Learn",
+          "url": "https://nodejs.org/en/learn"
+        }
+      ]
+    },
+    {
+      "seq": 2,
+      "week": 1,
+      "day": 1,
+      "kind": "task",
+      "title": "Install the tools and post a screenshot",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 3,
+      "week": 1,
+      "day": 2,
+      "kind": "session",
+      "title": "How web apps work: frontend, backend and database",
+      "description": "Explore phase. Client, server, HTTP, REST, databases.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 4,
+      "week": 1,
+      "day": 2,
+      "kind": "task",
+      "title": "Draw the flow of a login request",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 5,
+      "week": 1,
+      "day": 3,
+      "kind": "session",
+      "title": "HTML structure and forms",
+      "description": "Explore phase. Semantic HTML, forms, tables.",
+      "duration_min": null,
+      "resources": [
+        {
+          "label": "MDN Learn web development",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development"
+        }
+      ]
+    },
+    {
+      "seq": 6,
+      "week": 1,
+      "day": 3,
+      "kind": "task",
+      "title": "Build a registration page",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 7,
+      "week": 1,
+      "day": 4,
+      "kind": "session",
+      "title": "CSS layouts: Flexbox and Grid",
+      "description": "Explore phase. Box model, Flexbox, Grid.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 8,
+      "week": 1,
+      "day": 4,
+      "kind": "task",
+      "title": "Build a responsive card layout",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 9,
+      "week": 1,
+      "day": 5,
+      "kind": "session",
+      "title": "Responsive design",
+      "description": "Explore phase. Media queries, mobile-first.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 10,
+      "week": 1,
+      "day": 5,
+      "kind": "task",
+      "title": "Make your pages work on a phone",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 11,
+      "week": 1,
+      "day": 6,
+      "kind": "test",
+      "title": "Test: HTML and CSS",
+      "description": "Quiz and a layout task.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 12,
+      "week": 2,
+      "day": 7,
+      "kind": "session",
+      "title": "JavaScript basics",
+      "description": "Explore phase. Variables, conditions, loops, functions.",
+      "duration_min": null,
+      "resources": [
+        {
+          "label": "javascript.info",
+          "url": "https://javascript.info/"
+        }
+      ]
+    },
+    {
+      "seq": 13,
+      "week": 2,
+      "day": 7,
+      "kind": "task",
+      "title": "Solve 10 small exercises",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 14,
+      "week": 2,
+      "day": 8,
+      "kind": "session",
+      "title": "Arrays, objects and JSON",
+      "description": "Explore phase. Array methods, objects, JSON.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 15,
+      "week": 2,
+      "day": 8,
+      "kind": "task",
+      "title": "Process a product list",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 16,
+      "week": 2,
+      "day": 9,
+      "kind": "session",
+      "title": "The DOM and events",
+      "description": "Explore phase. Selecting, changing and reacting to the page.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 17,
+      "week": 2,
+      "day": 9,
+      "kind": "task",
+      "title": "Build a to-do list in plain JavaScript",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 18,
+      "week": 2,
+      "day": 10,
+      "kind": "session",
+      "title": "Async JavaScript and fetch",
+      "description": "Explore phase. Promises, async/await, public APIs.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 19,
+      "week": 2,
+      "day": 10,
+      "kind": "task",
+      "title": "Show data from a public API",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 20,
+      "week": 2,
+      "day": 11,
+      "kind": "session",
+      "title": "Git and GitHub workflow",
+      "description": "Explore phase. Commits, branches, pull requests.",
+      "duration_min": null,
+      "resources": [
+        {
+          "label": "Pro Git book",
+          "url": "https://git-scm.com/book/en/v2"
+        }
+      ]
+    },
+    {
+      "seq": 21,
+      "week": 2,
+      "day": 11,
+      "kind": "task",
+      "title": "Push your work to GitHub",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 22,
+      "week": 2,
+      "day": 12,
+      "kind": "test",
+      "title": "Test: JavaScript basics",
+      "description": "Quiz and review.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 23,
+      "week": 2,
+      "day": 12,
+      "kind": "milestone",
+      "title": "Explore phase complete",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 24,
+      "week": 3,
+      "day": 13,
+      "kind": "session",
+      "title": "Node.js basics: modules and npm",
+      "description": "Intermediate phase. Running JS on the server, packages.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 25,
+      "week": 3,
+      "day": 13,
+      "kind": "task",
+      "title": "Write a CLI script that reads and writes JSON",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 26,
+      "week": 3,
+      "day": 14,
+      "kind": "session",
+      "title": "Node.js: file system, events and streams",
+      "description": "Intermediate phase. fs, path, events, streams in brief.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 27,
+      "week": 3,
+      "day": 14,
+      "kind": "task",
+      "title": "Build a log file reader",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 28,
+      "week": 3,
+      "day": 15,
+      "kind": "session",
+      "title": "Express: routes and requests",
+      "description": "Intermediate phase. Server, routes, params, body.",
+      "duration_min": null,
+      "resources": [
+        {
+          "label": "Express guide",
+          "url": "https://expressjs.com/en/guide/routing.html"
+        }
+      ]
+    },
+    {
+      "seq": 29,
+      "week": 3,
+      "day": 15,
+      "kind": "task",
+      "title": "Build a small API with three routes",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 30,
+      "week": 3,
+      "day": 16,
+      "kind": "session",
+      "title": "REST design and middleware",
+      "description": "Intermediate phase. Resources, status codes, middleware.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 31,
+      "week": 3,
+      "day": 16,
+      "kind": "task",
+      "title": "Add logging and error middleware",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 32,
+      "week": 3,
+      "day": 17,
+      "kind": "session",
+      "title": "Validation and error handling",
+      "description": "Intermediate phase. Request validation, consistent error responses.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 33,
+      "week": 3,
+      "day": 17,
+      "kind": "task",
+      "title": "Validate every route input",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 34,
+      "week": 3,
+      "day": 18,
+      "kind": "test",
+      "title": "Test: Node.js and Express",
+      "description": "Quiz on Node, Express and REST.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 35,
+      "week": 4,
+      "day": 19,
+      "kind": "session",
+      "title": "MongoDB basics",
+      "description": "Intermediate phase. Documents, collections, CRUD.",
+      "duration_min": null,
+      "resources": [
+        {
+          "label": "MongoDB manual",
+          "url": "https://www.mongodb.com/docs/manual/"
+        }
+      ]
+    },
+    {
+      "seq": 36,
+      "week": 4,
+      "day": 19,
+      "kind": "task",
+      "title": "Run CRUD queries in Compass",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 37,
+      "week": 4,
+      "day": 20,
+      "kind": "session",
+      "title": "Mongoose: schemas, models and validation",
+      "description": "Intermediate phase. Schemas, validators, models.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 38,
+      "week": 4,
+      "day": 20,
+      "kind": "task",
+      "title": "Model users and products",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 39,
+      "week": 4,
+      "day": 21,
+      "kind": "session",
+      "title": "CRUD API with Express and MongoDB",
+      "description": "Intermediate phase. Full CRUD endpoints.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 40,
+      "week": 4,
+      "day": 21,
+      "kind": "task",
+      "title": "Finish and test a CRUD API in Postman",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 41,
+      "week": 4,
+      "day": 22,
+      "kind": "session",
+      "title": "Relations, population and aggregation",
+      "description": "Intermediate phase. References, populate, aggregation pipeline basics.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 42,
+      "week": 4,
+      "day": 22,
+      "kind": "task",
+      "title": "Add orders that reference users and products",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 43,
+      "week": 4,
+      "day": 23,
+      "kind": "session",
+      "title": "Search, filters, sorting and pagination",
+      "description": "Intermediate phase. Query parameters, indexes.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 44,
+      "week": 4,
+      "day": 23,
+      "kind": "task",
+      "title": "Add search and pagination",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 45,
+      "week": 4,
+      "day": 24,
+      "kind": "test",
+      "title": "Test: MongoDB and Mongoose",
+      "description": "Quiz and API review.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 46,
+      "week": 5,
+      "day": 25,
+      "kind": "session",
+      "title": "Authentication with JWT",
+      "description": "Intermediate phase. bcrypt, tokens, login, protected routes.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 47,
+      "week": 5,
+      "day": 25,
+      "kind": "task",
+      "title": "Add sign-up and login",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 48,
+      "week": 5,
+      "day": 26,
+      "kind": "session",
+      "title": "Authorisation: roles and permissions",
+      "description": "Intermediate phase. Admin and user roles, route guards.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 49,
+      "week": 5,
+      "day": 26,
+      "kind": "task",
+      "title": "Protect admin routes",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 50,
+      "week": 5,
+      "day": 27,
+      "kind": "session",
+      "title": "File uploads",
+      "description": "Intermediate phase. Multer, image storage, limits.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 51,
+      "week": 5,
+      "day": 27,
+      "kind": "task",
+      "title": "Add an image upload",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 52,
+      "week": 5,
+      "day": 28,
+      "kind": "session",
+      "title": "Sending emails and background jobs in brief",
+      "description": "Intermediate phase. Nodemailer or an email API, simple job queues.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 53,
+      "week": 5,
+      "day": 28,
+      "kind": "task",
+      "title": "Send a welcome email on sign-up",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 54,
+      "week": 5,
+      "day": 29,
+      "kind": "session",
+      "title": "API testing",
+      "description": "Intermediate phase. Tests with a test runner and supertest.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 55,
+      "week": 5,
+      "day": 29,
+      "kind": "task",
+      "title": "Write tests for five routes",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 56,
+      "week": 5,
+      "day": 30,
+      "kind": "test",
+      "title": "Test: backend",
+      "description": "Quiz on auth, roles, uploads and testing.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 57,
+      "week": 5,
+      "day": 30,
+      "kind": "milestone",
+      "title": "Backend API reviewed",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 58,
+      "week": 6,
+      "day": 31,
+      "kind": "session",
+      "title": "React introduction: components and JSX",
+      "description": "Intermediate phase. Vite, components, JSX.",
+      "duration_min": null,
+      "resources": [
+        {
+          "label": "React docs: Learn",
+          "url": "https://react.dev/learn"
+        }
+      ]
+    },
+    {
+      "seq": 59,
+      "week": 6,
+      "day": 31,
+      "kind": "task",
+      "title": "Create a React app with three components",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 60,
+      "week": 6,
+      "day": 32,
+      "kind": "session",
+      "title": "Props, state and events",
+      "description": "Intermediate phase. useState, handlers, lifting state.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 61,
+      "week": 6,
+      "day": 32,
+      "kind": "task",
+      "title": "Build a product list with a cart counter",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 62,
+      "week": 6,
+      "day": 33,
+      "kind": "session",
+      "title": "Lists, conditional rendering and forms",
+      "description": "Intermediate phase. Keys, controlled inputs, validation.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 63,
+      "week": 6,
+      "day": 33,
+      "kind": "task",
+      "title": "Build a sign-up form",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 64,
+      "week": 6,
+      "day": 34,
+      "kind": "session",
+      "title": "useEffect and calling your API",
+      "description": "Intermediate phase. Fetching, loading and error states.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 65,
+      "week": 6,
+      "day": 34,
+      "kind": "task",
+      "title": "List and create items from your API",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 66,
+      "week": 6,
+      "day": 35,
+      "kind": "session",
+      "title": "React Router and protected pages",
+      "description": "Intermediate phase. Routes, auth state, redirects.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 67,
+      "week": 6,
+      "day": 35,
+      "kind": "task",
+      "title": "Add login and protected pages",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 68,
+      "week": 6,
+      "day": 36,
+      "kind": "test",
+      "title": "Test: React fundamentals",
+      "description": "Quiz on components, state, effects and routing.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 69,
+      "week": 7,
+      "day": 37,
+      "kind": "session",
+      "title": "Context, reducers and custom hooks",
+      "description": "Intermediate phase. Shared state, useReducer, hooks.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 70,
+      "week": 7,
+      "day": 37,
+      "kind": "task",
+      "title": "Move auth and cart into Context",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 71,
+      "week": 7,
+      "day": 38,
+      "kind": "session",
+      "title": "Tailwind CSS",
+      "description": "Intermediate phase. Utility classes, responsive design.",
+      "duration_min": null,
+      "resources": [
+        {
+          "label": "Tailwind CSS docs",
+          "url": "https://tailwindcss.com/docs"
+        }
+      ]
+    },
+    {
+      "seq": 72,
+      "week": 7,
+      "day": 38,
+      "kind": "task",
+      "title": "Restyle the app with Tailwind",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 73,
+      "week": 7,
+      "day": 39,
+      "kind": "session",
+      "title": "TypeScript basics for React and Node",
+      "description": "Intermediate phase. Types, interfaces, typing API responses.",
+      "duration_min": null,
+      "resources": [
+        {
+          "label": "TypeScript handbook",
+          "url": "https://www.typescriptlang.org/docs/handbook/intro.html"
+        }
+      ]
+    },
+    {
+      "seq": 74,
+      "week": 7,
+      "day": 39,
+      "kind": "task",
+      "title": "Convert two files to TypeScript",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 75,
+      "week": 7,
+      "day": 40,
+      "kind": "session",
+      "title": "Connecting frontend and backend: CORS and environments",
+      "description": "Intermediate phase. CORS, .env, API base URL, proxies.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 76,
+      "week": 7,
+      "day": 40,
+      "kind": "task",
+      "title": "Run both apps together",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 77,
+      "week": 7,
+      "day": 41,
+      "kind": "session",
+      "title": "Full stack mini project: notes app",
+      "description": "Intermediate phase. Small end-to-end app with auth and CRUD.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 78,
+      "week": 7,
+      "day": 41,
+      "kind": "task",
+      "title": "Finish the notes app",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 79,
+      "week": 7,
+      "day": 42,
+      "kind": "test",
+      "title": "Test: full stack mini project",
+      "description": "Review of the mini project and a quiz.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 80,
+      "week": 7,
+      "day": 42,
+      "kind": "milestone",
+      "title": "Full stack mini project reviewed",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 81,
+      "week": 8,
+      "day": 43,
+      "kind": "session",
+      "title": "Project kick-off: requirements and user stories",
+      "description": "Project phase starts. Choose the project, user stories, scope.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 82,
+      "week": 8,
+      "day": 43,
+      "kind": "task",
+      "title": "Share the user stories",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 83,
+      "week": 8,
+      "day": 43,
+      "kind": "milestone",
+      "title": "Project plan approved",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 84,
+      "week": 8,
+      "day": 44,
+      "kind": "session",
+      "title": "Project: data model and API design",
+      "description": "Project phase. Schemas, relations, endpoint list.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 85,
+      "week": 8,
+      "day": 44,
+      "kind": "task",
+      "title": "Share the data model and API list",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 86,
+      "week": 8,
+      "day": 45,
+      "kind": "session",
+      "title": "Project: repository setup and conventions",
+      "description": "Project phase. Monorepo or two repos, lint, formatting, branches.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 87,
+      "week": 8,
+      "day": 45,
+      "kind": "task",
+      "title": "Push the skeleton",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 88,
+      "week": 8,
+      "day": 46,
+      "kind": "session",
+      "title": "Project: models and core routes",
+      "description": "Project phase. Main schemas and routes.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 89,
+      "week": 8,
+      "day": 46,
+      "kind": "task",
+      "title": "Finish the core routes with tests",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 90,
+      "week": 8,
+      "day": 47,
+      "kind": "session",
+      "title": "Project: authentication and roles",
+      "description": "Project phase. Login, roles, guards.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 91,
+      "week": 8,
+      "day": 47,
+      "kind": "task",
+      "title": "Finish auth for the project",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 92,
+      "week": 8,
+      "day": 48,
+      "kind": "test",
+      "title": "Test: project backend checkpoint",
+      "description": "Review of models, routes and tests.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 93,
+      "week": 9,
+      "day": 49,
+      "kind": "session",
+      "title": "Project: frontend shell and navigation",
+      "description": "Project phase. Layout, routing, design system.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 94,
+      "week": 9,
+      "day": 49,
+      "kind": "task",
+      "title": "Finish the app shell",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 95,
+      "week": 9,
+      "day": 50,
+      "kind": "session",
+      "title": "Project: main screens with data",
+      "description": "Project phase. Screens connected to the API.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 96,
+      "week": 9,
+      "day": 50,
+      "kind": "task",
+      "title": "Show real data on the main screens",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 97,
+      "week": 9,
+      "day": 51,
+      "kind": "session",
+      "title": "Project: create and edit flows",
+      "description": "Project phase. Forms with validation on both sides.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 98,
+      "week": 9,
+      "day": 51,
+      "kind": "task",
+      "title": "Finish create and edit",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 99,
+      "week": 9,
+      "day": 52,
+      "kind": "session",
+      "title": "Project: search, filters and pagination",
+      "description": "Project phase. List screens with search and paging.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 100,
+      "week": 9,
+      "day": 52,
+      "kind": "task",
+      "title": "Finish list screens",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 101,
+      "week": 9,
+      "day": 53,
+      "kind": "session",
+      "title": "Project: file uploads and media",
+      "description": "Project phase. Images or documents in the project.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 102,
+      "week": 9,
+      "day": 53,
+      "kind": "task",
+      "title": "Finish uploads",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 103,
+      "week": 9,
+      "day": 54,
+      "kind": "session",
+      "title": "Review: first project demo",
+      "description": "Project phase. Show progress, collect feedback.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 104,
+      "week": 9,
+      "day": 54,
+      "kind": "task",
+      "title": "List the fixes",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 105,
+      "week": 9,
+      "day": 54,
+      "kind": "milestone",
+      "title": "First project review",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 106,
+      "week": 10,
+      "day": 55,
+      "kind": "session",
+      "title": "Project: dashboard and reports",
+      "description": "Project phase. Summary numbers, simple charts.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 107,
+      "week": 10,
+      "day": 55,
+      "kind": "task",
+      "title": "Add a dashboard page",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 108,
+      "week": 10,
+      "day": 56,
+      "kind": "session",
+      "title": "Project: notifications and emails",
+      "description": "Project phase. Email or in-app notifications for key events.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 109,
+      "week": 10,
+      "day": 56,
+      "kind": "task",
+      "title": "Add two notifications",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 110,
+      "week": 10,
+      "day": 57,
+      "kind": "session",
+      "title": "Project: error handling and edge cases",
+      "description": "Project phase. Loading, empty and error states, server errors.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 111,
+      "week": 10,
+      "day": 57,
+      "kind": "task",
+      "title": "Cover every screen and route",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 112,
+      "week": 10,
+      "day": 58,
+      "kind": "session",
+      "title": "Project: security",
+      "description": "Project phase. Validation, rate limits, secrets, headers, CORS.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 113,
+      "week": 10,
+      "day": 58,
+      "kind": "task",
+      "title": "Fix the security checklist",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 114,
+      "week": 10,
+      "day": 59,
+      "kind": "session",
+      "title": "Project: tests for key flows",
+      "description": "Project phase. API and component tests.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 115,
+      "week": 10,
+      "day": 59,
+      "kind": "task",
+      "title": "Add tests for the three main flows",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 116,
+      "week": 10,
+      "day": 60,
+      "kind": "test",
+      "title": "Test: project checkpoint",
+      "description": "Practical review of quality, tests and security.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 117,
+      "week": 11,
+      "day": 61,
+      "kind": "session",
+      "title": "Project: performance",
+      "description": "Project phase. Indexes, caching, code splitting, image sizes.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 118,
+      "week": 11,
+      "day": 61,
+      "kind": "task",
+      "title": "Fix the two slowest screens or routes",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 119,
+      "week": 11,
+      "day": 62,
+      "kind": "session",
+      "title": "Project: responsive design and accessibility",
+      "description": "Project phase. Phone layouts, keyboard, labels, contrast.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 120,
+      "week": 11,
+      "day": 62,
+      "kind": "task",
+      "title": "Fix every screen",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 121,
+      "week": 11,
+      "day": 63,
+      "kind": "session",
+      "title": "Deploy: database, backend and frontend",
+      "description": "Project phase. MongoDB Atlas, API hosting, frontend hosting.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 122,
+      "week": 11,
+      "day": 63,
+      "kind": "task",
+      "title": "Share the live links",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 123,
+      "week": 11,
+      "day": 64,
+      "kind": "session",
+      "title": "Project: logging and monitoring basics",
+      "description": "Project phase. Request logs, error tracking, health check.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 124,
+      "week": 11,
+      "day": 64,
+      "kind": "task",
+      "title": "Add a health check and error logs",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 125,
+      "week": 11,
+      "day": 65,
+      "kind": "session",
+      "title": "Project: documentation",
+      "description": "Project phase. README, API docs, setup steps.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 126,
+      "week": 11,
+      "day": 65,
+      "kind": "task",
+      "title": "Finish the documentation",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 127,
+      "week": 11,
+      "day": 66,
+      "kind": "session",
+      "title": "Review: second project demo",
+      "description": "Project phase. Full walkthrough with feedback.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 128,
+      "week": 11,
+      "day": 66,
+      "kind": "task",
+      "title": "Apply the last review comments",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 129,
+      "week": 11,
+      "day": 66,
+      "kind": "milestone",
+      "title": "Second project review",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 130,
+      "week": 12,
+      "day": 67,
+      "kind": "session",
+      "title": "Project: final fixes",
+      "description": "Project phase. Bugs from testing and reviews.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 131,
+      "week": 12,
+      "day": 67,
+      "kind": "task",
+      "title": "Close the open bugs",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 132,
+      "week": 12,
+      "day": 68,
+      "kind": "session",
+      "title": "Project: user testing and feedback",
+      "description": "Project phase. Three people use the app; fix what confuses them.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 133,
+      "week": 12,
+      "day": 68,
+      "kind": "task",
+      "title": "Record and fix five usability findings",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 134,
+      "week": 12,
+      "day": 69,
+      "kind": "session",
+      "title": "System design basics for web apps",
+      "description": "How apps scale: caching, queues, load balancing in simple terms.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 135,
+      "week": 12,
+      "day": 69,
+      "kind": "task",
+      "title": "Draw the architecture of your project",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 136,
+      "week": 12,
+      "day": 70,
+      "kind": "session",
+      "title": "Interview preparation: full stack questions",
+      "description": "Common JavaScript, Node, MongoDB and React questions.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 137,
+      "week": 12,
+      "day": 70,
+      "kind": "task",
+      "title": "Answer 20 practice questions in writing",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 138,
+      "week": 12,
+      "day": 71,
+      "kind": "session",
+      "title": "Portfolio and resume",
+      "description": "GitHub profile, project write-up, resume points.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 139,
+      "week": 12,
+      "day": 71,
+      "kind": "task",
+      "title": "Update your portfolio and resume",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 140,
+      "week": 12,
+      "day": 72,
+      "kind": "session",
+      "title": "Internship report writing",
+      "description": "Report structure, screenshots, learnings.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 141,
+      "week": 12,
+      "day": 72,
+      "kind": "task",
+      "title": "Write the internship report draft",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 142,
+      "week": 13,
+      "day": 73,
+      "kind": "test",
+      "title": "Test: final assessment",
+      "description": "Written and practical questions across the course.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 143,
+      "week": 13,
+      "day": 74,
+      "kind": "buffer",
+      "title": "Buffer: catch-up and polish",
+      "description": "Finish pending tasks and prepare the demo.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 144,
+      "week": 13,
+      "day": 75,
+      "kind": "session",
+      "title": "Final project demo and report",
+      "description": "Present the project, walk through the code, submit the report.",
+      "duration_min": null,
+      "resources": []
+    },
+    {
+      "seq": 145,
+      "week": 13,
+      "day": 75,
+      "kind": "milestone",
+      "title": "Final project demo",
+      "description": null,
+      "duration_min": null,
+      "resources": []
+    }
+  ]
+}

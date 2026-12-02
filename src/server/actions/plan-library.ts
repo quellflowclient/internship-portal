@@ -78,5 +78,5 @@ export async function addTechStack(_prev: ActionResult, fd: FormData): Promise<A
     return fromDb(error);
   }
   refresh();
-  return done(`${name} added with 30, 60 and 90 day plans`, { redirectTo: `/admin/plans?stack=${code}` });
+  return done(`${name} added with 45 and 90 day plans`, { redirectTo: `/admin/plans?stack=${code}` });
 }

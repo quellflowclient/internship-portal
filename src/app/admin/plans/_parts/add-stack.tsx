@@ -5,13 +5,13 @@ import { ButtonLink, Field, Input, Notice, RadioSegment } from "@/components/ui"
 import { addTechStack } from "@/server/actions/plan-library";
 import { USE_OPTIONS } from "./shared";
 
-/** Plans → ?new=1: a new course (2-letter code + name) with its 30, 60 and 90 day plans. */
+/** Plans → ?new=1: a new course (2-letter code + name) with its 45 and 90 day plans. */
 export function AddStackPanel({ closeHref }: { closeHref: string }) {
   return (
     <Drawer
       closeHref={closeHref}
       title="Add tech stack"
-      sub="Creates its 30, 60 and 90 day plans"
+      sub="Creates its 45 and 90 day plans"
       footer={
         <>
           <ButtonLink href={closeHref} scroll={false} variant="ghost">

@@ -38,14 +38,11 @@ Zip the folder or share it as a Git branch. File names are lowercase except cour
 
 | Code | Course | Durations |
 |---|---|---|
-| AA | AI Automation | 30, 60, 90 |
-| FS | Full Stack Development | 30, 60, 90 |
-| QA | Software Testing | 30, 60, 90 |
-| ML | Machine Learning | 30, 60, 90 |
-| DO | DevOps (inactive for now) | 30, 60, 90 |
-| DA | Data Analytics (inactive for now) | 30, 60, 90 |
+| FE | Frontend Development | 45, 90 |
+| FS | Full Stack Development | 45, 90 |
+| AA | AI Automation | 45, 90 |
 
-Only 30, 60 and 90 are valid durations. A new course needs a new two-letter code: ask first.
+Standard since 2 Dec 2026: **45 and 90 days**, 4 hours a class day, Mon–Sat, at least 120 hours; phases explore (light tasks) → intermediate → project. A 45-day plan uses 38 class days, a 90-day plan 75. Hours (`duration_min`) are optional and left out of the current roadmaps. 30 and 60 stay valid for old records. A new course needs a new two-letter code: ask first.
 
 ### Shape
 
