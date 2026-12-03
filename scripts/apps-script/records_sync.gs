@@ -1,19 +1,19 @@
 /**
- * Quellflow – Internship Portal → Google Sheet records backup (live sync, read-only)
+ * Quellflow - Internship Portal > Google Sheet records backup (live sync, read-only)
  * ------------------------------------------------------------------------------
  * The sheet keeps a copy of the portal's students, documents and batches, refreshed every 15 minutes,
  * for college background checks and as a backup when the portal is down.
  *
  * SETUP (once):
- *  1. Portal: Vercel → Settings → Environment Variables → add RECORDS_EXPORT_SECRET (32+ random characters),
+ *  1. Portal: Vercel > Settings > Environment Variables > add RECORDS_EXPORT_SECRET (32+ random characters),
  *     Production, then redeploy.
- *  2. Google Drive → New → Google Sheets → name it "Quellflow Internship Records".
- *  3. Extensions → Apps Script → replace Code.gs with this file → Save.
- *  4. Project Settings (gear) → Script properties → add:
+ *  2. Google Drive > New > Google Sheets > name it "Quellflow Internship Records".
+ *  3. Extensions > Apps Script > replace Code.gs with this file > Save.
+ *  4. Project Settings (gear) > Script properties > add:
  *       RECORDS_URL     = https://internship.quellflow.online/api/export/records
  *       RECORDS_SECRET  = <the same value as RECORDS_EXPORT_SECRET>
  *  5. Run `setupRecordsSync` once and allow access. It syncs now and every 15 minutes.
- *     Execution log "OK – 3 students …" = working; "401" = the secret does not match.
+ *     Execution log "OK - 3 students ..." = working; "401" = the secret does not match.
  *
  * The sheets "Students", "Documents" and "Batches" are rewritten on every sync: do not type in them.
  * Keep your own notes in other sheets (e.g. "Notes", "Attendance log"); the sync never touches them.
@@ -61,7 +61,7 @@ function syncRecords() {
     muteHttpExceptions: true,
   });
   var code = res.getResponseCode();
-  if (code !== 200) throw new Error('Portal answered ' + code + (code === 401 ? ' – the secret does not match' : '') + ': ' + res.getContentText().slice(0, 200));
+  if (code !== 200) throw new Error('Portal answered ' + code + (code === 401 ? ' - the secret does not match' : '') + ': ' + res.getContentText().slice(0, 200));
   var data = JSON.parse(res.getContentText());
 
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -70,12 +70,16 @@ function syncRecords() {
     var rows = (data[def.key] || []).map(function (r) {
       return def.cols.map(function (c) { var v = r[c[0]]; return v === null || v === undefined ? '' : v; });
     });
-    var sh = ss.getSheetByName(name) || ss.insertSheet(name);
-    sh.clearContents();
+    // A fresh tab each time (same name and position): filters, merges or tables left from an uploaded
+    // Excel file can never block the rewrite.
+    var old = ss.getSheetByName(name);
+    var sh = ss.insertSheet(name + ' (new)', old ? old.getIndex() - 1 : ss.getNumSheets());
+    if (old) ss.deleteSheet(old);
+    sh.setName(name);
     var header = def.cols.map(function (c) { return c[1]; });
     sh.getRange(1, 1, 1, header.length).setValues([header]).setFontWeight('bold').setBackground('#14263e').setFontColor('#ffffff');
     if (rows.length) {
-      sh.getRange(2, 1, rows.length, header.length).setNumberFormat('@').setValues(rows);
+      sh.getRange(2, 1, rows.length, header.length).setNumberFormat("@").setValues(rows);
     }
     sh.setFrozenRows(1);
   });
@@ -86,7 +90,7 @@ function syncRecords() {
     ['Portal data from', data.generated_at || ''],
     ['Rows', (data.students || []).length + ' students, ' + (data.documents || []).length + ' documents, ' + (data.batches || []).length + ' batches'],
   ]);
-  Logger.log('OK – ' + (data.students || []).length + ' students, ' + (data.documents || []).length + ' documents, ' + (data.batches || []).length + ' batches');
+  Logger.log('OK - ' + (data.students || []).length + ' students, ' + (data.documents || []).length + ' documents, ' + (data.batches || []).length + ' batches');
 }
 
 /** Run once: syncs now and every 15 minutes (replaces an older trigger of this script). */
