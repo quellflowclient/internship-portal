@@ -294,7 +294,7 @@ export async function buildSnapshot(
     const coordinator = enrol?.batch?.coordinator;
     const inputs = extra.inputs ?? {};
     // Roadmap learning items do not represent total internship time.
-    const plannedHours = enrol?.batch && (type === "offer" || type === "tnc" || type === "joining")
+    const plannedHours = enrol?.batch && (type === "tnc" || type === "joining")
       ? calculatePlannedHours(enrol.start_date, enrol.end_date, enrol.batch.schedule_days, org?.holidays, enrol.batch.planned_daily_minutes)
       : null;
     let assignedMentor: { name: string; title: string; title_on_docs: string | null; signature_data: string | null } | null = null;

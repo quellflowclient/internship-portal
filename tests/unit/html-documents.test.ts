@@ -86,6 +86,14 @@ describe("fields", () => {
     expect(resolveFields(ctx({ type: "certificate", enrolment: { ...ctx().enrolment!, endDate: "2026-12-20", early: true } })).duration).toBe("20 days");
   });
 
+  it("keeps offer letters reusable and never prints planned hours", () => {
+    for (const studentType of ["free", "paid", "stipend"] as const) {
+      const fields = resolveFields(ctx({ type: "offer", enrolment: { ...ctx().enrolment!, type: studentType, plannedHours: 132 } }));
+      expect(fields.duration).toBe("30 days");
+      expect(fields.duration).not.toMatch(/hours?/i);
+    }
+  });
+
   it("never prints a stipend amount", () => {
     const offer = resolveFields(ctx({ type: "offer" }));
     expect(offer.stipend).toBe("as per the agreed terms");

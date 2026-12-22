@@ -145,7 +145,7 @@ export function resolveFields(ctx: FieldContext): Record<string, string> {
     role: pick("role", ctx.role ?? ""),
     startDate: p(startIso),
     endDate: p(endIso),
-    duration: durationText(startIso, endIso, en && !en.early ? en.durationDays : null, en && !en.early ? en.plannedHours : null),
+    duration: durationText(startIso, endIso, en && !en.early ? en.durationDays : null, ctx.type !== "offer" && en && !en.early ? en.plannedHours : null),
     issueDate: p(ctx.issueDate),
     signatoryName: sig?.name ?? "",
     signatoryTitle: sig?.title ?? "",
