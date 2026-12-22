@@ -260,6 +260,11 @@ describe("student offer details and assigned mentor", () => {
     expect(renderHtmlDocument({ ...base, mentorSignature: "data:image/png;base64,aGVsbG8=" })).toContain('alt="Mentor signature"');
     expect(renderHtmlDocument(base)).toContain("Mentor &lt;A&gt;");
   });
+  it("prints the student's online acceptance in the same offer", () => {
+    const fields = resolveFields(ctx());
+    const result = renderHtmlDocument({ design: "offer_letter_v2", title: "Offer", fields, number: "O-1", verifyUrl: "https://example.test", acceptance: { name: "Student <Name>", date: "31 Dec 2026" } });
+    expect(result).toContain("Accepted online by Student &lt;Name&gt;");
+  });
   it("keeps the original designs available for existing issued snapshots", () => {
     expect(HTML_TEMPLATES.offer_letter).toBeTruthy();
     expect(HTML_TEMPLATES.certificate).toBeTruthy();

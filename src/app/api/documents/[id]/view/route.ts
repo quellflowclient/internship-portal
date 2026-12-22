@@ -62,12 +62,14 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   let design = snap.design;
   let acceptance: { name: string; date: string } | null = null;
   let titlePrefix = "";
-  if (req.nextUrl.searchParams.get("part") === "acceptance") {
-    if (doc.type !== "offer") return text(404, "Only an offer has an acceptance letter");
+  if (doc.type === "offer" && doc.status === "accepted") {
     const { data: acc } = await supabase.from("document_acceptances").select("typed_name, accepted_at").eq("document_id", doc.id).maybeSingle();
     const a = acc as { typed_name: string; accepted_at: string } | null;
-    if (!a) return text(404, "This offer is not accepted yet");
-    acceptance = { name: a.typed_name, date: formatDate(a.accepted_at) };
+    if (a) acceptance = { name: a.typed_name, date: formatDate(a.accepted_at) };
+  }
+  if (req.nextUrl.searchParams.get("part") === "acceptance") {
+    if (doc.type !== "offer") return text(404, "Only an offer has an acceptance letter");
+    if (!acceptance) return text(404, "This offer is not accepted yet");
     design = acceptanceDesignKey(design.startsWith("offer_letter_stipend"));
     titlePrefix = "Acceptance of ";
   }

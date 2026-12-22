@@ -7,6 +7,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { Zip, ZipPassThrough, strToU8 } from "fflate";
 import { getSession } from "@/lib/auth/session";
+import { formatDate } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/server";
 import type { DocType } from "@/lib/types";
 import { renderPdf, type PdfTemplate } from "@/server/documents/pdf";
@@ -70,6 +71,12 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ code
   const docs = ((docRows ?? []) as Doc[]).filter((d) => d.number);
   if (!docs.length) return text(404, "No issued documents in this batch yet");
 
+  const offerIds = docs.filter((d) => d.type === "offer").map((d) => d.id);
+  const { data: acceptanceRows } = offerIds.length
+    ? await supabase.from("document_acceptances").select("document_id, typed_name, accepted_at").in("document_id", offerIds)
+    : { data: [] };
+  const acceptances = new Map(((acceptanceRows ?? []) as { document_id: string; typed_name: string; accepted_at: string }[])
+    .map((a) => [a.document_id, { name: a.typed_name, date: formatDate(a.accepted_at) }]));
   const tplIds = [...new Set(docs.map((d) => d.template_id))];
   const { data: tplRows } = await supabase.from("document_templates").select("id, title, layout, background_path").in("id", tplIds);
   const templates = new Map(((tplRows ?? []) as (PdfTemplate & { id: string })[]).map((t) => [t.id, t]));
@@ -101,7 +108,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ code
             number: d.number,
             verifyUrl: verifyUrlFor(base, d.verify_token),
             signature: d.data.signature ?? null,
-              mentorSignature: d.data.mentor_signature ?? null,
+            mentorSignature: d.data.mentor_signature ?? null,
+            acceptance: acceptances.get(d.id) ?? null,
           });
         const done = new Set<string>();
         if (htmlDocs.length) {

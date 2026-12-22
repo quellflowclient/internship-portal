@@ -7,6 +7,7 @@
  */
 import { NextResponse, type NextRequest } from "next/server";
 import { getSession } from "@/lib/auth/session";
+import { formatDate } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { DocStatus, DocType } from "@/lib/types";
@@ -81,6 +82,12 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const verifyUrl = verifyUrlFor(verifyBase((org as { verify_base_url: string | null } | null)?.verify_base_url, origin), doc.verify_token);
 
   const snap = doc.data ?? {};
+  let acceptance: { name: string; date: string } | null = null;
+  if (doc.type === "offer" && doc.status === "accepted") {
+    const { data: acc } = await supabase.from("document_acceptances").select("typed_name, accepted_at").eq("document_id", doc.id).maybeSingle();
+    const a = acc as { typed_name: string; accepted_at: string } | null;
+    if (a) acceptance = { name: a.typed_name, date: formatDate(a.accepted_at) };
+  }
   try {
     const bytes =
       hasDesign(snap.design) && snap.fields
@@ -93,6 +100,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
               verifyUrl,
               signature: snap.signature ?? null,
               mentorSignature: snap.mentor_signature ?? null,
+              acceptance,
               watermark: WATERMARK[doc.status] ?? null,
             }),
           )
