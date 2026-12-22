@@ -94,6 +94,8 @@ export interface Student {
   phone: string;
   dob: string | null;
   city: string | null;
+  college_enrollment_number: string | null;
+  residential_address: string | null;
   college: string;
   course: string | null;
   year_of_study: number | null;
@@ -147,6 +149,7 @@ export interface Batch {
   /** docs/22 §11.2: individual = 1–5 students with their own start date. */
   kind?: "group" | "individual";
   coordinator_id: string | null;
+  mentor_signatory_id: string | null;
   whatsapp_url: string | null;
   classroom_url: string | null;
   meet_url: string | null;

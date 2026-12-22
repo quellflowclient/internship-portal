@@ -129,3 +129,7 @@ Rate-limit `/verify` at the edge (e.g. 30 req/min/IP).
 
 ## RLS test cases (must pass – see 14_TESTING_QA)
 student A cannot read student B's daily updates / documents · mentor of batch X cannot read batch Y · student cannot set task `accepted` · student cannot change own role · anon cannot select `documents` but can call `verify_document` · revoked document shows REVOKED.
+
+
+### Student offer details and batch mentor (2026-12)
+The existing student, signatory and batch RLS policies apply to the added columns. Student address and college enrollment number are private profile data and must not be included in public verification responses. No new table or broader access is introduced.

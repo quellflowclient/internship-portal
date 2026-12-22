@@ -59,13 +59,13 @@ export const BULK_DOC_TYPES: DocType[] = ["offer", "tnc", "consent", "joining", 
 export function designKey(type: DocType, stipend = false): string | null {
   switch (type) {
     case "offer":
-      return stipend ? "offer_letter_stipend" : "offer_letter";
+      return stipend ? "offer_letter_stipend_v2" : "offer_letter_v2";
     case "tnc":
       return "agreement";
     case "joining":
       return "joining";
     case "certificate":
-      return "certificate";
+      return "certificate_v2";
     case "experience":
       return "experience";
     case "lor":
@@ -152,7 +152,7 @@ const INPUTS: Partial<Record<DocType, DesignInput[]>> = {
     MENTOR,
     BRANCH,
   ],
-  certificate: [BRANCH, SIGNING],
+  certificate: [BRANCH, SIGNING, { key: "mentorSigning", label: "Mentor signature", kind: "select", options: ["Signature image", HAND_SIGN], hint: "Choose hand signing or the mentor profile image" }],
   experience: [
     DEPARTMENT,
     MENTOR,

@@ -20,7 +20,8 @@ function ctx(over: Partial<FieldContext> = {}): FieldContext {
     name: "Riya Shah",
     issueDate: "2026-12-01",
     org: { name: "Quellflow Technologies LLP", tagline: "Build Beyond Limits.", address: "Ahmedabad,\nGujarat", phone: null, email: "contact@quellflow.com", website: "quellflow.com" },
-    student: { email: "riya@example.com", college: "LD College of Engineering", course: "Computer Engineering" },
+    student: { email: "riya@example.com", college: "LD College of Engineering", course: "Computer Engineering", phone: "+919876543210", collegeEnrollmentNumber: "EN123", residentialAddress: "Sector 3, Gandhinagar" },
+    sessionTime: "Mon–Sat, 2:00–7:30 PM",
     enrolment: { type: "stipend", startDate: "2026-12-01", endDate: "2026-12-30", early: false, durationDays: 30 },
     role: "AI Automation Intern",
     mentor: "Ashish",
@@ -49,7 +50,7 @@ describe("generated templates", () => {
   });
 
   it("every design a type uses exists, and every field of it is resolved or filled when rendered", () => {
-    const renderTime = new Set(["documentId", "verificationQr", "authorizedSignature", "reviewerSignature", "candidateSignature"]);
+    const renderTime = new Set(["documentId", "verificationQr", "authorizedSignature", "reviewerSignature", "candidateSignature", "mentorSignature"]);
     for (const type of HTML_DOC_TYPES) {
       for (const stipend of [false, true]) {
         const key = designKey(type, stipend)!;
@@ -223,7 +224,9 @@ describe("required record data", () => {
       for (const stipend of [false, true]) {
         const key = designKey(type, stipend)!;
         const inputs = { workSummary: "w", projectTitle: "p", achievementExample: "a", strengths: "s", evidenceExample: "e", recommendationPurpose: "r" };
-        expect(missingData(key, resolveFields(ctx({ type, inputs }))), key).toEqual([]);
+        const fields = resolveFields(ctx({ type, inputs }));
+        if (type === "certificate") fields.mentorTitle = "Mentor";
+        expect(missingData(key, fields), key).toEqual([]);
       }
     }
   });
@@ -241,5 +244,26 @@ describe("required record data", () => {
       const gaps = missingData(designKey(type, false)!, resolveFields(ctx({ type, offerNumber: null })));
       expect(gaps.map((g) => g.field)).toContain("offerId");
     }
+  });
+});
+
+
+describe("student offer details and assigned mentor", () => {
+  it("requires the student details and schedule on the new offer", () => {
+    const fields = resolveFields(ctx({ student: { email: "x@example.com", college: "College", course: "BSc" }, sessionTime: null }));
+    expect(missingData("offer_letter_v2", fields).map((g) => g.field)).toEqual(expect.arrayContaining(["candidatePhone", "collegeEnrollmentNumber", "residentialAddress", "workingSchedule"]));
+  });
+  it("renders a mentor signature only from an allowed PNG data URL", () => {
+    const fields = { ...resolveFields(ctx({ type: "certificate" })), mentorName: "Mentor <A>", mentorTitle: "Mentor" };
+    const base = { design: "certificate_v2", title: "Draft", fields, number: null, verifyUrl: "https://example.test" };
+    expect(renderHtmlDocument({ ...base, mentorSignature: "javascript:alert(1)" })).not.toContain("javascript:alert(1)");
+    expect(renderHtmlDocument({ ...base, mentorSignature: "data:image/png;base64,aGVsbG8=" })).toContain('alt="Mentor signature"');
+    expect(renderHtmlDocument(base)).toContain("Mentor &lt;A&gt;");
+  });
+  it("keeps the original designs available for existing issued snapshots", () => {
+    expect(HTML_TEMPLATES.offer_letter).toBeTruthy();
+    expect(HTML_TEMPLATES.certificate).toBeTruthy();
+    expect(designKey("offer")).toBe("offer_letter_v2");
+    expect(designKey("certificate")).toBe("certificate_v2");
   });
 });

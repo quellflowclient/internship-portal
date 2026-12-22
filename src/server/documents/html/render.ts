@@ -68,6 +68,7 @@ export interface HtmlRenderInput {
   verifyUrl: string;
   /** Signature PNG (data URL) of the signatory; anything else is ignored. */
   signature?: string | null;
+  mentorSignature?: string | null;
   /** The student's online acceptance, printed in the candidate signature box. */
   acceptance?: { name: string; date: string } | null;
   /** Big diagonal text on every page, e.g. "DRAFT – not valid". */
@@ -99,6 +100,8 @@ const TOOLBAR_HTML =
  * so even the longest allowed text stays on one page.
  */
 export const FIT_LENGTHS: Record<string, readonly [number, number]> = {
+  offer_letter_v2: [550, 800],
+  offer_letter_stipend_v2: [550, 800],
   agreement: [750, 1050],
   lor: [1400, 1900],
   kpi_assessment: [580, 950],
@@ -138,6 +141,7 @@ export function renderHtmlDocument(input: HtmlRenderInput): string {
   const qr = qrSvg(input.verifyUrl);
   const html: Record<string, string> = {
     authorizedSignature: sig,
+    mentorSignature: input.mentorSignature && PNG_DATA_URL.test(input.mentorSignature) ? `<img src="${input.mentorSignature}" alt="Mentor signature">` : "",
     reviewerSignature: sig,
     verificationQr: qr || "QR code",
     candidateSignature: input.acceptance

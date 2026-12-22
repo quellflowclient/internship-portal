@@ -24,7 +24,8 @@ export interface FieldContext {
   name: string;
   issueDate: string;
   org: OrgInfo;
-  student: { email: string | null; college: string | null; course: string | null };
+  student: { email: string | null; college: string | null; course: string | null; phone?: string | null; collegeEnrollmentNumber?: string | null; residentialAddress?: string | null };
+  sessionTime?: string | null;
   enrolment: {
     type: StudentType;
     startDate: string;
@@ -135,6 +136,10 @@ export function resolveFields(ctx: FieldContext): Record<string, string> {
     orgContactLine2: line2,
     candidateName: ctx.name,
     candidateEmail: ctx.student.email ?? "",
+    candidatePhone: ctx.student.phone ?? "",
+    collegeEnrollmentNumber: ctx.student.collegeEnrollmentNumber ?? "",
+    residentialAddress: ctx.student.residentialAddress ?? "",
+    workingSchedule: ctx.sessionTime ?? "",
     college: ctx.student.college ?? "",
     branch: pick("branch", ctx.student.course?.trim() ?? ""), // empty blocks issuing (required.ts)
     role: pick("role", ctx.role ?? ""),
@@ -145,6 +150,7 @@ export function resolveFields(ctx: FieldContext): Record<string, string> {
     signatoryName: sig?.name ?? "",
     signatoryTitle: sig?.title ?? "",
     mentorName: pick("mentorName", ctx.mentor ?? sig?.name ?? ""),
+    mentorTitle: "",
     department: pick("department", "Technology"),
     // The offer itself prints its own number (filled when rendered); the joining letter and agreement refer to it.
     offerId: ctx.type === "joining" || ctx.type === "tnc" ? (ctx.offerNumber ?? "") : "",

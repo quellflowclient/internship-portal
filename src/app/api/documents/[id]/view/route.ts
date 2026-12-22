@@ -68,7 +68,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     const a = acc as { typed_name: string; accepted_at: string } | null;
     if (!a) return text(404, "This offer is not accepted yet");
     acceptance = { name: a.typed_name, date: formatDate(a.accepted_at) };
-    design = acceptanceDesignKey(design === "offer_letter_stipend");
+    design = acceptanceDesignKey(design.startsWith("offer_letter_stipend"));
     titlePrefix = "Acceptance of ";
   }
 
@@ -84,6 +84,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       number: doc.number,
       verifyUrl,
       signature: snap.signature ?? null,
+              mentorSignature: snap.mentor_signature ?? null,
       acceptance,
       watermark: WATERMARK[doc.status] ?? null,
       toolbar: true,

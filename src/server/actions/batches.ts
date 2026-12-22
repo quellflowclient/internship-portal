@@ -130,6 +130,7 @@ const DetailsForm = z
     session_time: optionalText(60),
     capacity,
     coordinator_id: optionalId,
+    mentor_signatory_id: optionalId,
   })
   .refine((v) => v.end_date >= v.start_date, { path: ["end_date"], message: "The end date must be on or after the start date" });
 
@@ -155,6 +156,10 @@ export async function updateBatch(_prev: ActionResult, fd: FormData): Promise<Ac
     return fail("Please fix the highlighted fields.", { capacity: msg });
   }
 
+  if (v.mentor_signatory_id) {
+    const { data: mentor } = await supabase.from("signatories").select("id").eq("id", v.mentor_signatory_id).eq("is_mentor", true).eq("is_active", true).maybeSingle();
+    if (!mentor) return fail("Choose an active mentor.", { mentor_signatory_id: "Choose an active mentor." });
+  }
   const { error } = await supabase
     .from("batches")
     .update({
@@ -164,6 +169,7 @@ export async function updateBatch(_prev: ActionResult, fd: FormData): Promise<Ac
       session_time: v.session_time ?? null,
       capacity: v.capacity,
       coordinator_id: v.coordinator_id ?? null,
+      mentor_signatory_id: v.mentor_signatory_id ?? null,
     })
     .eq("id", v.id);
   if (error) return fromDb(error);

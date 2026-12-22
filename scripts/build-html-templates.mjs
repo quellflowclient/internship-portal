@@ -17,7 +17,7 @@ const out = path.join(root, "src", "server", "documents", "html", "templates.gen
 
 export function buildSource() {
   const files = readdirSync(dir)
-    .filter((f) => /^[a-z_]+\.html$/.test(f))
+    .filter((f) => /^[a-z_0-9]+\.html$/.test(f))
     .sort();
   const logo = readFileSync(path.join(root, "public", "brand", "quellflow-logo.png")).toString("base64");
   const lines = [

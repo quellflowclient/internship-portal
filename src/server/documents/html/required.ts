@@ -20,6 +20,10 @@ const SIGN = "pick who signs in “Signed by” (Settings → Signatories)";
 export const RECORD_FIELDS: Record<string, [string, string]> = {
   candidateName: ["Student name", STUDENT],
   candidateEmail: ["Student email", STUDENT],
+  candidatePhone: ["Student mobile", STUDENT],
+  collegeEnrollmentNumber: ["College enrollment number", STUDENT],
+  residentialAddress: ["Residential address", STUDENT],
+  workingSchedule: ["Working schedule", "Batch → Overview → Edit → Session time"],
   college: ["College", STUDENT],
   branch: ["Course or branch of study", `${STUDENT} (Course), or type “Branch or department of study” here`],
   role: ["Role", "pick the enrolment (the role comes from the batch course), or type the role"],
@@ -34,14 +38,15 @@ export const RECORD_FIELDS: Record<string, [string, string]> = {
   recommenderName: ["Recommender", SIGN],
   recommenderDesignation: ["Recommender title", SIGN],
   recommenderEmail: ["Recommender email", "Settings → Organisation (email), or type it"],
-  mentorName: ["Reporting mentor", "set the batch coordinator, or type “Reporting mentor”"],
+  mentorName: ["Reporting mentor", "set the batch mentor, or type “Reporting mentor”"],
+  mentorTitle: ["Mentor title", "Settings → Signatories → mentor"],
   offerId: ["Offer letter number", "issue the offer letter of this enrolment first"],
   projectTitle: ["Project title", "pick the project, or type “Project title”"],
   orgName: ["Organisation name", "Settings → Organisation"],
 };
 
 /** Filled when the document is rendered (number, QR, signatures, acceptance), never checked here. */
-const RENDER_TIME = new Set(["documentId", "verificationQr", "authorizedSignature", "reviewerSignature", "candidateSignature", "acceptanceDate"]);
+const RENDER_TIME = new Set(["documentId", "verificationQr", "authorizedSignature", "reviewerSignature", "candidateSignature", "mentorSignature", "acceptanceDate"]);
 
 /** The record data `design` prints that is still empty in `fields`, in the order of the design. */
 export function missingData(design: string, fields: Record<string, string>): MissingData[] {

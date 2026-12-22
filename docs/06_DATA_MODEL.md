@@ -114,3 +114,9 @@ erDiagram
 - `verify_document(code text)` – `security definer`, returns public fields only.
 - `is_admin()`, `is_super_admin()`, `is_batch_mentor(batch uuid)`, `my_enrollment_ids()` – used in RLS.
 - Trigger: `audit_log` on documents, enrollments, completion_records, payments, profiles.role.
+
+
+### Student offer details and batch mentor (2026-12)
+- `students.college_enrollment_number`, `students.residential_address`: optional profile fields, required for new offer designs.
+- `signatories.is_mentor` identifies mentor profiles. `batches.mentor_signatory_id` assigns an active mentor/signatory to a batch.
+- Issued certificates snapshot the selected mentor name, title, and optional signature image; manual signing leaves the signature space blank.

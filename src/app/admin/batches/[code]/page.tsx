@@ -28,7 +28,7 @@ export default async function BatchOverview({ params, searchParams }: { params: 
   const closeHref = hrefWith(base, query, { panel: null });
   const editable = b.status === "planned" || b.status === "running";
 
-  const [enrolRes, statsRes, settingsRes, trackRes, nextRes, coordRes, adminsRes] = await Promise.all([
+  const [enrolRes, statsRes, settingsRes, trackRes, nextRes, coordRes, adminsRes, mentorsRes] = await Promise.all([
     supabase.from("enrollments").select("id, type").eq("batch_id", b.id).in("status", ["assigned", "active"]),
     supabase.from("v_enrollment_stats").select("enrollment_id, attendance_pct").eq("batch_id", b.id),
     supabase.from("org_settings").select("min_attendance_pct, min_eod_pct").eq("id", 1).maybeSingle(),
@@ -40,6 +40,7 @@ export default async function BatchOverview({ params, searchParams }: { params: 
     panel === "edit" && editable
       ? supabase.from("profiles").select("id, full_name, email").eq("role", "admin").eq("is_active", true).order("full_name")
       : Promise.resolve({ data: [] }),
+    panel === "edit" ? supabase.from("signatories").select("id, name").eq("is_mentor", true).eq("is_active", true).order("name") : Promise.resolve({ data: [] }),
   ]);
 
   /* Students: open enrolments only */
@@ -125,7 +126,7 @@ export default async function BatchOverview({ params, searchParams }: { params: 
       </div>
 
       {panel === "links" && editable ? <LinksPanel b={b} closeHref={closeHref} /> : null}
-      {panel === "edit" && editable ? <EditPanel b={b} seatsTaken={seatsTaken} admins={admins} closeHref={closeHref} /> : null}
+      {panel === "edit" && editable ? <EditPanel b={b} seatsTaken={seatsTaken} admins={admins} mentors={(mentorsRes.data ?? []) as { id: string; name: string }[]} closeHref={closeHref} /> : null}
       {panel === "cancel" && canCancel ? <CancelPanel b={b} closeHref={closeHref} /> : null}
       {panel === "rules" && rulesEditable ? <RulesPanel b={b} org={org} closeHref={closeHref} /> : null}
     </div>

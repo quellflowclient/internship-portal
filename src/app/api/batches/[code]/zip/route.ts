@@ -101,6 +101,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ code
             number: d.number,
             verifyUrl: verifyUrlFor(base, d.verify_token),
             signature: d.data.signature ?? null,
+              mentorSignature: d.data.mentor_signature ?? null,
           });
         const done = new Set<string>();
         if (htmlDocs.length) {

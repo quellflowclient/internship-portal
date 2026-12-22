@@ -37,6 +37,7 @@ export interface DocData {
   signatory_title?: string;
   /** Signature image (PNG data URL), frozen so a later signature change never alters an issued document. */
   signature?: string;
+  mentor_signature?: string;
   /** HTML design (docs/22 §12.5): the design file, the fields typed when issuing, and every printed value. */
   design?: string;
   inputs?: Record<string, string>;
@@ -135,6 +136,8 @@ type EnrolmentRow = {
   batch: {
     id: string;
     code: string;
+    session_time: string | null;
+    mentor_signatory_id: string | null;
     coordinator: { full_name: string | null } | null;
     course_plans: { duration_days: number; courses: { code: string; name: string } | null } | null;
   } | null;
@@ -156,7 +159,7 @@ export async function buildSnapshot(
   extra: SnapshotExtra & { projectId?: string | null } = {},
 ): Promise<SnapshotResult> {
   const [studentRes, tplRes, orgRes, enrolRes, projectRes, completedRes, offerRes] = await Promise.all([
-    supabase.from("students").select("id, code, full_name, name_on_documents, email, college, course").eq("id", studentId).maybeSingle(),
+    supabase.from("students").select("id, code, full_name, name_on_documents, email, phone, college, course, college_enrollment_number, residential_address").eq("id", studentId).maybeSingle(),
     supabase.from("document_templates").select("id, version, title, body").eq("type", type).eq("active", true).maybeSingle(),
     supabase
       .from("org_settings")
@@ -167,7 +170,7 @@ export async function buildSnapshot(
       ? supabase
           .from("enrollments")
           .select(
-            "id, student_id, type, status, start_date, end_date, result_note, batch:batches(id, code, coordinator:profiles!coordinator_id(full_name), course_plans(duration_days, courses(code, name)))",
+            "id, student_id, type, status, start_date, end_date, result_note, batch:batches(id, code, session_time, mentor_signatory_id, coordinator:profiles!coordinator_id(full_name), course_plans(duration_days, courses(code, name)))",
           )
           .eq("id", enrollmentId)
           .maybeSingle()
@@ -204,6 +207,9 @@ export async function buildSnapshot(
     full_name: string;
     name_on_documents: string;
     email: string | null;
+    phone: string | null;
+    college_enrollment_number: string | null;
+    residential_address: string | null;
     college: string | null;
     course: string | null;
   } | null;
@@ -296,6 +302,12 @@ export async function buildSnapshot(
       const mins = ((rows ?? []) as { duration_min: number | null }[]).reduce((t, r) => t + (r.duration_min ?? 0), 0);
       plannedHours = mins > 0 ? mins / 60 : null;
     }
+    let assignedMentor: { name: string; title: string; title_on_docs: string | null; signature_data: string | null } | null = null;
+    if (type === "certificate" && enrol?.batch?.mentor_signatory_id) {
+      const { data: mentorRow } = await supabase.from("signatories").select("name, title, title_on_docs, signature_data").eq("id", enrol.batch.mentor_signatory_id).eq("is_mentor", true).eq("is_active", true).maybeSingle();
+      assignedMentor = mentorRow as { name: string; title: string; title_on_docs: string | null; signature_data: string | null } | null;
+    }
+    if (assignedMentor?.signature_data && inputs.mentorSigning !== HAND_SIGN) data.mentor_signature = assignedMentor.signature_data;
     data.design = design;
     data.inputs = inputs;
     data.fields = resolveFields({
@@ -311,7 +323,8 @@ export async function buildSnapshot(
         email: org?.contact_email ?? null,
         website: org?.website ?? null,
       },
-      student: { email: student.email, college: student.college, course: student.course },
+      student: { email: student.email, college: student.college, course: student.course, phone: student.phone, collegeEnrollmentNumber: student.college_enrollment_number, residentialAddress: student.residential_address },
+      sessionTime: enrol?.batch?.session_time ?? null,
       enrolment: enrol
         ? {
             type: enrol.type,
@@ -329,6 +342,10 @@ export async function buildSnapshot(
       signatory: data.signatory ? { name: data.signatory, title: data.signatory_title ?? "" } : null,
       inputs,
     });
+    if (type === "certificate") {
+      data.fields.mentorName = assignedMentor?.name ?? "";
+      data.fields.mentorTitle = assignedMentor?.title_on_docs || assignedMentor?.title || "";
+    }
   }
 
   return { ok: true, data: { ...data, text }, templateId: tpl.id, templateVersion: tpl.version };

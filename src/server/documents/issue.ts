@@ -201,6 +201,9 @@ export async function issueDraft(ctx: IssueCtx, id: string): Promise<Outcome<{ n
   const { data: fresh } = await ctx.supabase.from("documents").select("data").eq("id", id).maybeSingle();
   const frozen = (fresh as { data: DocData } | null)?.data;
   if (!frozen) return no("This document no longer exists.");
+  if (f.type === "certificate" && frozen.fields?.mentorName && f.inputs?.mentorSigning !== "Sign by hand" && !frozen.mentor_signature) {
+    return no("Upload the mentor signature in Settings → Signatories, or choose Sign by hand for the mentor.");
+  }
   // Every value the design prints from the records must be there (student profile, enrolment, signatory, offer).
   if (frozen.design && frozen.fields) {
     const gaps = missingData(frozen.design, frozen.fields);

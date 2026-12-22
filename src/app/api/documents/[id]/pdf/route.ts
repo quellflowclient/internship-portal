@@ -92,6 +92,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
               number: doc.number,
               verifyUrl,
               signature: snap.signature ?? null,
+              mentorSignature: snap.mentor_signature ?? null,
               watermark: WATERMARK[doc.status] ?? null,
             }),
           )

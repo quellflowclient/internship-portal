@@ -15,6 +15,7 @@ type Row = {
   profile_id: string | null;
   signature_data: string | null;
   is_active: boolean;
+  is_mentor: boolean;
 };
 
 const CLOSE = "/admin/settings?sec=signatories";
@@ -24,7 +25,7 @@ const FORM_ID = "signatory-form";
 export async function SignatoriesSection({ isOwner, open, isNew }: { isOwner: boolean; open?: string; isNew: boolean }) {
   const supabase = await createClient();
   const [sigRes, adminRes] = await Promise.all([
-    supabase.from("signatories").select("id, name, title, title_on_docs, profile_id, signature_data, is_active").order("sort").order("created_at"),
+    supabase.from("signatories").select("id, name, title, title_on_docs, profile_id, signature_data, is_active, is_mentor").order("sort").order("created_at"),
     supabase.from("profiles").select("id, full_name, email, is_active").eq("role", "admin").order("full_name"),
   ]);
   const rows = (sigRes.data ?? []) as Row[];
@@ -125,6 +126,7 @@ export async function SignatoriesSection({ isOwner, open, isNew }: { isOwner: bo
             </Field>
             <SignatureInput current={sel?.signature_data ?? null} />
             <FieldError name="signature" />
+            <Checkbox name="is_mentor" defaultChecked={sel?.is_mentor ?? false} label="Mentor. Can be assigned to a batch." />
             <Checkbox name="is_active" defaultChecked={sel ? sel.is_active : true} label="Active. Can sign new documents." />
           </ActionForm>
           <Notice icon={<Info aria-hidden />}>Changing a signature never changes documents already issued.</Notice>

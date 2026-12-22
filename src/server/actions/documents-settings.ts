@@ -48,6 +48,7 @@ const SignatoryForm = z.object({
     .refine((v) => v.length <= MAX_SIGNATURE_CHARS, "The signature image is too large. Use a PNG under 290 KB.")
     .optional()
     .default(""),
+  is_mentor: z.string().optional().transform((v) => v === "on"),
   is_active: z
     .string()
     .optional()
@@ -72,6 +73,7 @@ export async function saveSignatory(_prev: ActionResult, fd: FormData): Promise<
     title_on_docs: v.title_on_docs,
     profile_id: v.profile_id ?? null,
     is_active: v.is_active,
+    is_mentor: v.is_mentor,
   };
   if (v.signature === "remove") row.signature_data = null;
   else if (v.signature) row.signature_data = v.signature;

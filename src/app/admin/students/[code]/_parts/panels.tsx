@@ -323,6 +323,8 @@ export function EditPanel({ s, closeHref, archiveHref }: { s: StudentRow; closeH
           <TextField idPrefix="ep" name="full_name" label="Full name" required defaultValue={s.full_name} className="md:col-span-2" />
           <TextField idPrefix="ep" name="phone" label="Mobile" required inputMode="tel" defaultValue={formatPhone(s.phone)} />
           <TextField idPrefix="ep" name="email" label="Email" required type="email" defaultValue={s.email} hint={s.user_id ? "This student already signs in. Their sign-in email stays the same." : undefined} />
+          <TextField idPrefix="ep" name="college_enrollment_number" label="College enrollment number" defaultValue={s.college_enrollment_number ?? ""} />
+          <TextField idPrefix="ep" name="residential_address" label="Residential address" defaultValue={s.residential_address ?? ""} className="md:col-span-2" />
           <TextField idPrefix="ep" name="city" label="City" defaultValue={s.city ?? ""} />
           <TextField idPrefix="ep" name="dob" label="Date of birth" type="date" defaultValue={s.dob ?? ""} />
           <TextField idPrefix="ep" name="college" label="College" required defaultValue={s.college} className="md:col-span-2" />

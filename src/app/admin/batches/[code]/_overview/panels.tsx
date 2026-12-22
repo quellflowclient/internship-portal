@@ -66,11 +66,13 @@ export function EditPanel({
   b,
   seatsTaken,
   admins,
+  mentors,
   closeHref,
 }: {
   b: BatchFull;
   seatsTaken: number;
   admins: { id: string; name: string }[];
+  mentors: { id: string; name: string }[];
   closeHref: string;
 }) {
   const running = b.status === "running";
@@ -124,6 +126,10 @@ export function EditPanel({
             defaultValue={String(b.capacity)}
             hint={seatsTaken ? `At least ${seatsTaken}, the students already in this batch.` : undefined}
           />
+          <SelectField idPrefix="be" name="mentor_signatory_id" label="Mentor" defaultValue={b.mentor_signatory_id ?? ""} className="md:col-span-2">
+            <option value="">Not set</option>
+            {mentors.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+          </SelectField>
           <SelectField idPrefix="be" name="coordinator_id" label="Coordinator" defaultValue={b.coordinator_id ?? ""} className="md:col-span-2">
             <option value="">Not set</option>
             {admins.map((a) => (
