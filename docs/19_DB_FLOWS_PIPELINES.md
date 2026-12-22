@@ -381,3 +381,11 @@ Each step is idempotent, so a re-run on the same day changes nothing.
 3. **One batch at a time?** Can a student be in two running batches at once (for example AI 30 days and QA 30 days)? The schema allows it; the UI can block it if you want.
 4. **Fee waiver:** lower the agreed fee on the enrolment with a reason (logged). OK?
 5. **Enrolment becomes active** on the start date only after the offer, T&C and consent are accepted. Or should the start date alone be enough?
+
+## Student welcome email and initial account
+
+When an admin creates a student, they enter the student's given first name separately from the document name. After the student record and invitation are created, the server checks the configured mail service and creates the student's Supabase Auth account. The existing auth trigger links that account to the student. The server then sends a welcome email with the initial credential and a link to the password page. Students sign in before setting their own password. Reset and subsequent password changes use the existing password flow.
+
+A small server-managed `quellflow_welcome` entry in Auth app metadata records the given name, the original two-digit mobile prefix and delivery state. This is a provisioning snapshot, not a separate student profile. Passwords themselves are not stored in portal tables or logs. An admin can retry pending delivery from the student profile; the flow does not reset an existing account, send an initial credential after sign-in, or re-send a welcome marked sent. Resend idempotency is used for repeated requests. A provider acceptance is recorded as sent; it is not proof of inbox delivery. Errors leave the student record in place and report that the welcome remains pending.
+
+Only server actions guarded for admins can initiate the operation. Supabase's server-side service key and the Resend key stay on the server. The existing organization contact email is used for replies; the sender uses configured organization sender settings or the existing portal mail sender. No new database table or RLS policy is introduced.

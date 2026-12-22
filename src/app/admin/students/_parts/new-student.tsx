@@ -80,6 +80,7 @@ export async function NewStudentPanel({ leadId, closeHref }: { leadId?: string; 
             autoComplete="off"
             className="md:col-span-2"
           />
+          <TextField idPrefix="ns" name="login_first_name" label="First name for login" required hint="Given name, for example Divyesh" autoComplete="given-name" />
           <MobileField idPrefix="ns" name="phone" label="Mobile" required value={l?.phone} />
           <TextField idPrefix="ns" name="email" label="Email" required type="email" defaultValue={l?.email ?? ""} autoComplete="off" />
           <TextField idPrefix="ns" name="college" label="College" required defaultValue={l?.college ?? ""} className="md:col-span-2" />

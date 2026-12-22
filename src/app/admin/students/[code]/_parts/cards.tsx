@@ -1,3 +1,6 @@
+import { ActionForm, FieldError, SubmitButton } from "@/components/toast";
+import { Field, Input } from "@/components/ui";
+import { retryStudentWelcome } from "@/server/actions/students";
 /** Student 360 cards. Enrolment and Profile own their data; the rest are read-only windows with a link to the owner screen. */
 import * as React from "react";
 import {
@@ -219,6 +222,14 @@ export function ProfileCard({ s, editHref }: { s: StudentRow; editHref: string }
             ["Date of birth", s.dob ? formatDate(s.dob) : null],
           ]}
         />
+        <ActionForm action={retryStudentWelcome} className="mt-4 flex flex-col gap-3 border-t border-line pt-4">
+          <input type="hidden" name="student_id" value={s.id} />
+          <Field label="First name for login" htmlFor="welcome-first-name" hint="Use the student's given name, for example Divyesh.">
+            <Input id="welcome-first-name" name="login_first_name" autoComplete="off" required />
+            <FieldError name="login_first_name" />
+          </Field>
+          <div><SubmitButton>Send or retry welcome email</SubmitButton></div>
+        </ActionForm>
       </div>
     </Card>
   );

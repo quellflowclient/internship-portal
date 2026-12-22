@@ -9,6 +9,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { assertAdmin } from "@/server/guard";
 import { makeOnboardingDrafts, onboardingNote } from "@/server/documents/onboarding";
+import { sendStudentWelcome } from "@/server/student-onboarding";
 import { done, fail, fromDb, fromZod, type ActionResult } from "@/server/result";
 import {
   emailSchema,
@@ -80,6 +81,7 @@ function isDuplicateEmail(error: { code?: string; message?: string } | null) {
  * ===================================================================== */
 const NewStudent = z.object({
   full_name: requiredText(120, "Full name"),
+  login_first_name: z.string().trim().regex(/^[A-Za-z]+$/, "Enter a single first name using letters A-Z").max(60),
   phone: indianPhone,
   email: emailSchema,
   college: requiredText(160, "College"),
@@ -118,10 +120,15 @@ export async function createStudent(_prev: ActionResult, fd: FormData): Promise<
   }
   const { data: row } = await supabase.from("students").select("code").eq("id", id as string).maybeSingle();
   const code = (row as { code: string } | null)?.code;
+  let welcomeMessage = "";
+  try {
+    const welcome = await sendStudentWelcome(id as string, v.login_first_name);
+    welcomeMessage = welcome.ok ? " Welcome email sent." : ` Welcome email pending: ${welcome.message}`;
+  } catch { welcomeMessage = " Welcome email pending. Retry from the student profile."; }
   refresh(code);
   if (v.lead) revalidatePath("/admin/leads");
   if (!code) return done("Student created. Assign a batch next.", { redirectTo: "/admin/students" });
-  return done(`Student ${code} created. Assign a batch next.`, { redirectTo: studentPath(code) });
+  return done(`Student ${code} created. Assign a batch next.${welcomeMessage}`, { redirectTo: studentPath(code) });
 }
 
 /* =====================================================================
@@ -612,4 +619,15 @@ export async function transferEnrollment(_prev: ActionResult, fd: FormData): Pro
   if (e.batch?.code) revalidatePath(batchPagePath(e.batch.code), "layout");
   revalidatePath(batchPagePath(to.code), "layout");
   return done(`Moved to ${to.code}`);
+}
+
+/** Send a new student's welcome message, or retry a pending delivery. Never resets an existing password. */
+export async function retryStudentWelcome(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
+  await assertAdmin();
+  const parsed = z.object({ student_id: uuid, login_first_name: z.string().trim().regex(/^[A-Za-z]+$/, "Enter one first name using letters A-Z").max(60) }).safeParse(formToObject(fd));
+  if (!parsed.success) return fromZod(parsed.error);
+  try {
+    const result = await sendStudentWelcome(parsed.data.student_id, parsed.data.login_first_name);
+    return result.ok ? done(result.message) : fail(result.message);
+  } catch { return fail("Welcome email could not be completed. Check configuration and retry."); }
 }
