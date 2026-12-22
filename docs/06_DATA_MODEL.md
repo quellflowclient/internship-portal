@@ -120,3 +120,7 @@ erDiagram
 - `students.college_enrollment_number`, `students.residential_address`: optional profile fields, required for new offer designs.
 - `signatories.is_mentor` identifies mentor profiles. `batches.mentor_signatory_id` assigns an active mentor/signatory to a batch.
 - Issued certificates snapshot the selected mentor name, title, and optional signature image; manual signing leaves the signature space blank.
+
+## Practice quizzes
+
+Practice quizzes are batch-owned and separate from formal grades, projects and student work logs. An admin imports a JSON bank atomically; one quiz per batch date is scheduled for 7 PM Asia/Kolkata and remains available afterward. Student RPCs return questions and choices only to students with an eligible enrolment in that batch. Answer correctness is returned only when that student checks a choice. A check records only its latest time for progress, not an answer, score or assessment grade. Unpublished or future quizzes and other batches are inaccessible. Direct table access is revoked for authenticated and anonymous clients; admin import and student operations go through authorization-checked security-definer functions.

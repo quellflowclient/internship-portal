@@ -3,13 +3,14 @@
 /** Student app tabs: a top nav from tablet up, a fixed bottom tab bar on phones (docs/18 §6, preview "bottomnav"). */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, FileText, FolderKanban, House, UserRound, type LucideIcon } from "lucide-react";
+import { CalendarDays, CircleHelp, FileText, FolderKanban, House, UserRound, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Tab = { href: string; label: string; short: string; icon: LucideIcon };
 const TABS: Tab[] = [
   { href: "/student", label: "Home", short: "Home", icon: House },
   { href: "/student/plan", label: "My plan", short: "Plan", icon: CalendarDays },
+  { href: "/student/practice", label: "Practice", short: "Practice", icon: CircleHelp },
   { href: "/student/projects", label: "Project", short: "Project", icon: FolderKanban },
   { href: "/student/documents", label: "Documents", short: "Docs", icon: FileText },
   { href: "/student/profile", label: "Profile", short: "Profile", icon: UserRound },

@@ -133,3 +133,7 @@ student A cannot read student B's daily updates / documents · mentor of batch X
 
 ### Student offer details and batch mentor (2026-12)
 The existing student, signatory and batch RLS policies apply to the added columns. Student address and college enrollment number are private profile data and must not be included in public verification responses. No new table or broader access is introduced.
+
+## Practice quizzes
+
+`practice_quizzes`, questions, options and checks do not grant direct access to `authenticated` or `anon`. Narrow security-definer functions separately enforce admin access for import and student ownership of an eligible enrolment for viewing/checking quizzes. Student question responses omit the answer-key flag; feedback checks the selected option and stores no score. Quiz availability requires `published_at <= now()`.
