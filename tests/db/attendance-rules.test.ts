@@ -104,6 +104,13 @@ describe("batch rules", () => {
 });
 
 describe("attendance punch: student", () => {
+  it("allows an all-day window through the final microsecond of a class day", async () => {
+    await db.query("update public.batches set punch_start='00:00', punch_end='24:00' where id=$1", [id.batch]);
+    await db.exec("create or replace function public.now_ist_time() returns time language sql stable security definer set search_path=public as $$ select '23:59:59.999999'::time $$");
+    try { expect((await su<{reason: string | null}>("select public.punch_block_reason($1) as reason", [id.eA])).reason).toBeNull(); }
+    finally { await db.exec("create or replace function public.now_ist_time() returns time language sql stable security definer set search_path=public as $$ select (now() at time zone coalesce((select timezone from public.org_settings where id=1), 'Asia/Kolkata'))::time $$"); }
+  });
+
   it("is refused outside the punch window", async () => {
     await windowOpen(false);
     await fails(u.sA, PUNCH, [id.eA], /Attendance opens/);

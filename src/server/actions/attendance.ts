@@ -49,11 +49,12 @@ const RulesForm = z
     attendance_mode: z.enum(["punch", "session", "off"], { message: "Pick how attendance is taken" }),
     punch_start: time("Opens at"),
     punch_end: time("Closes at"),
+    punch_all_day: z.string().optional(),
     timesheet_open_until: optionalDate,
     min_attendance_pct: optionalPct,
     min_eod_pct: optionalPct,
   })
-  .refine((v) => v.punch_start < v.punch_end, { path: ["punch_end"], message: "The window must close after it opens" });
+  .refine((v) => v.punch_all_day === "on" || v.punch_start < v.punch_end, { path: ["punch_end"], message: "The window must close after it opens" });
 
 export async function updateBatchRules(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
   const { supabase } = await assertAdmin();
@@ -65,8 +66,8 @@ export async function updateBatchRules(_prev: ActionResult, fd: FormData): Promi
     .from("batches")
     .update({
       attendance_mode: v.attendance_mode,
-      punch_start: v.punch_start,
-      punch_end: v.punch_end,
+      punch_start: v.punch_all_day === "on" ? "00:00" : v.punch_start,
+      punch_end: v.punch_all_day === "on" ? "24:00" : v.punch_end,
       timesheet_open_until: v.timesheet_open_until ?? null,
       min_attendance_pct: v.min_attendance_pct ?? null,
       min_eod_pct: v.min_eod_pct ?? null,

@@ -63,10 +63,6 @@ function TickGroup({ title, children }: { title: string; children: React.ReactNo
 
 const itemSub = (i: MyTodayItem) => `Roadmap: ${formatDayShort(i.date)}`;
 
-/** "09:42" in IST */
-const timeIST = (iso: string) =>
-  new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Asia/Kolkata" }).format(new Date(iso));
-
 /** Attendance punch (docs/22 §12.2): a big button inside the window, the time once punched, else when it opens. */
 function PunchBlock({ p, enrollmentId }: { p: MyPunch; enrollmentId: string }) {
   if (p.mode !== "punch") return null;
@@ -75,7 +71,7 @@ function PunchBlock({ p, enrollmentId }: { p: MyPunch; enrollmentId: string }) {
     return (
       <div className="flex items-center gap-3 rounded-[10px] bg-ok-soft px-3.5 py-3 text-sm">
         <CircleCheck className="size-5 shrink-0 text-ok" aria-hidden />
-        <b className="font-semibold">Punched at {timeIST(p.punched_at)}</b>
+        <b className="font-semibold">Attendance marked present</b>
       </div>
     );
   }
@@ -83,7 +79,7 @@ function PunchBlock({ p, enrollmentId }: { p: MyPunch; enrollmentId: string }) {
     return (
       <ActionButton action={punchAttendance.bind(null, enrollmentId)} variant="primary" className="h-14 w-full text-md md:h-12">
         <Fingerprint aria-hidden />
-        Punch attendance
+        Mark present
       </ActionButton>
     );
   }
@@ -91,7 +87,7 @@ function PunchBlock({ p, enrollmentId }: { p: MyPunch; enrollmentId: string }) {
   return (
     <div className="flex items-center gap-3 rounded-[10px] border border-line bg-surface-2 px-3.5 py-3 text-sm text-fg-2">
       <Clock className="size-5 shrink-0 text-fg-3" aria-hidden />
-      <span>Opens {slot} IST</span>
+      <span>Attendance: {slot}</span>
     </div>
   );
 }

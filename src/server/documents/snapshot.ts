@@ -1,3 +1,4 @@
+import { plannedHours as calculatePlannedHours } from "@/lib/planned-hours";
 /**
  * The frozen snapshot of a document (documents.data) and its content hash (docs/19 P6, docs/20 §3–§5).
  * Every printed field is read from the records once, here, so later edits never change an issued document.
@@ -137,6 +138,8 @@ type EnrolmentRow = {
     id: string;
     code: string;
     session_time: string | null;
+    schedule_days: number[] | null;
+    planned_daily_minutes: number | null;
     mentor_signatory_id: string | null;
     coordinator: { full_name: string | null } | null;
     course_plans: { duration_days: number; courses: { code: string; name: string } | null } | null;
@@ -163,14 +166,14 @@ export async function buildSnapshot(
     supabase.from("document_templates").select("id, version, title, body").eq("type", type).eq("active", true).maybeSingle(),
     supabase
       .from("org_settings")
-      .select("org_name, min_attendance_pct, tagline, address, contact_phone, contact_email, website")
+      .select("org_name, min_attendance_pct, tagline, address, contact_phone, contact_email, website, holidays")
       .eq("id", 1)
       .maybeSingle(),
     enrollmentId
       ? supabase
           .from("enrollments")
           .select(
-            "id, student_id, type, status, start_date, end_date, result_note, batch:batches(id, code, session_time, mentor_signatory_id, coordinator:profiles!coordinator_id(full_name), course_plans(duration_days, courses(code, name)))",
+            "id, student_id, type, status, start_date, end_date, result_note, batch:batches(id, code, session_time, schedule_days, planned_daily_minutes, mentor_signatory_id, coordinator:profiles!coordinator_id(full_name), course_plans(duration_days, courses(code, name)))",
           )
           .eq("id", enrollmentId)
           .maybeSingle()
@@ -224,6 +227,7 @@ export async function buildSnapshot(
     contact_phone: string | null;
     contact_email: string | null;
     website: string | null;
+    holidays: string[] | null;
   } | null;
   const enrol = enrolRes.data as unknown as EnrolmentRow | null;
   if (enrollmentId && (!enrol || enrol.student_id !== studentId)) {
@@ -289,19 +293,10 @@ export async function buildSnapshot(
   if (design) {
     const coordinator = enrol?.batch?.coordinator;
     const inputs = extra.inputs ?? {};
-    // Planned hours (sessions and tests of the batch roadmap) for the letters written before the internship.
-    let plannedHours: number | null = null;
-    if (enrol?.batch?.id && (type === "offer" || type === "tnc" || type === "joining")) {
-      const { data: rows } = await supabase
-        .from("batch_plan_items")
-        .select("duration_min, kind, batch_plans!inner(batch_id)")
-        .eq("batch_plans.batch_id", enrol.batch.id)
-        .in("kind", ["session", "test"])
-        .is("deleted_at", null)
-        .is("skipped_at", null);
-      const mins = ((rows ?? []) as { duration_min: number | null }[]).reduce((t, r) => t + (r.duration_min ?? 0), 0);
-      plannedHours = mins > 0 ? mins / 60 : null;
-    }
+    // Roadmap learning items do not represent total internship time.
+    const plannedHours = enrol?.batch && (type === "offer" || type === "tnc" || type === "joining")
+      ? calculatePlannedHours(enrol.start_date, enrol.end_date, enrol.batch.schedule_days, org?.holidays, enrol.batch.planned_daily_minutes)
+      : null;
     let assignedMentor: { name: string; title: string; title_on_docs: string | null; signature_data: string | null } | null = null;
     if (type === "certificate" && enrol?.batch?.mentor_signatory_id) {
       const { data: mentorRow } = await supabase.from("signatories").select("name, title, title_on_docs, signature_data").eq("id", enrol.batch.mentor_signatory_id).eq("is_mentor", true).eq("is_active", true).maybeSingle();

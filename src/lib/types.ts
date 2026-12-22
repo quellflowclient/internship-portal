@@ -144,6 +144,7 @@ export interface Batch {
   end_date: string;
   schedule_days: number[];
   session_time: string | null;
+  planned_daily_minutes?: number | null;
   capacity: number;
   status: BatchStatus;
   /** docs/22 §11.2: individual = 1–5 students with their own start date. */

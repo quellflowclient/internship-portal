@@ -117,6 +117,7 @@ export function EditPanel({
           />
           <DaysField defaultDays={b.schedule_days ?? []} className="md:col-span-2" />
           <TextField idPrefix="be" name="session_time" label="Session time" placeholder="6–7 pm IST" defaultValue={b.session_time ?? ""} />
+          <TextField idPrefix="be" name="planned_daily_hours" label="Planned hours per working day" inputMode="decimal" defaultValue={b.planned_daily_minutes != null ? String(b.planned_daily_minutes / 60) : ""} hint="Includes learning, project work and daily activities; used for planned hours on offers." />
           <TextField
             idPrefix="be"
             name="capacity"

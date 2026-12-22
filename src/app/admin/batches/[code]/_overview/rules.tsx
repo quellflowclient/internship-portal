@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { Info, Pen } from "lucide-react";
 import { Drawer } from "@/components/drawer";
 import { ActionForm, SubmitButton } from "@/components/toast";
-import { ButtonLink, Card, CardHeader, DL, FormGrid, IconLink, InfoTip, Notice, RadioSegment } from "@/components/ui";
+import { ButtonLink, Card, CardHeader, Checkbox, DL, FormGrid, IconLink, InfoTip, Notice, RadioSegment } from "@/components/ui";
 import { formatDate } from "@/lib/utils";
 import type { AttendanceMode, BatchFull } from "@/lib/types";
 import { updateBatchRules } from "@/server/actions/attendance";
@@ -106,6 +106,7 @@ export function RulesPanel({ b, org, closeHref }: { b: BatchFull; org: OrgMins; 
             ))}
           </ul>
         </RadioSegment>
+        <Checkbox name="punch_all_day" label="Allow students to mark present any time on a class day (IST)" defaultChecked={hhmm(b.punch_start, "09:00") === "00:00" && hhmm(b.punch_end, "11:00") === "24:00"} />
         <FormGrid>
           <TextField idPrefix="br" name="punch_start" label="Punch opens at (IST)" type="time" required defaultValue={hhmm(b.punch_start, "09:00")} />
           <TextField
@@ -114,8 +115,8 @@ export function RulesPanel({ b, org, closeHref }: { b: BatchFull; org: OrgMins; 
             label="Punch closes at (IST)"
             type="time"
             required
-            defaultValue={hhmm(b.punch_end, "11:00")}
-            hint="Used only with Student punch."
+            defaultValue={hhmm(b.punch_end, "11:00") === "24:00" ? "23:59" : hhmm(b.punch_end, "11:00")}
+            hint="Custom window; ignored when all-day attendance is selected."
           />
           <TextField
             idPrefix="br"

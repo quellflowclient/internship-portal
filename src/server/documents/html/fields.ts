@@ -67,8 +67,8 @@ export function durationText(
   hours?: number | null,
 ): string {
   const base = durationDays(startIso, endIso, planDays);
-  const h = hours && hours > 0 ? Math.round(hours) : 0;
-  return base && h ? `${base} (${h} ${h === 1 ? "hour" : "hours"})` : base;
+  const h = hours && hours > 0 ? Number(hours.toFixed(2)) : 0;
+  return base && h ? `${base} (${h} planned ${h === 1 ? "hour" : "hours"})` : base;
 }
 
 /** The enrolment's own dates win (a batch may run longer than its plan, e.g. 45 days); the plan length is the fallback. */

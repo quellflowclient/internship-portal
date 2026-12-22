@@ -124,3 +124,9 @@ erDiagram
 ## Practice quizzes
 
 Practice quizzes are batch-owned and separate from formal grades, projects and student work logs. An admin imports a JSON bank atomically; one quiz per batch date is scheduled for 7 PM Asia/Kolkata and remains available afterward. Student RPCs return questions and choices only to students with an eligible enrolment in that batch. Answer correctness is returned only when that student checks a choice. A check records only its latest time for progress, not an answer, score or assessment grade. Unpublished or future quizzes and other batches are inaccessible. Direct table access is revoked for authenticated and anonymous clients; admin import and student operations go through authorization-checked security-definer functions.
+
+## Planned hours and attendance
+
+A batch may set planned working minutes per scheduled day. Offer, agreement and joining snapshots derive planned hours from that explicit duration, the enrolment dates, batch working weekdays and organization holidays; roadmap session minutes are not assumed to represent the full internship. If no daily duration is set, planned hours are omitted. Issued document snapshots remain unchanged when these settings later change.
+
+The all-day self-attendance option uses the half-open IST window 00:00 to 24:00 for class days. A student marks present once; the stored timestamp is audit data, not worked hours. Work hours continue to come from daily reports.

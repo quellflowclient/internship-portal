@@ -128,6 +128,14 @@ const DetailsForm = z
     end_date: requiredDate("End date"),
     days: scheduleDays,
     session_time: optionalText(60),
+    planned_daily_hours: z.string().trim().transform((value, ctx) => {
+      if (!value) return null;
+      const hours = Number(value), minutes = hours * 60;
+      if (!/^\d{1,2}(?:\.\d{1,2})?$/.test(value) || !Number.isInteger(minutes) || minutes < 1 || minutes > 1440) {
+        ctx.addIssue({ code: "custom", message: "Enter hours per day between 0 and 24, in whole minutes." }); return z.NEVER;
+      }
+      return minutes;
+    }).optional(),
     capacity,
     coordinator_id: optionalId,
     mentor_signatory_id: optionalId,
@@ -167,6 +175,7 @@ export async function updateBatch(_prev: ActionResult, fd: FormData): Promise<Ac
       end_date: v.end_date,
       schedule_days: v.days,
       session_time: v.session_time ?? null,
+      planned_daily_minutes: v.planned_daily_hours ?? null,
       capacity: v.capacity,
       coordinator_id: v.coordinator_id ?? null,
       mentor_signatory_id: v.mentor_signatory_id ?? null,
