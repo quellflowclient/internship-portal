@@ -5,7 +5,6 @@ import { Drawer } from "@/components/drawer";
 import { ActionForm, SubmitButton } from "@/components/toast";
 import { ButtonLink, DL, EmptyState, FormGrid, Notice, Pill, RadioSegment } from "@/components/ui";
 import { ENROLLMENT_STATUS, TYPE } from "@/lib/labels";
-import { formatPhone } from "@/lib/phone";
 import { formatDate, inr } from "@/lib/utils";
 import type { EnrollmentStatus, StudentType } from "@/lib/types";
 import { programOptionLabel, type ProgramOption } from "@/lib/programs";
@@ -19,7 +18,7 @@ import {
   transferEnrollment,
   updateProfile,
 } from "@/server/actions/students";
-import { SelectField, TextAreaField, TextField } from "../../_parts/fields";
+import { MobileField, SelectField, TextAreaField, TextField } from "../../_parts/fields";
 import { planLabel, TYPE_OPTIONS } from "../../_parts/shared";
 import type { AgreementRow, BatchOption, ChangeRow, EnrolmentRow, StudentRow } from "./data";
 
@@ -321,7 +320,7 @@ export function EditPanel({ s, closeHref, archiveHref }: { s: StudentRow; closeH
             className="md:col-span-2"
           />
           <TextField idPrefix="ep" name="full_name" label="Full name" required defaultValue={s.full_name} className="md:col-span-2" />
-          <TextField idPrefix="ep" name="phone" label="Mobile" required inputMode="tel" defaultValue={formatPhone(s.phone)} />
+          <MobileField idPrefix="ep" name="phone" label="Mobile" required value={s.phone} />
           <TextField idPrefix="ep" name="email" label="Email" required type="email" defaultValue={s.email} hint={s.user_id ? "This student already signs in. Their sign-in email stays the same." : undefined} />
           <TextField idPrefix="ep" name="college_enrollment_number" label="College enrollment number" defaultValue={s.college_enrollment_number ?? ""} />
           <TextField idPrefix="ep" name="residential_address" label="Residential address" defaultValue={s.residential_address ?? ""} className="md:col-span-2" />

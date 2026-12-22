@@ -58,7 +58,9 @@ describe("hmac", () => {
 describe("validators", () => {
   it("normalises email and Indian mobile numbers", () => {
     expect(emailSchema.parse("  Riya@Gmail.com ")).toBe("riya@gmail.com");
-    expect(indianPhone.parse("98765 43210")).toBe("+919876543210");
+    expect(indianPhone.parse("9876543210")).toBe("+919876543210");
+    expect(indianPhone.safeParse("+919876543210").success).toBe(false);
+    expect(indianPhone.safeParse("98765 43210").success).toBe(false);
     expect(indianPhone.safeParse("12345").success).toBe(false);
   });
   it("adds https to bare links and drops empty ones", () => {

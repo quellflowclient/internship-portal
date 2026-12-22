@@ -29,6 +29,7 @@ export const optionalEmail = z
 export const indianPhone = z
   .string()
   .trim()
+  .regex(/^[6-9][0-9]{9}$/, "Enter exactly 10 Indian mobile digits")
   .transform((v, ctx) => {
     const e = toE164India(v);
     if (!e) {

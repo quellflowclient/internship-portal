@@ -4,6 +4,7 @@ import { ActionForm, FieldError, SubmitButton } from "@/components/toast";
 import { ButtonLink, Field, FormGrid, Input, Select } from "@/components/ui";
 import { SOURCE_LABEL } from "@/lib/labels";
 import { createLead } from "@/server/actions/leads";
+import { IndiaMobile } from "@/components/india-mobile";
 import type { LeadSource } from "@/lib/types";
 
 const MANUAL_SOURCES: LeadSource[] = ["walk_in", "whatsapp", "referral", "other"];
@@ -38,7 +39,7 @@ export async function NewLeadPanel({ closeHref }: { closeHref: string }) {
             <FieldError name="full_name" />
           </Field>
           <Field label="Mobile" htmlFor="nl-phone" required>
-            <Input id="nl-phone" name="phone" type="tel" inputMode="tel" autoComplete="off" placeholder="98765 43210" required />
+            <IndiaMobile id="nl-phone" name="phone" required />
             <FieldError name="phone" />
           </Field>
           <Field label="Source" htmlFor="nl-source">

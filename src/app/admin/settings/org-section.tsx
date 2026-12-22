@@ -4,7 +4,7 @@ import { ActionForm, FieldError, SubmitButton } from "@/components/toast";
 import { createClient } from "@/lib/supabase/server";
 import type { OrgSettings } from "@/lib/types";
 import { updateDigest, updateOrg } from "@/server/actions/settings";
-import { formatPhone } from "@/lib/phone";
+import { IndiaMobile } from "@/components/india-mobile";
 
 type Org = Pick<OrgSettings, "org_name" | "website" | "contact_email" | "support_whatsapp" | "verify_base_url" | "address" | "contact_phone" | "tagline"> & {
   digest_enabled?: boolean;
@@ -49,15 +49,7 @@ export async function OrgSection({ canEdit }: { canEdit: boolean }) {
               <FieldError name="contact_email" />
             </Field>
             <Field label="Support WhatsApp" htmlFor="support_whatsapp">
-              <Input
-                id="support_whatsapp"
-                name="support_whatsapp"
-                type="tel"
-                inputMode="tel"
-                defaultValue={org.support_whatsapp ?? ""}
-                disabled={!canEdit}
-                placeholder="98765 43210"
-              />
+              <IndiaMobile id="support_whatsapp" name="support_whatsapp" value={org.support_whatsapp} disabled={!canEdit} />
               <FieldError name="support_whatsapp" />
             </Field>
             <Field
@@ -82,15 +74,7 @@ export async function OrgSection({ canEdit }: { canEdit: boolean }) {
               <FieldError name="verify_base_url" />
             </Field>
             <Field label="Phone on documents" htmlFor="contact_phone" hint="Printed in the footer of letters and certificates.">
-              <Input
-                id="contact_phone"
-                name="contact_phone"
-                type="tel"
-                inputMode="tel"
-                defaultValue={org.contact_phone ? formatPhone(org.contact_phone) : ""}
-                disabled={!canEdit}
-                placeholder="98765 43210"
-              />
+              <IndiaMobile id="contact_phone" name="contact_phone" value={org.contact_phone} disabled={!canEdit} />
               <FieldError name="contact_phone" />
             </Field>
             <Field label="Tagline" htmlFor="tagline" hint="Under the name in the document header.">

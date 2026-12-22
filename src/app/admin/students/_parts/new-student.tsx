@@ -3,10 +3,9 @@ import { Drawer } from "@/components/drawer";
 import { ActionForm, SubmitButton } from "@/components/toast";
 import { ButtonLink, FormGrid, Notice, RadioSegment } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
-import { formatPhone } from "@/lib/phone";
 import { PROGRAM_OPTION_SELECT, programOptionLabel, sortPrograms, type ProgramOption } from "@/lib/programs";
 import { createStudent } from "@/server/actions/students";
-import { SelectField, TextField } from "./fields";
+import { MobileField, SelectField, TextField } from "./fields";
 import { planLabel, TYPE_OPTIONS, type PlanRef } from "./shared";
 
 interface LeadPrefill {
@@ -81,16 +80,7 @@ export async function NewStudentPanel({ leadId, closeHref }: { leadId?: string; 
             autoComplete="off"
             className="md:col-span-2"
           />
-          <TextField
-            idPrefix="ns"
-            name="phone"
-            label="Mobile"
-            required
-            inputMode="tel"
-            placeholder="+91"
-            defaultValue={l?.phone ? formatPhone(l.phone) : ""}
-            autoComplete="off"
-          />
+          <MobileField idPrefix="ns" name="phone" label="Mobile" required value={l?.phone} />
           <TextField idPrefix="ns" name="email" label="Email" required type="email" defaultValue={l?.email ?? ""} autoComplete="off" />
           <TextField idPrefix="ns" name="college" label="College" required defaultValue={l?.college ?? ""} className="md:col-span-2" />
           <TextField idPrefix="ns" name="course" label="Course" placeholder="B.Tech CE" defaultValue={l?.course ?? ""} />

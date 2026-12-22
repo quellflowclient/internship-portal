@@ -3,7 +3,7 @@
 import { ActionForm, FieldError, SubmitButton } from "@/components/toast";
 import { Field, FormGrid, Input } from "@/components/ui";
 import { updateMyProfile } from "@/server/actions/student-profile";
-import { formatPhone } from "@/lib/phone";
+import { IndiaMobile } from "@/components/india-mobile";
 
 export type MyContact = { phone: string; city: string | null; github_url: string | null; linkedin_url: string | null };
 
@@ -13,7 +13,7 @@ export function ProfileForm({ me }: { me: MyContact }) {
     <ActionForm action={updateMyProfile} className="flex flex-col gap-4 p-4">
       <FormGrid>
         <Field label="Mobile" htmlFor="p-phone" required>
-          <Input id="p-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" defaultValue={formatPhone(me.phone)} required />
+          <IndiaMobile id="p-phone" name="phone" value={me.phone} required />
           <FieldError name="phone" />
         </Field>
         <Field label="City" htmlFor="p-city">

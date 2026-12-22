@@ -2,6 +2,7 @@
 import * as React from "react";
 import { Field, Input, Select, Textarea } from "@/components/ui";
 import { FieldError } from "@/components/toast";
+import { IndiaMobile } from "@/components/india-mobile";
 
 type Common = { name: string; label: string; required?: boolean; hint?: React.ReactNode; className?: string; idPrefix?: string };
 
@@ -60,4 +61,9 @@ export function TextAreaField({
       <FieldError name={name} />
     </Field>
   );
+}
+
+export function MobileField({ name, label, required, idPrefix = "f", value }: Common & { value?: string | null }) {
+  const id = `${idPrefix}-${name}`;
+  return <Field label={label} htmlFor={id} required={required}><IndiaMobile id={id} name={name} value={value} required={required} /><FieldError name={name} /></Field>;
 }

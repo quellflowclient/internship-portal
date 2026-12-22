@@ -19,6 +19,10 @@ const optionalIndianPhone = z
   .trim()
   .transform((v, ctx) => {
     if (v === "") return null;
+    if (!/^[6-9][0-9]{9}$/.test(v)) {
+      ctx.addIssue({ code: "custom", message: "Enter exactly 10 Indian mobile digits" });
+      return z.NEVER;
+    }
     const e = toE164India(v);
     if (!e) {
       ctx.addIssue({ code: "custom", message: "Enter a 10-digit Indian mobile number" });
