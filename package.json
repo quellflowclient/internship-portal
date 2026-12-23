@@ -16,10 +16,13 @@
     "db:types": "supabase gen types typescript --local > src/lib/database.types.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
     "@pdfme/common": "6.2.8",
     "@pdfme/generator": "6.2.8",
     "@pdfme/schemas": "6.2.8",
     "@sparticuz/chromium": "158.0.0",
+    "@supabase/middleware": "1.0.0",
+    "@supabase/server": "1.10.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.2",
     "bwip-js": "4.11.4",
