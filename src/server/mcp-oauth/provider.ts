@@ -1,7 +1,7 @@
-import "server-only";
+// Imported by a Pages Router API route, where "server-only" throws; never import from client code.
 import { Provider, interactionPolicy } from "oidc-provider";
 import type { JWKS } from "oidc-provider";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createAdminClient } from "@/lib/supabase/service-role";
 import { PortalOAuthAdapter } from "./adapter";
 import { portalResourcePolicy } from "./resource-policy";
 import { oauthIssuer } from "./issuer";

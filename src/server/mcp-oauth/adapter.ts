@@ -1,8 +1,8 @@
-import "server-only";
+// Imported by a Pages Router API route, where "server-only" throws; never import from client code.
 import { createHmac } from "node:crypto";
 import { CompactEncrypt, compactDecrypt } from "jose";
 import type { Adapter, AdapterPayload } from "oidc-provider";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createAdminClient } from "@/lib/supabase/service-role";
 import { validateRegisteredClient } from "./client-policy";
 
 /** Separate random 32-byte base64url keys, provisioned outside source control. */

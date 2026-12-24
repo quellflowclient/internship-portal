@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ rpc: vi.fn(), lookup: vi.fn() }));
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/supabase/admin", () => ({
+vi.mock("@/lib/supabase/service-role", () => ({
   createAdminClient: () => ({
     rpc: mocks.rpc,
     from: () => ({ select: () => {

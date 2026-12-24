@@ -6,9 +6,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 const USER = "11111111-1111-4111-8111-111111111111";
 const OTHER = "22222222-2222-4222-8222-222222222222";
 const state = vi.hoisted(() => ({ user: "11111111-1111-4111-8111-111111111111", active: true, entries: new Map<string, Record<string, unknown>>() }));
-vi.mock("server-only", () => ({}));
 vi.mock("@/lib/env", () => ({ publicEnv: () => ({ NEXT_PUBLIC_SUPABASE_URL: "https://project.example", NEXT_PUBLIC_SUPABASE_KEY: "test-key" }) }));
-vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { is_active: state.active, role: "student" }, error: null }) }) }) }) }) }));
+vi.mock("@/lib/supabase/service-role", () => ({ createAdminClient: () => ({ from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { is_active: state.active, role: "student" }, error: null }) }) }) }) }) }));
 vi.mock("@supabase/ssr", () => ({
   parseCookieHeader: () => [], serializeCookieHeader: () => "unused",
   createServerClient: () => ({ auth: { getClaims: async () => ({ data: { claims: { sub: state.user } } }) }, from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { full_name: "Test student", role: "student", is_active: state.active }, error: null }) }) }) }) }),
