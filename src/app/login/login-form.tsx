@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { needsFullNavigation } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase/client";
 import { Button, Field, Input, Notice } from "@/components/ui";
 import { PASSWORD_MIN, passwordProblem } from "@/lib/password";
@@ -29,6 +30,11 @@ export function LoginForm({ next, initialError }: { next: string; initialError?:
   );
 
   const callback = (to: string) => `${window.location.origin}/auth/callback?next=${encodeURIComponent(to)}`;
+  const goNext = () => {
+    if (needsFullNavigation(next)) return window.location.assign(next);
+    router.replace(next);
+    router.refresh();
+  };
   const reset = (m: Mode) => {
     setMode(m);
     setError("");
@@ -66,14 +72,12 @@ export function LoginForm({ next, initialError }: { next: string; initialError?:
           setError(error.message === "Invalid login credentials" ? "Wrong email or password." : error.message);
           return;
         }
-        router.replace(next);
-        router.refresh();
+        goNext();
       } else if (mode === "signup") {
         const { data, error } = await supabase.auth.signUp({ email: addr, password, options: { emailRedirectTo: callback(next) } });
         if (error) return setError(error.message);
         if (data.session) {
-          router.replace(next);
-          router.refresh();
+          goNext();
         } else {
           setInfo(`We sent a confirmation link to ${addr}. Open it to finish creating your account.`);
         }
