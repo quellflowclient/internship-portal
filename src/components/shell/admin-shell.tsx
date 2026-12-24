@@ -78,7 +78,7 @@ export function AdminShell({
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const isActive = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
+  const isActive = (href: string) => (href === "/admin" ? pathname === "/admin" : (pathname?.startsWith(href) ?? false));
   const today = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date());
 
   return (
