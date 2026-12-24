@@ -22,7 +22,7 @@ export function BatchTabs({ code, counts }: { code: string; counts: { students?:
     <nav aria-label="Batch sections" className="flex gap-0.5 overflow-x-auto border-b border-line [scrollbar-width:none]">
       {TABS.map(({ tab, label }) => {
         const href = tab ? `${base}/${tab}` : base;
-        const active = tab ? pathname.startsWith(href) : pathname === base;
+        const active = tab ? (pathname?.startsWith(href) ?? false) : pathname === base;
         const count = tab === "students" ? counts.students : undefined;
         return (
           <Link

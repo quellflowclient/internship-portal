@@ -137,3 +137,7 @@ The existing student, signatory and batch RLS policies apply to the added column
 ## Practice quizzes
 
 `practice_quizzes`, questions, options and checks do not grant direct access to `authenticated` or `anon`. Narrow security-definer functions separately enforce admin access for import and student ownership of an eligible enrolment for viewing/checking quizzes. Student question responses omit the answer-key flag; feedback checks the selected option and stores no score. Quiz availability requires `published_at <= now()`.
+
+## Portal MCP authorization state
+
+`mcp_oauth_artifacts` has RLS enabled and no anonymous or authenticated table access; portal admins use the same restricted authenticated role. Only the server-side service role may access encrypted artifacts and call the security-invoker upsert function. MCP tool operations themselves use the signed-in user's identity and the existing application RLS and role checks; the storage privilege does not grant a client database access.

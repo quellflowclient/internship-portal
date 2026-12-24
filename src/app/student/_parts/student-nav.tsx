@@ -21,7 +21,7 @@ const tabsFor = (hasProject?: boolean) => TABS.filter((t) => hasProject || t.hre
 
 function useActive() {
   const pathname = usePathname();
-  return (href: string) => (href === "/student" ? pathname === "/student" : pathname.startsWith(href));
+  return (href: string) => (href === "/student" ? pathname === "/student" : (pathname?.startsWith(href) ?? false));
 }
 
 /** `toSign` puts a dot on Documents while something waits for the student's signature. */

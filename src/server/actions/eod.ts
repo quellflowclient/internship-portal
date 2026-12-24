@@ -12,6 +12,7 @@ import { assertStudent } from "@/server/guard";
 import { done, fail, fromDb, fromZod, type ActionResult } from "@/server/result";
 import { formToObject, optionalText, uuid } from "@/lib/validators";
 import { todayIST } from "@/lib/utils";
+import { validWorkLogHours, workLogHoursMessage, workLogSummary } from "@/lib/work-log-rules";
 import type { DailyReportLink, ReportProgress } from "@/lib/types";
 
 const MAX_LINKS = 10;
@@ -23,19 +24,15 @@ const ReportSchema = z.object({
     .trim()
     .pipe(z.iso.date("Unknown day"))
     .refine((d) => d <= todayIST(), "The day cannot be in the future"),
-  summary: z
-    .string()
-    .trim()
-    .min(20, "Write at least 20 characters about what you learned and did")
-    .max(2000, "Keep it under 2000 characters"),
+  summary: workLogSummary,
   hours: z
     .string()
     .trim()
     .transform((v, ctx) => {
       if (v === "") return null;
       const n = Number(v.replace(",", "."));
-      if (!Number.isFinite(n) || n < 0 || n > 16 || Math.round(n * 2) !== n * 2) {
-        ctx.addIssue({ code: "custom", message: "Hours must be 0 to 16, in half hours (for example 2.5)" });
+      if (!validWorkLogHours(n)) {
+        ctx.addIssue({ code: "custom", message: workLogHoursMessage });
         return z.NEVER;
       }
       return n;

@@ -12,6 +12,7 @@ function useSetParam() {
   const params = useSearchParams();
   return React.useCallback(
     (key: string, value: string) => {
+      if (!pathname || !params) return;
       const q = new URLSearchParams(params.toString());
       if (value) q.set(key, value);
       else q.delete(key);
@@ -28,10 +29,10 @@ function useSetParam() {
 export function SearchBox({ param = "q", placeholder, className }: { param?: string; placeholder: string; className?: string }) {
   const params = useSearchParams();
   const setParam = useSetParam();
-  const [value, setValue] = React.useState(params.get(param) ?? "");
+  const [value, setValue] = React.useState(params?.get(param) ?? "");
   const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  React.useEffect(() => setValue(params.get(param) ?? ""), [params, param]);
+  React.useEffect(() => setValue(params?.get(param) ?? ""), [params, param]);
 
   return (
     <label
@@ -87,7 +88,7 @@ export function FilterSelect({
   return (
     <select
       aria-label={label}
-      value={params.get(param) ?? ""}
+      value={params?.get(param) ?? ""}
       onChange={(e) => setParam(param, e.target.value)}
       className={cn(
         "h-11 max-w-full rounded-lg border border-line-strong bg-surface px-2.5 text-sm font-medium text-fg md:h-9",

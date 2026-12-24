@@ -130,3 +130,7 @@ Practice quizzes are batch-owned and separate from formal grades, projects and s
 A batch may set planned working minutes per scheduled day. Agreement and joining snapshots derive planned hours from that explicit duration, the enrolment dates, batch working weekdays and organization holidays; roadmap session minutes are not assumed to represent the full internship. Offer letters omit hours entirely. If no daily duration is set, planned hours are omitted. Issued document snapshots remain unchanged when these settings later change.
 
 The all-day self-attendance option uses the half-open IST window 00:00 to 24:00 for class days. A student marks present once; the stored timestamp is audit data, not worked hours. Work hours continue to come from daily reports.
+
+## Portal MCP authorization state
+
+The portal OAuth provider's `mcp_oauth_artifacts` table stores encrypted authorization state, including expiring codes and tokens. Artifact IDs, grants, interaction IDs and user codes are indexed only by keyed digests; the payload is encrypted server-side. A consumed artifact keeps its consumed marker on updates. Public client registrations are limited to 20 new clients per 10 minutes globally, enforced transactionally across instances. Encryption and indexing keys are server-only deployment secrets and are not database columns. This state supports portal authorization and does not replace students, profiles, enrolments or the portal's existing login as the source of truth.
